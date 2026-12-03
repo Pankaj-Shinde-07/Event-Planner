@@ -48,6 +48,7 @@ public class User {
         this.role = role;
     }
 
+    //alternative @creationTimestamp
     @PrePersist
     void onCreate() {
         createdAt = LocalDateTime.now();

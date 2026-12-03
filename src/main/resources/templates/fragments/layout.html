@@ -1,19 +1,124 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="topbar" class="topbar">
-    <a class="brand" th:href="@{/}">
-        <span class="brand-mark">E</span>
-        <span>Event Planner<small>Make room for the moment</small></span>
-    </a>
+
+<!-- TOP ANNOUNCEMENT BAR -->
+<div th:fragment="announcement" class="announcement-bar">
+    <div>
+        <span>🎉 Flat ₹500 OFF on your first celebration decor! Use Code: </span>
+        <span class="badge-code">CELEBRATE500</span>
+        <span> · ⚡ Same-Day Setup in Pune, Mumbai, Bengaluru</span>
+    </div>
+    <div class="support-phone" style="display:flex;align-items:center;gap:6px;opacity:.95;">
+        <span>📞 Concierge: +91 87883 64740</span>
+    </div>
+</div>
+
+<!-- STICKY NAVBAR -->
+<header th:fragment="topbar" class="topbar" id="mainTopbar">
+    <div class="brand-wrapper">
+        <a class="brand" th:href="@{/}">
+            <div class="brand-logo-icon">🎈</div>
+            <div class="brand-text">
+                <span class="brand-name">Event<span>Planer</span></span>
+                <span class="brand-tagline">Celebrate Every Moment</span>
+            </div>
+        </a>
+        <div class="city-picker" title="Change city">
+            <span>📍</span><span>Pune</span><small style="opacity:.6;">▾</small>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search themes, balloon arches, cabana…" />
+    </div>
+
+    <!-- Nav links — active class added via JS on page load -->
     <nav class="main-nav" aria-label="Main navigation">
-        <a th:href="@{/}">Overview</a>
-        <a th:href="@{/events}">Events</a>
-        <a th:href="@{/themes}">Themes</a>
-        <a th:href="@{/decorations}">Decorations</a>
-        <a th:href="@{/bookings}">Bookings</a>
+        <a th:href="@{/}"           data-path="/"            >🏠 Home</a>
+        <a th:href="@{/themes}"     data-path="/themes"      >🎨 Themes</a>
+        <a th:href="@{/decorations}" data-path="/decorations">✨ Decor</a>
+        <a th:href="@{/events}"     data-path="/events"      >📋 My Events</a>
+        <a th:href="@{/bookings}"   data-path="/bookings"    >📦 Bookings</a>
     </nav>
-    <a class="button button-small" th:href="@{/events/new}">+ New event</a>
+
+    <div class="nav-actions">
+        <a class="button button-small" th:href="@{/events/new}">
+            <span>✨</span><span>Plan Event</span>
+        </a>
+    </div>
 </header>
+
+<!-- FOOTER -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="page-shell">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <h3>Event<span>Planer</span></h3>
+                <p>India's favorite celebration platform. We make birthdays, anniversaries, and milestones unforgettable with handcrafted balloon decor, floral setups, and verified stylists.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Popular Occasions</h4>
+                <ul>
+                    <li><a th:href="@{/themes}">Kids Birthday Decors</a></li>
+                    <li><a th:href="@{/themes}">Romantic Candlelight &amp; Cabanas</a></li>
+                    <li><a th:href="@{/themes}">Baby Shower &amp; Naming Ceremony</a></li>
+                    <li><a th:href="@{/themes}">Haldi &amp; Traditional Celebrations</a></li>
+                    <li><a th:href="@{/events/new}">Corporate Celebrations</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Cities Served</h4>
+                <ul>
+                    <li><a href="javascript:void(0)">Pune &amp; PCMC</a></li>
+                    <li><a href="javascript:void(0)">Mumbai &amp; Navi Mumbai</a></li>
+                    <li><a href="javascript:void(0)">Bengaluru</a></li>
+                    <li><a href="javascript:void(0)">Delhi NCR &amp; Gurgaon</a></li>
+                    <li><a href="javascript:void(0)">Hyderabad</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>EventPlaner Promise</h4>
+                <ul>
+                    <li><a href="javascript:void(0)">🛡️ 100% On-Time Guarantee</a></li>
+                    <li><a href="javascript:void(0)">✨ Verified Stylists &amp; Decorators</a></li>
+                    <li><a href="javascript:void(0)">💰 Zero Hidden Charges</a></li>
+                    <li><a href="javascript:void(0)">📞 24/7 Celebration Concierge</a></li>
+                    <li><a th:href="@{/bookings}">Track My Booking</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© 2026 EventPlaner. All rights reserved. Handcrafted with love for your special days.</div>
+            <div class="payment-badges">
+                <span class="payment-pill">UPI</span>
+                <span class="payment-pill">Visa / Mastercard</span>
+                <span class="payment-pill">Net Banking</span>
+                <span class="payment-pill">100% Safe &amp; Secure</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Active nav link script -->
+<script th:fragment="navScript">
+(function(){
+  var path = window.location.pathname;
+  document.querySelectorAll('.main-nav a[data-path]').forEach(function(a){
+    var p = a.getAttribute('data-path');
+    if(p === '/' ? path === '/' : path.startsWith(p)){
+      a.classList.add('active');
+    }
+  });
+  // Sticky shadow on scroll
+  var tb = document.getElementById('mainTopbar');
+  if(tb) window.addEventListener('scroll',function(){
+    tb.classList.toggle('scrolled', window.scrollY > 10);
+  },{passive:true});
+})();
+</script>
+
 </body>
 </html>
