@@ -37,11 +37,12 @@
 
     <!-- Nav links — active class added via JS on page load -->
     <nav class="main-nav" aria-label="Main navigation">
-        <a th:href="@{/}"           data-path="/"            >🏠 Home</a>
-        <a th:href="@{/themes}"     data-path="/themes"      >🎨 Themes</a>
-        <a th:href="@{/decorations}" data-path="/decorations">✨ Decor</a>
-        <a th:href="@{/events}"     data-path="/events"      >📋 My Events</a>
-        <a th:href="@{/bookings}"   data-path="/bookings"    >📦 Bookings</a>
+        <a th:href="@{/}"            data-path="/"            >🏠 Home</a>
+        <a th:href="@{/themes}"      data-path="/themes"      >🎨 Themes</a>
+        <a th:href="@{/decorations}" data-path="/decorations" >✨ Decor</a>
+        <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
+        <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
+        <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact</a>
     </nav>
 
     <div class="nav-actions">
@@ -72,20 +73,20 @@
             <div class="footer-col">
                 <h4>Cities Served</h4>
                 <ul>
-                    <li><a href="javascript:void(0)">Pune &amp; PCMC</a></li>
-                    <li><a href="javascript:void(0)">Mumbai &amp; Navi Mumbai</a></li>
-                    <li><a href="javascript:void(0)">Bengaluru</a></li>
-                    <li><a href="javascript:void(0)">Delhi NCR &amp; Gurgaon</a></li>
-                    <li><a href="javascript:void(0)">Hyderabad</a></li>
+                    <li><a th:href="@{/contact(city='Pune')}">Pune &amp; PCMC</a></li>
+                    <li><a th:href="@{/contact(city='Mumbai')}">Mumbai &amp; Navi Mumbai</a></li>
+                    <li><a th:href="@{/contact(city='Bengaluru')}">Bengaluru</a></li>
+                    <li><a th:href="@{/contact(city='Delhi NCR')}">Delhi NCR &amp; Gurgaon</a></li>
+                    <li><a th:href="@{/contact(city='Hyderabad')}">Hyderabad</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>EventPlaner Promise</h4>
                 <ul>
-                    <li><a href="javascript:void(0)">🛡️ 100% On-Time Guarantee</a></li>
-                    <li><a href="javascript:void(0)">✨ Verified Stylists &amp; Decorators</a></li>
-                    <li><a href="javascript:void(0)">💰 Zero Hidden Charges</a></li>
-                    <li><a href="javascript:void(0)">📞 24/7 Celebration Concierge</a></li>
+                    <li><a th:href="@{/themes}">🛡️ 100% On-Time Guarantee</a></li>
+                    <li><a th:href="@{/decorations}">✨ Verified Stylists &amp; Decorators</a></li>
+                    <li><a th:href="@{/events/new}">💰 Zero Hidden Charges</a></li>
+                    <li><a th:href="@{/contact}">📞 24/7 Celebration Concierge</a></li>
                     <li><a th:href="@{/bookings}">Track My Booking</a></li>
                 </ul>
             </div>

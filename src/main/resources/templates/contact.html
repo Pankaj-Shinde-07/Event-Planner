@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact Us &amp; Celebration Concierge | EventPlaner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
+<div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
+    <main>
+        <!-- ── HERO BAND ───────────────────────────────── -->
+        <section class="contact-hero-band">
+            <div>
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a th:href="@{/}">Home</a>
+                    <span>›</span>
+                    <span>Contact Us</span>
+                </nav>
+                <div class="hero-pill-badge">
+                    <span class="star-icon">★</span>
+                    <span>24/7 CELEBRATION CONCIERGE · PUNE · MUMBAI · BENGALURU · DELHI NCR</span>
+                </div>
+                <h1>Let's Craft Your <span class="highlight">Unforgettable</span> Moment</h1>
+                <p class="contact-hero-sub">
+                    Need a bespoke theme moodboard, express same-day setup, corporate celebration quote, or help with an active booking? Our senior stylists reply fast.
+                </p>
+            </div>
+
+            <div class="contact-sla-cluster">
+                <div class="contact-sla-pill">
+                    <div class="floating-icon gold">⚡</div>
+                    <div>
+                        <strong>Under 15 Mins Response</strong>
+                        <small>WhatsApp &amp; phone concierge daily</small>
+                    </div>
+                </div>
+                <div class="contact-sla-pill">
+                    <div class="floating-icon green">✓</div>
+                    <div>
+                        <strong>Free Custom Moodboard</strong>
+                        <small>Zero consultation or design fee</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── SUCCESS CONFIRMATION BANNER ─────────────── -->
+        <section class="contact-success-banner" th:if="${contactSuccess}" role="status" aria-live="polite">
+            <div class="contact-success-left">
+                <div class="contact-success-icon">✓</div>
+                <div>
+                    <h2>
+                        Thank you, <span th:text="${submittedName}">Friend</span>! Your inquiry is with our stylists.
+                        <span class="contact-ref-badge" th:text="${'Ref #' + inquiryRef}">Ref #EP-0001</span>
+                    </h2>
+                    <p>
+                        We've logged your request and will reach out via
+                        <strong th:text="${submittedMethod}">WhatsApp</strong>
+                        (and send a copy to <strong th:text="${submittedEmail}">you@example.com</strong>) shortly.
+                    </p>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="button button-small button-outline" th:href="@{/themes}">Browse Themes</a>
+                <a class="button button-small" th:href="@{/events/new}">+ Plan an Event</a>
+            </div>
+        </section>
+
+        <!-- ── MAIN 2-COLUMN CONTACT LAYOUT ────────────── -->
+        <section class="contact-layout">
+            <!-- Left: Inquiry Form -->
+            <article class="panel contact-form-card">
+                <div class="contact-card-header">
+                    <div>
+                        <span class="sub-tag">DIRECT STYLIST BRIEF</span>
+                        <h2>Send Us a Message</h2>
+                        <p>Share your celebration details and preferred callback channel. Fields marked * are required.</p>
+                    </div>
+                </div>
+
+                <form method="post" th:action="@{/contact}" th:object="${contactForm}" class="form-grid" novalidate>
+                    <div class="field">
+                        <label for="fullName">Full Name *</label>
+                        <input id="fullName" type="text" th:field="*{fullName}" placeholder="e.g. Ananya Deshmukh" required />
+                        <small class="field-error" th:errors="*{fullName}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email Address *</label>
+                        <input id="email" type="email" th:field="*{email}" placeholder="ananya@example.com" required />
+                        <small class="field-error" th:errors="*{email}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">Phone / WhatsApp Number *</label>
+                        <input id="phone" type="tel" th:field="*{phone}" placeholder="+91 98765 43210" required />
+                        <small class="field-error" th:errors="*{phone}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="city">Celebration City *</label>
+                        <select id="city" th:field="*{city}">
+                            <option value="Pune">📍 Pune &amp; PCMC</option>
+                            <option value="Mumbai">📍 Mumbai &amp; Navi Mumbai</option>
+                            <option value="Bengaluru">📍 Bengaluru</option>
+                            <option value="Delhi NCR">📍 Delhi NCR &amp; Gurugram</option>
+                            <option value="Hyderabad">📍 Hyderabad</option>
+                            <option value="Other">🌏 Other City</option>
+                        </select>
+                        <small class="field-error" th:errors="*{city}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="occasionType">Occasion / Inquiry Topic *</label>
+                        <select id="occasionType" th:field="*{occasionType}" required>
+                            <option value="">Choose an inquiry topic</option>
+                            <option value="Birthday Celebration">🎂 Birthday Celebration</option>
+                            <option value="Romantic Anniversary">💍 Romantic Anniversary / Cabana</option>
+                            <option value="Baby Shower / Naming">👶 Baby Shower / Naming Ceremony</option>
+                            <option value="Haldi / Traditional Decor">🌸 Haldi &amp; Traditional Decor</option>
+                            <option value="Corporate Celebration">🏢 Corporate Event</option>
+                            <option value="Custom Theme Quote">🎨 Custom Theme Quote</option>
+                            <option value="Existing Booking Support">📦 Existing Booking Support</option>
+                            <option value="Vendor / Stylist Partnership">🤝 Stylist / Vendor Partnership</option>
+                        </select>
+                        <small class="field-error" th:errors="*{occasionType}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="eventDate">Tentative Event Date <span style="font-weight:400;color:#94a3b8;">(Optional)</span></label>
+                        <input id="eventDate" type="date" th:field="*{eventDate}" />
+                        <small class="field-error" th:errors="*{eventDate}"></small>
+                    </div>
+
+                    <div class="field full">
+                        <label>Preferred Contact Method *</label>
+                        <div class="contact-method-group">
+                            <div class="method-option">
+                                <input id="methodWhatsapp" type="radio" th:field="*{preferredContactMethod}" value="WhatsApp" />
+                                <label for="methodWhatsapp">💬 WhatsApp</label>
+                            </div>
+                            <div class="method-option">
+                                <input id="methodPhone" type="radio" th:field="*{preferredContactMethod}" value="Phone Call" />
+                                <label for="methodPhone">📞 Phone Call</label>
+                            </div>
+                            <div class="method-option">
+                                <input id="methodEmail" type="radio" th:field="*{preferredContactMethod}" value="Email" />
+                                <label for="methodEmail">✉️ Email</label>
+                            </div>
+                        </div>
+                        <small class="field-error" th:errors="*{preferredContactMethod}"></small>
+                    </div>
+
+                    <div class="field full">
+                        <label for="subject">Subject *</label>
+                        <input id="subject" type="text" th:field="*{subject}"
+                               placeholder="e.g. Custom pastel balloon arch quote for 60 guests" required />
+                        <small class="field-error" th:errors="*{subject}"></small>
+                    </div>
+
+                    <div class="field full">
+                        <div class="field-label-row">
+                            <label for="message">Your Vision or Question *</label>
+                            <span class="char-counter" id="messageCounter">0 / 2000</span>
+                        </div>
+                        <textarea id="message" th:field="*{message}" maxlength="2000"
+                                  placeholder="Tell us about your venue, color palette, guest count, or booking ID so our team can assist right away…" required></textarea>
+                        <small class="field-error" th:errors="*{message}"></small>
+                    </div>
+
+                    <div class="field full contact-form-footer">
+                        <span class="contact-privacy-note">
+                            🛡️ <span>Your details stay private — no spam, only celebration support.</span>
+                        </span>
+                        <button type="submit" class="button button-large">
+                            <span>Send Message to Concierge</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </form>
+            </article>
+
+            <!-- Right: Concierge + City Studios Sidebar -->
+            <aside class="contact-sidebar">
+                <!-- Dark Concierge Card -->
+                <section class="concierge-card" aria-label="Direct concierge contact">
+                    <span class="sub-tag">INSTANT CELEBRATION DESK</span>
+                    <h3>Talk to a Stylist Directly</h3>
+                    <p>Planning a last-minute surprise or need urgent setup coordination? Reach our live team immediately.</p>
+
+                    <div class="concierge-channels">
+                        <a class="concierge-channel-link" href="tel:+918788364740">
+                            <span class="concierge-channel-icon">📞</span>
+                            <span>
+                                <strong>+91 87883 64740</strong>
+                                <small>Concierge Hotline · Instant pickup</small>
+                            </span>
+                        </a>
+
+                        <a class="concierge-channel-link" href="https://wa.me/918788364740" target="_blank" rel="noopener noreferrer">
+                            <span class="concierge-channel-icon emerald">💬</span>
+                            <span>
+                                <strong>WhatsApp Decor Desk</strong>
+                                <small>Share venue photos &amp; get quotes fast</small>
+                            </span>
+                        </a>
+
+                        <a class="concierge-channel-link" href="mailto:concierge@eventplaner.in">
+                            <span class="concierge-channel-icon gold">✉️</span>
+                            <span>
+                                <strong>concierge@eventplaner.in</strong>
+                                <small>Corporate briefs, invoices &amp; custom moodboards</small>
+                            </span>
+                        </a>
+                    </div>
+
+                    <div class="concierge-hours">
+                        <span class="live-dot">Concierge Online</span>
+                        <span>Mon – Sun · 8:00 AM – 11:00 PM IST</span>
+                    </div>
+                </section>
+
+                <!-- City Studios Card -->
+                <section class="panel studios-card" aria-label="Experience studios">
+                    <h3>Our Styling Studios</h3>
+                    <p class="studios-sub">Local teams on the ground for 2-hour express setup across India.</p>
+
+                    <div class="studio-tabs" role="tablist" aria-label="Select studio city">
+                        <button type="button" class="studio-tab active" data-city="Pune"
+                                data-title="Pune HQ · Koregaon Park Studio"
+                                data-address="Lane 7, Near Osho Garden, Koregaon Park, Pune 411001"
+                                data-hours="Open Daily · 9:00 AM – 9:00 PM"
+                                data-coverage="Covers Pune, PCMC, Baner, Kharadi &amp; Hinjewadi">Pune HQ</button>
+                        <button type="button" class="studio-tab" data-city="Mumbai"
+                                data-title="Mumbai · Bandra West Atelier"
+                                data-address="14th Road, Khar–Bandra West, Mumbai 400050"
+                                data-hours="Open Daily · 9:30 AM – 9:30 PM"
+                                data-coverage="Covers South Mumbai, Bandra, Juhu, Powai &amp; Navi Mumbai">Mumbai</button>
+                        <button type="button" class="studio-tab" data-city="Bengaluru"
+                                data-title="Bengaluru · Indiranagar Loft"
+                                data-address="100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038"
+                                data-hours="Open Daily · 9:00 AM – 9:00 PM"
+                                data-coverage="Covers Indiranagar, Koramangala, Whitefield &amp; HSR">Bengaluru</button>
+                        <button type="button" class="studio-tab" data-city="Delhi NCR"
+                                data-title="Delhi NCR · Gurugram Experience Hub"
+                                data-address="Galleria Market, DLF Phase IV, Gurugram 122009"
+                                data-hours="Open Daily · 9:30 AM – 9:00 PM"
+                                data-coverage="Covers South Delhi, Gurugram, Noida &amp; Faridabad">Delhi NCR</button>
+                    </div>
+
+                    <div class="studio-detail-box" id="studioDetailBox">
+                        <strong id="studioTitle">Pune HQ · Koregaon Park Studio</strong>
+                        <p id="studioAddress">Lane 7, Near Osho Garden, Koregaon Park, Pune 411001</p>
+                        <div class="studio-meta-row">
+                            <span id="studioHours">🕒 Open Daily · 9:00 AM – 9:00 PM</span>
+                            <button type="button" class="mini-action" id="useStudioCityBtn">Use this city</button>
+                        </div>
+                        <small id="studioCoverage" style="display:block;margin-top:8px;font-size:11px;color:#64748b;">
+                            ✓ Covers Pune, PCMC, Baner, Kharadi &amp; Hinjewadi
+                        </small>
+                    </div>
+                </section>
+            </aside>
+        </section>
+
+        <!-- ── TRUST PILLARS ───────────────────────────── -->
+        <section class="trust-pillars" aria-label="Service guarantees">
+            <div class="pillar-card">
+                <div class="pillar-icon rose">🎨</div>
+                <div class="pillar-info">
+                    <strong>Bespoke Color Matching</strong>
+                    <small>Send us your invite or outfit colors and we match balloon &amp; floral palettes.</small>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon amber">⚡</div>
+                <div class="pillar-info">
+                    <strong>Same-Day Express Rescue</strong>
+                    <small>Need decor within 4 hours? Call our hotline for rapid stylist dispatch.</small>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon emerald">🛡️</div>
+                <div class="pillar-info">
+                    <strong>Verified Venue Coordinators</strong>
+                    <small>We handle apartment society permissions, banquet entry, and cleanup.</small>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon sky">💳</div>
+                <div class="pillar-info">
+                    <strong>Flexible Rescheduling</strong>
+                    <small>Plans changed? Reschedule your setup date seamlessly with our concierge.</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── FAQ ACCORDION ───────────────────────────── -->
+        <section class="faq-section" aria-label="Frequently asked questions">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">QUICK ANSWERS</span>
+                    <h2>Frequently Asked Questions</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/bookings}">Track an existing booking ➔</a>
+            </div>
+
+            <div class="faq-grid">
+                <div class="faq-item open">
+                    <button type="button" class="faq-trigger" aria-expanded="true">
+                        <span>How far in advance should I book my event decor?</span>
+                        <span class="faq-chevron">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        For custom themes or weekend evenings, we recommend booking 3–7 days ahead. However, our Express Desk supports same-day setups within 3–4 hours in Pune, Mumbai, and Bengaluru.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" aria-expanded="false">
+                        <span>Can I customize colors, backdrops, and add-on props?</span>
+                        <span class="faq-chevron">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        Yes! Start with any signature theme or create a blank event brief, then add individual neon signs, LED numbers, floral bunches, and welcome boards—or ask our stylists here for a fully bespoke design.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" aria-expanded="false">
+                        <span>Are setup, teardown, and travel included in quotes?</span>
+                        <span class="faq-chevron">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        Yes. All standard city zones include stylist arrival, complete installation, and transparent upfront pricing with zero hidden charges.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-trigger" aria-expanded="false">
+                        <span>How do I apply the CELEBRATE500 offer or request a corporate invoice?</span>
+                        <span class="faq-chevron">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        Mention <strong>CELEBRATE500</strong> in your inquiry message or share your booking ID with our concierge. For corporate celebrations, select "Corporate Event" above and we'll send a GST-ready proposal.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── BOTTOM CTA BAND ─────────────────────────── -->
+        <section class="contact-cta-band">
+            <p class="hero-pill-badge" style="justify-content:center;margin-bottom:10px;">✨ READY TO BEGIN?</p>
+            <h2>Build Your Celebration Brief in Under 2 Minutes</h2>
+            <p>Already know your date and occasion? Pick a curated theme and customize every decoration item online.</p>
+            <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                <a class="button button-large" th:href="@{/events/new}">✨ Plan Your Event</a>
+                <a class="button button-large button-outline" th:href="@{/themes}">🎨 Explore Themes</a>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
+
+<script>
+(function () {
+  // Character counter for message textarea
+  var msg = document.getElementById('message');
+  var counter = document.getElementById('messageCounter');
+  if (msg && counter) {
+    var updateCount = function () {
+      counter.textContent = msg.value.length + ' / 2000';
+    };
+    updateCount();
+    msg.addEventListener('input', updateCount);
+  }
+
+  // City studio tabs + sync with form city select
+  var tabs = document.querySelectorAll('.studio-tab');
+  var citySelect = document.getElementById('city');
+  var activeCity = 'Pune';
+  var studioTitle = document.getElementById('studioTitle');
+  var studioAddress = document.getElementById('studioAddress');
+  var studioHours = document.getElementById('studioHours');
+  var studioCoverage = document.getElementById('studioCoverage');
+  var useCityBtn = document.getElementById('useStudioCityBtn');
+
+  function activateTab(tab) {
+    tabs.forEach(function (t) { t.classList.remove('active'); });
+    tab.classList.add('active');
+    activeCity = tab.getAttribute('data-city');
+    if (studioTitle) studioTitle.textContent = tab.getAttribute('data-title');
+    if (studioAddress) studioAddress.textContent = tab.getAttribute('data-address');
+    if (studioHours) studioHours.textContent = '🕒 ' + tab.getAttribute('data-hours');
+    if (studioCoverage) studioCoverage.textContent = '✓ ' + tab.getAttribute('data-coverage');
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activateTab(tab);
+    });
+  });
+
+  if (citySelect) {
+    tabs.forEach(function (tab) {
+      if (tab.getAttribute('data-city') === citySelect.value) {
+        activateTab(tab);
+      }
+    });
+  }
+
+  if (useCityBtn && citySelect) {
+    useCityBtn.addEventListener('click', function () {
+      citySelect.value = activeCity;
+      citySelect.focus();
+      citySelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-trigger').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.closest('.faq-item');
+      var isOpen = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+</body>
+</html>
