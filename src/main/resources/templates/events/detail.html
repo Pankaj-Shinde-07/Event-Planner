@@ -183,6 +183,11 @@
                 </article>
 
                 <!-- Booking Action or Summary -->
+                <div class="auth-alert error" th:if="${bookingError}" role="alert" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <span th:text="${bookingError}">Validation error</span>
+                    <a class="mini-action" th:href="@{/events/{id}/edit(id=${event.id})}">✏️ Edit Event Details</a>
+                </div>
+
                 <article class="panel" style="padding:24px; background:#fff1f2; border-color:#fecdd3;" th:if="${event.booking == null}">
                     <form method="post" th:action="@{/events/{id}/booking(id=${event.id})}" data-payment-plan-form th:attr="data-base-amount=${event.selectedItemsTotal}">
                         <div style="margin-bottom:16px;">
@@ -229,9 +234,11 @@
                             <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;" th:text="${'Request #' + event.booking.id}">Request #1</h2>
                             <p style="color:#065f46; font-size:13px; margin-top:4px;">
                                 Status: <strong th:text="${event.booking.customerDisplayStatus}">Under Process</strong> ·
+                                Event Manager: <strong th:text="${event.booking.assignedDecorator != null ? event.booking.assignedDecorator.fullName : 'Awaiting Assignment'}">Aarav Stylists</strong> ·
                                 Plan: <strong th:text="${event.booking.paymentPlan.name() == 'POST_EVENT' ? 'Post Event (+7%)' : 'Before Event'}">Before Event</strong> ·
                                 Payment: <strong th:text="${event.booking.paymentStatus}">PENDING</strong>
                             </p>
+                            <p th:if="${event.booking.statusNote}" th:text="${event.booking.statusNote}" style="color:#047857;font-size:12px;margin-top:4px;font-weight:600;"></p>
                         </div>
                         <a class="button button-small" th:href="@{/bookings}">Manage &amp; Pay in Bookings ➔</a>
                     </div>

@@ -72,6 +72,9 @@ public class Booking {
     @Column(name = "rejected_decorator_ids", length = 500)
     private String rejectedDecoratorIds = "";
 
+    @Column(name = "status_note", length = 500)
+    private String statusNote;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -124,6 +127,9 @@ public class Booking {
     }
 
     public String getCustomerDisplayStatus() {
+        if (bookingStatus == BookingStatus.PENDING && getDecoratorResponseStatus() == DecoratorResponseStatus.UNASSIGNED) {
+            return "No Decorator Available";
+        }
         return switch (bookingStatus) {
             case PENDING -> "Under Process";
             case CONFIRMED -> "Confirmed";
@@ -132,6 +138,19 @@ public class Booking {
             case CANCELLED -> "Cancelled";
         };
     }
+
+    public int getTimelineStep() {
+        return switch (bookingStatus) {
+            case PENDING -> 1;
+            case CONFIRMED -> 2;
+            case IN_PROGRESS -> 3;
+            case COMPLETED -> 4;
+            case CANCELLED -> 0;
+        };
+    }
+
+    public String getStatusNote() { return statusNote; }
+    public void setStatusNote(String statusNote) { this.statusNote = statusNote; }
 
     public Long getId() { return id; }
     public Event getEvent() { return event; }

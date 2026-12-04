@@ -660,6 +660,44 @@
                 });
             }
         });
+        // Live polling on /bookings so decorator accept/reject/re-allocation updates in real time
+        var liveWrap = document.querySelector('[data-live-bookings="true"]');
+        if (liveWrap) {
+            setInterval(function () {
+                fetch('/bookings/live-status', { headers: { 'Accept': 'application/json' } })
+                    .then(function (res) { return res.ok ? res.json() : []; })
+                    .then(function (items) {
+                        if (!Array.isArray(items)) return;
+                        items.forEach(function (item) {
+                            var card = liveWrap.querySelector('[data-booking-id="' + item.id + '"]');
+                            if (!card) return;
+                            var statusEl = card.querySelector('[data-live-display-status]');
+                            if (statusEl) statusEl.textContent = item.displayStatus;
+                            var payEl = card.querySelector('[data-live-payment-status]');
+                            if (payEl) payEl.textContent = 'Payment: ' + item.paymentStatus;
+                            var mgrEl = card.querySelector('[data-live-manager]');
+                            if (mgrEl) {
+                                mgrEl.textContent = item.decoratorResponseStatus === 'UNASSIGNED'
+                                    ? 'No Decorator Available'
+                                    : item.decoratorName;
+                            }
+                            var specEl = card.querySelector('[data-live-specialty]');
+                            if (specEl && item.decoratorSpecialty) specEl.textContent = item.decoratorSpecialty;
+                            var noteEl = card.querySelector('[data-live-note]');
+                            if (noteEl && item.statusNote) noteEl.textContent = item.statusNote;
+
+                            card.querySelectorAll('[data-tl-step]').forEach(function (stepEl) {
+                                var stepNum = Number(stepEl.getAttribute('data-tl-step'));
+                                stepEl.classList.toggle('is-done', item.timelineStep >= stepNum);
+                                stepEl.classList.toggle('is-active', item.timelineStep === stepNum - 1);
+                            });
+                        });
+                    })
+                    .catch(function () {
+                        // Ignore transient polling errors
+                    });
+            }, 5000);
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function () {

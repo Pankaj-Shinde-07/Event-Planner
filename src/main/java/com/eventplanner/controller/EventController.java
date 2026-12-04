@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 
@@ -135,9 +136,15 @@ public class EventController {
 
     @PostMapping("/{id}/booking")
     public String requestBooking(@PathVariable Long id,
-                                 @RequestParam(defaultValue = "BEFORE_EVENT") PaymentPlan paymentPlan) {
-        bookingService.requestBooking(id, paymentPlan);
-        return "redirect:/bookings";
+                                 @RequestParam(defaultValue = "BEFORE_EVENT") PaymentPlan paymentPlan,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            bookingService.requestBooking(id, paymentPlan);
+            return "redirect:/bookings";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("bookingError", ex.getMessage());
+            return "redirect:/events/" + id;
+        }
     }
 
     @PostMapping("/{id}/delete")

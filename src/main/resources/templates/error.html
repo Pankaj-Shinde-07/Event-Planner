@@ -24,6 +24,7 @@
             <h1>We couldn't complete that</h1>
             <p th:text="${message}">Please review the details and try again.</p>
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" class="button button-outline" onclick="history.back()">← Go Back &amp; Edit</button>
                 <a class="button" th:href="@{/}">Back to Home</a>
                 <a class="button button-outline" th:href="@{/events}">My Events</a>
             </div>

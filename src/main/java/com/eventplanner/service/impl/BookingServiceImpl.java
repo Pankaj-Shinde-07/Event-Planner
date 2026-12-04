@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -66,6 +67,12 @@ public class BookingServiceImpl implements BookingService {
         if (event.getDecorations().isEmpty()) {
             throw new IllegalArgumentException("Add at least one decoration item before requesting a booking.");
         }
+        if (event.getBudget() == null || event.getBudget().compareTo(new BigDecimal("500.00")) < 0) {
+            throw new IllegalArgumentException("Your event budget must be at least ₹500 before booking. Please edit your event details.");
+        }
+        if (event.getEventDate() != null && event.getEventDate().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("The event date is in the past. Please update your event date before booking.");
+        }
         if (event.getStatus() != EventStatus.DRAFT) {
             throw new IllegalStateException("This event is not open for a booking request.");
         }
@@ -101,8 +108,16 @@ public class BookingServiceImpl implements BookingService {
         }
 
         booking.setBookingStatus(nextStatus);
+        String decName = booking.getAssignedDecorator() != null ? booking.getAssignedDecorator().getFullName() : "Assigned Stylist";
         if (nextStatus == BookingStatus.CONFIRMED) {
             booking.setDecoratorResponseStatus(DecoratorResponseStatus.ACCEPTED);
+            booking.setStatusNote("Confirmed by " + decName + " — setup scheduled.");
+        } else if (nextStatus == BookingStatus.IN_PROGRESS) {
+            booking.setStatusNote("Setup in progress by " + decName + ".");
+        } else if (nextStatus == BookingStatus.COMPLETED) {
+            booking.setStatusNote("Celebration setup completed by " + decName + ".");
+        } else if (nextStatus == BookingStatus.CANCELLED) {
+            booking.setStatusNote("Booking cancelled.");
         }
         Event event = booking.getEvent();
         event.setStatus(switch (nextStatus) {
@@ -141,6 +156,7 @@ public class BookingServiceImpl implements BookingService {
             booking.setDecoratorResponseStatus(DecoratorResponseStatus.ACCEPTED);
             booking.setBookingStatus(BookingStatus.CONFIRMED);
             booking.getEvent().setStatus(EventStatus.BOOKED);
+            booking.setStatusNote("Accepted by " + booking.getAssignedDecorator().getFullName() + " — your event is confirmed!");
         } else {
             booking.addRejectedDecorator(decoratorId);
             allocateNextDecorator(booking);
@@ -176,9 +192,14 @@ public class BookingServiceImpl implements BookingService {
         if (nextCapable != null) {
             booking.setAssignedDecorator(nextCapable);
             booking.setDecoratorResponseStatus(DecoratorResponseStatus.PENDING_ACCEPTANCE);
+            boolean wasReallocated = booking.getRejectedDecoratorIds() != null && !booking.getRejectedDecoratorIds().isBlank();
+            booking.setStatusNote(wasReallocated
+                    ? "Re-allocated to " + nextCapable.getFullName() + " — awaiting stylist confirmation."
+                    : "Allocated to " + nextCapable.getFullName() + " — awaiting stylist confirmation.");
         } else {
             booking.setAssignedDecorator(null);
             booking.setDecoratorResponseStatus(DecoratorResponseStatus.UNASSIGNED);
+            booking.setStatusNote("No decorator is currently available. Admin has been notified to assign a specialist.");
         }
     }
 

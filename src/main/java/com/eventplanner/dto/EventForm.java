@@ -3,9 +3,11 @@ package com.eventplanner.dto;
 import com.eventplanner.entity.Event;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,6 +15,7 @@ import java.time.LocalDate;
 public class EventForm {
 
     @NotBlank(message = "Enter an event name.")
+    @Size(min = 3, max = 150, message = "Event name must be between 3 and 150 characters.")
     private String eventName;
 
     @NotBlank(message = "Choose an event type.")
@@ -23,14 +26,16 @@ public class EventForm {
     private LocalDate eventDate;
 
     @NotBlank(message = "Enter the venue or location.")
+    @Size(min = 3, max = 255, message = "Venue must be at least 3 characters.")
     private String venue;
 
     @Min(value = 1, message = "Guest count must be at least 1.")
-    private int guestCount = 1;
+    @Max(value = 5000, message = "Guest count cannot exceed 5,000.")
+    private int guestCount = 10;
 
-    @NotNull(message = "Enter a budget.")
-    @DecimalMin(value = "0.0", inclusive = true, message = "Budget cannot be negative.")
-    private BigDecimal budget = BigDecimal.ZERO;
+    @NotNull(message = "Enter an estimated budget.")
+    @DecimalMin(value = "500.00", inclusive = true, message = "Minimum event budget must be ₹500.")
+    private BigDecimal budget = new BigDecimal("5000.00");
 
     private Long themeId;
 

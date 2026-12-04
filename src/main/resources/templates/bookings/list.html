@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Booking Requests &amp; Tracking | EventPlaner</title>
+    <title>Booking Requests &amp; Live Tracking | EventPlaner</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
@@ -20,14 +20,16 @@
     <main>
         <section class="page-heading">
             <div>
-                <p class="hero-pill-badge" style="margin-bottom:8px;">📦 ORDER & STYLIST DISPATCH</p>
+                <p class="hero-pill-badge" style="margin-bottom:8px;">📦 LIVE BOOKING TRACKER &amp; TIMELINE</p>
                 <h1 style="font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:700;">Bookings &amp; Reservations</h1>
-                <p style="color:#64748b; font-size:15px; margin-top:6px;">Follow the live status of your celebration requests. Once confirmed, a certified EventPlaner stylist is dispatched to your venue.</p>
+                <p style="color:#64748b; font-size:15px; margin-top:6px;">
+                    Track who is managing your celebration, follow the live timeline from allocation to completion, and complete payments.
+                </p>
             </div>
             <a class="button button-gold" th:href="@{/events}">View Planned Events ➔</a>
         </section>
 
-        <section class="panel">
+        <section class="panel" data-live-bookings="true">
             <div class="empty-state" th:if="${#lists.isEmpty(bookings)}">
                 <div class="empty-icon">◷</div>
                 <h3>No active booking requests</h3>
@@ -35,65 +37,88 @@
                 <a class="button" th:href="@{/events}">Browse Events</a>
             </div>
 
-            <div class="table-wrap" th:unless="${#lists.isEmpty(bookings)}">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Booking ID</th>
-                            <th>Celebration Event</th>
-                            <th>Setup Date</th>
-                            <th>Decor Estimate</th>
-                            <th>Payment</th>
-                            <th>Stylist Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="booking : ${bookings}">
-                            <td>
-                                <strong style="font-size:15px; color:#e11d48;" th:text="${'#' + booking.id}">#1</strong>
-                                <small class="table-subtitle" th:text="${'Requested: ' + #temporals.format(booking.bookingDate, 'dd MMM yyyy')}">20 Nov 2026</small>
-                            </td>
-                            <td>
-                                <a class="table-title" th:href="@{/events/{id}(id=${booking.event.id})}" th:text="${booking.event.eventName}">Birthday Gala</a>
-                                <small class="table-subtitle" th:text="${'📍 ' + booking.event.venue}">Pune</small>
-                            </td>
-                            <td>
-                                <strong th:text="${#temporals.format(booking.event.eventDate, 'dd MMM yyyy')}">25 Nov 2026</strong>
-                                <div style="margin-top:4px;">
-                                    <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(booking.event.eventDate, 'yyyy-MM-dd')}">Scheduled</span>
-                                </div>
-                            </td>
-                            <td>
-                                <strong style="font-size:16px; color:#0f172a;" th:text="${'₹ ' + #numbers.formatDecimal(booking.totalAmount, 1, 2)}">₹ 3,600.00</strong>
-                                <small class="table-subtitle"
-                                       th:text="${booking.paymentPlan.name() == 'POST_EVENT' ? 'Post-Event (+7% incl.)' : 'Before Event Plan'}">Before Event Plan</small>
-                            </td>
-                            <td>
+            <div class="booking-cards-stack" th:unless="${#lists.isEmpty(bookings)}">
+                <article class="booking-track-card"
+                         th:each="booking : ${bookings}"
+                         th:attr="data-booking-id=${booking.id}">
+                    <div class="booking-track-top">
+                        <div>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <strong style="font-size:16px; color:#e11d48;" th:text="${'Booking #' + booking.id}">#1</strong>
                                 <span class="status-pill"
-                                      th:classappend="${booking.paymentStatus.name() == 'PAID' ? ' status-confirmed' : ' status-pending'}"
-                                      th:text="${booking.paymentStatus}">PENDING</span>
-                            </td>
-                            <td>
-                                <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(booking.bookingStatus.name())}"
+                                      data-live-display-status
+                                      th:classappend="${' status-' + #strings.toLowerCase(booking.bookingStatus.name())}"
                                       th:text="${booking.customerDisplayStatus}">Under Process</span>
-                            </td>
-                            <td>
-                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                    <form th:if="${booking.paymentStatus.name() == 'PENDING' and booking.bookingStatus.name() != 'CANCELLED'}"
-                                          method="post" th:action="@{/bookings/{id}/pay(id=${booking.id})}">
-                                        <button class="mini-action" style="background:#d1fae5;color:#047857;" type="submit">💳 Pay Now</button>
-                                    </form>
-                                    <form th:if="${booking.bookingStatus.name() == 'PENDING' or booking.bookingStatus.name() == 'CONFIRMED'}"
-                                          method="post" th:action="@{/bookings/{id}/status(id=${booking.id})}">
-                                        <input type="hidden" name="status" value="CANCELLED">
-                                        <button class="mini-action muted-action" type="submit">Cancel</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                                <span class="status-pill"
+                                      data-live-payment-status
+                                      th:classappend="${booking.paymentStatus.name() == 'PAID' ? ' status-confirmed' : ' status-pending'}"
+                                      th:text="${'Payment: ' + booking.paymentStatus}">Payment: PENDING</span>
+                            </div>
+                            <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;margin-top:6px;">
+                                <a th:href="@{/events/{id}(id=${booking.event.id})}" th:text="${booking.event.eventName}">Birthday Gala</a>
+                            </h2>
+                            <p style="font-size:13px;color:#64748b;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span th:text="${'📍 ' + booking.event.venue}">Pune</span>
+                                <span>·</span>
+                                <span th:text="${#temporals.format(booking.event.eventDate, 'dd MMM yyyy')}">25 Nov 2026</span>
+                                <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(booking.event.eventDate, 'yyyy-MM-dd')}">Scheduled</span>
+                            </p>
+                        </div>
+
+                        <div class="booking-track-meta">
+                            <div class="manager-chip">
+                                <small>Event Manager</small>
+                                <strong data-live-manager
+                                        th:text="${booking.assignedDecorator != null ? booking.assignedDecorator.fullName : 'No Decorator Available'}">Aarav Stylists</strong>
+                                <span data-live-specialty
+                                      th:text="${booking.assignedDecorator != null and booking.assignedDecorator.specialty != null ? booking.assignedDecorator.specialty : 'Admin notified for assignment'}">Birthday Artistry</span>
+                            </div>
+                            <div class="amount-chip">
+                                <small th:text="${booking.paymentPlan.name() == 'POST_EVENT' ? 'Post-Event (+7% incl.)' : 'Before Event Plan'}">Before Event Plan</small>
+                                <strong th:text="${'₹ ' + #numbers.formatDecimal(booking.totalAmount, 1, 2)}">₹ 3,600.00</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4-Step Live Timeline -->
+                    <ol class="booking-timeline" th:if="${booking.bookingStatus.name() != 'CANCELLED'}">
+                        <li class="tl-step" data-tl-step="1" th:classappend="${booking.timelineStep >= 1 ? ' is-done' : ''}">
+                            <span class="tl-dot">1</span>
+                            <span>Requested &amp; Allocated</span>
+                        </li>
+                        <li class="tl-step" data-tl-step="2" th:classappend="${booking.timelineStep >= 2 ? ' is-done' : (booking.timelineStep == 1 ? ' is-active' : '')}">
+                            <span class="tl-dot">2</span>
+                            <span>Decorator Confirmed</span>
+                        </li>
+                        <li class="tl-step" data-tl-step="3" th:classappend="${booking.timelineStep >= 3 ? ' is-done' : (booking.timelineStep == 2 ? ' is-active' : '')}">
+                            <span class="tl-dot">3</span>
+                            <span>Setup In Progress</span>
+                        </li>
+                        <li class="tl-step" data-tl-step="4" th:classappend="${booking.timelineStep >= 4 ? ' is-done' : (booking.timelineStep == 3 ? ' is-active' : '')}">
+                            <span class="tl-dot">4</span>
+                            <span>Completed &amp; Settled</span>
+                        </li>
+                    </ol>
+
+                    <div class="booking-track-footer">
+                        <p class="live-status-note" data-live-note
+                           th:text="${booking.statusNote != null and !#strings.isEmpty(booking.statusNote) ? booking.statusNote : 'Live tracking active — updates automatically.'}">
+                            Live tracking active.
+                        </p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <a class="button button-outline button-small" th:href="@{/events/{id}(id=${booking.event.id})}">View Event Brief</a>
+                            <form th:if="${booking.paymentStatus.name() == 'PENDING' and booking.bookingStatus.name() != 'CANCELLED'}"
+                                  method="post" th:action="@{/bookings/{id}/pay(id=${booking.id})}">
+                                <button class="button button-small" type="submit">💳 Pay Now</button>
+                            </form>
+                            <form th:if="${booking.bookingStatus.name() == 'PENDING' or booking.bookingStatus.name() == 'CONFIRMED'}"
+                                  method="post" th:action="@{/bookings/{id}/status(id=${booking.id})}">
+                                <input type="hidden" name="status" value="CANCELLED">
+                                <button class="button button-quiet button-small" type="submit">Cancel Booking</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
             </div>
         </section>
     </main>
