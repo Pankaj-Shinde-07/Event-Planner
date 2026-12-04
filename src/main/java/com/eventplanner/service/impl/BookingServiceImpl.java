@@ -206,6 +206,19 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    public void deleteBooking(Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
+        Event event = booking.getEvent();
+        if (event != null) {
+            event.setBooking(null);
+            event.setStatus(EventStatus.DRAFT);
+            eventRepository.save(event);
+        }
+        bookingRepository.delete(booking);
+    }
+
+    @Override
     public void decoratorRespond(Long bookingId, Long decoratorId, boolean accept) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));

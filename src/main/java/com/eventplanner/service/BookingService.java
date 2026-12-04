@@ -15,6 +15,7 @@ public interface BookingService {
     Booking quickBookExact(String targetType, Long targetId, String eventName, LocalDate eventDate, String venue, int guestCount, PaymentPlan paymentPlan, Long userId);
     void updateStatus(Long bookingId, BookingStatus nextStatus);
     void payBooking(Long bookingId);
+    void deleteBooking(Long bookingId);
     void decoratorRespond(Long bookingId, Long decoratorId, boolean accept);
     void reassignDecorator(Long bookingId, Long decoratorId);
 }

@@ -116,6 +116,10 @@
                                 <input type="hidden" name="status" value="CANCELLED">
                                 <button class="button button-quiet button-small" type="submit">Cancel Booking</button>
                             </form>
+                            <form method="post" th:action="@{/bookings/{id}/delete(id=${booking.id})}"
+                                  onsubmit="return confirm('Delete this booking permanently? Your event brief will revert to Draft.')">
+                                <button class="button button-quiet button-small" style="color:#dc2626;" type="submit">🗑️ Delete</button>
+                            </form>
                         </div>
                     </div>
                 </article>

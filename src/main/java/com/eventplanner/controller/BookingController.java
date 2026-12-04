@@ -47,6 +47,12 @@ public class BookingController {
         return "redirect:/bookings";
     }
 
+    @PostMapping("/{id}/delete")
+    public String deleteBooking(@PathVariable Long id) {
+        bookingService.deleteBooking(id);
+        return "redirect:/bookings";
+    }
+
     @PostMapping("/quick")
     public String quickBook(@RequestParam String targetType,
                             @RequestParam Long targetId,

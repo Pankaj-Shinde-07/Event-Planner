@@ -17,7 +17,7 @@
         </a>
     </div>
 
-    <div class="top-search-pill nav-search">
+    <div class="top-search-pill nav-search" th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}">
         <input type="text"
                id="animatedSearchInput"
                placeholder="Search for: birthday"
@@ -29,9 +29,12 @@
             </svg>
         </button>
     </div>
+    <div th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}" style="font-size:13px;font-weight:700;color:#e11d48;letter-spacing:.04em;">
+        🛡️ ADMIN OPERATIONS CONSOLE
+    </div>
 
     <div class="top-utility-actions">
-        <a class="header-icon-btn" th:href="@{/bookings}" title="My Bookings &amp; Cart" aria-label="Bookings">
+        <a class="header-icon-btn" th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}" th:href="@{/bookings}" title="My Bookings &amp; Cart" aria-label="Bookings">
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="20" r="1.5"></circle>
                 <circle cx="18" cy="20" r="1.5"></circle>
@@ -171,23 +174,35 @@
             <button type="button" class="sidebar-close-btn" data-sidebar-close aria-label="Close menu">×</button>
         </div>
 
-        <a class="button sidebar-cta" th:href="@{/events/new}">
+        <a class="button sidebar-cta" th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}" th:href="@{/events/new}">
             <span>✨</span><span>Plan New Event</span>
         </a>
 
-        <div class="sidebar-section-label">EXPLORE &amp; MANAGE</div>
-        <nav class="main-nav" aria-label="Main navigation">
-            <a th:href="@{/}"            data-path="/"            >🏠 Home</a>
-            <a th:href="@{/themes}"      data-path="/themes"      >🎨 Themes</a>
-            <a th:href="@{/decorations}" data-path="/decorations" >✨ Decor Catalogue</a>
-            <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
-            <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
-            <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact Concierge</a>
-            <a th:if="${currentUser != null and (currentUser.role.name() == 'DECORATOR' or currentUser.role.name() == 'ADMIN')}"
-               th:href="@{/decorator/dashboard}" data-path="/decorator">🎨 Decorator Desk</a>
-            <a th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}"
-               th:href="@{/admin/dashboard}" data-path="/admin">🛡️ Admin Console</a>
-        </nav>
+        <!-- Admin-only sidebar navigation -->
+        <th:block th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}">
+            <div class="sidebar-section-label">ADMINISTRATION</div>
+            <nav class="main-nav" aria-label="Admin navigation">
+                <a th:href="@{/admin/dashboard}"             data-path="/admin">🛡️ Admin Overview</a>
+                <a th:href="@{/admin/dashboard#allocations}" data-path="/admin/allocations">📦 Booking Allocations</a>
+                <a th:href="@{/admin/dashboard#decorators}"  data-path="/admin/decorators">🎨 Decorator Roster</a>
+                <a th:href="@{/admin/dashboard#inquiries}"   data-path="/admin/inquiries">📞 Customer Inquiries</a>
+            </nav>
+        </th:block>
+
+        <!-- Customer / Decorator sidebar navigation -->
+        <th:block th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}">
+            <div class="sidebar-section-label">EXPLORE &amp; MANAGE</div>
+            <nav class="main-nav" aria-label="Main navigation">
+                <a th:href="@{/}"            data-path="/"            >🏠 Home</a>
+                <a th:href="@{/themes}"      data-path="/themes"      >🎨 Themes</a>
+                <a th:href="@{/decorations}" data-path="/decorations" >✨ Decor Catalogue</a>
+                <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
+                <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
+                <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact Concierge</a>
+                <a th:if="${currentUser != null and currentUser.role.name() == 'DECORATOR'}"
+                   th:href="@{/decorator/dashboard}" data-path="/decorator">🎨 Decorator Desk</a>
+            </nav>
+        </th:block>
 
         <div class="sidebar-footer-dock">
             <div class="sidebar-auth-box" th:if="${currentUser == null}">

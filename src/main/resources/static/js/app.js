@@ -261,6 +261,56 @@
                 });
             });
         }
+
+        // Dynamic live password strength checklist & confirm match
+        var pwInput = document.querySelector('[data-password-input]');
+        var rulesList = document.querySelector('[data-password-rules]');
+        var confirmInput = document.querySelector('[data-confirm-input]');
+        var matchHint = document.querySelector('[data-match-hint]');
+
+        if (pwInput && rulesList) {
+            var ruleLabels = {
+                length: 'At least 8 characters',
+                upper: 'One uppercase letter (A–Z)',
+                lower: 'One lowercase letter (a–z)',
+                number: 'One number (0–9)',
+                symbol: 'One special symbol (!@#$%…)'
+            };
+
+            function evaluatePassword() {
+                var val = pwInput.value || '';
+                var checks = {
+                    length: val.length >= 8,
+                    upper: /[A-Z]/.test(val),
+                    lower: /[a-z]/.test(val),
+                    number: /\d/.test(val),
+                    symbol: /[^A-Za-z0-9]/.test(val)
+                };
+                Object.keys(checks).forEach(function (key) {
+                    var li = rulesList.querySelector('[data-rule="' + key + '"]');
+                    if (!li) return;
+                    var ok = checks[key];
+                    li.classList.toggle('is-valid', ok);
+                    li.textContent = (ok ? '✓ ' : '○ ') + ruleLabels[key];
+                });
+                evaluateMatch();
+            }
+
+            function evaluateMatch() {
+                if (!confirmInput || !matchHint) return;
+                if (!confirmInput.value) {
+                    if (!matchHint.textContent) matchHint.style.color = '';
+                    return;
+                }
+                var matches = pwInput.value === confirmInput.value;
+                matchHint.style.color = matches ? '#047857' : '#e11d48';
+                matchHint.textContent = matches ? '✓ Passwords match' : 'Passwords do not match';
+            }
+
+            pwInput.addEventListener('input', evaluatePassword);
+            if (confirmInput) confirmInput.addEventListener('input', evaluateMatch);
+            evaluatePassword();
+        }
     }
 
     function initCountdowns() {

@@ -1,5 +1,6 @@
 package com.eventplanner.service.impl;
 
+import com.eventplanner.dto.ForgotPasswordForm;
 import com.eventplanner.dto.LoginForm;
 import com.eventplanner.dto.SignupForm;
 import com.eventplanner.entity.User;
@@ -53,5 +54,14 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Invalid email or password.");
         }
         return user;
+    }
+
+    @Override
+    public void resetPassword(ForgotPasswordForm form) {
+        String normalizedEmail = form.getEmail().trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new IllegalArgumentException("No account found with that email address."));
+        user.setPasswordHash(PasswordUtil.hash(form.getNewPassword()));
+        userRepository.save(user);
     }
 }
