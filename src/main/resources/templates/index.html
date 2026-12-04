@@ -17,6 +17,10 @@
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
     <main>
+        <div class="auth-toast" th:if="${authNotice}" role="status" aria-live="polite">
+            <span th:text="${'✨ ' + authNotice}">Welcome back!</span>
+        </div>
+
         <!-- ── HERO ──────────────────────────────────── -->
         <section class="party-hero">
             <div class="hero-left">
@@ -59,6 +63,7 @@
                             <option value="Mumbai">📍 Mumbai</option>
                             <option value="Bengaluru">📍 Bengaluru</option>
                             <option value="Delhi NCR">📍 Delhi NCR</option>
+                            <option value="Hyderabad">📍 Hyderabad</option>
                         </select>
                     </div>
                     <button type="submit" class="button button-gold">
@@ -343,7 +348,10 @@
                         </small>
                     </span>
                     <span class="event-row-theme" th:text="${event.theme != null ? '🎨 ' + event.theme.themeName : 'Custom Decor'}">Birthday Spark</span>
-                    <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
+                        <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                    </div>
                     <span style="font-size:18px;color:#e11d48;" aria-hidden="true">➔</span>
                 </a>
             </div>

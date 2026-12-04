@@ -5,7 +5,9 @@ import com.eventplanner.service.BookingService;
 import com.eventplanner.service.DecorationItemService;
 import com.eventplanner.service.EventService;
 import com.eventplanner.service.ThemeService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.LocalDate;
 
 @Controller
 @RequestMapping("/events")
@@ -40,9 +44,22 @@ public class EventController {
     }
 
     @GetMapping("/new")
-    public String createForm(@RequestParam(required = false) Long themeId, Model model) {
+    public String createForm(@RequestParam(required = false) Long themeId,
+                             @RequestParam(required = false) String eventType,
+                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventDate,
+                             @RequestParam(required = false) String venue,
+                             Model model) {
         EventForm eventForm = new EventForm();
         eventForm.setThemeId(themeId);
+        if (eventType != null && !eventType.isBlank()) {
+            eventForm.setEventType(eventType.trim());
+        }
+        if (eventDate != null) {
+            eventForm.setEventDate(eventDate);
+        }
+        if (venue != null && !venue.isBlank()) {
+            eventForm.setVenue(venue.trim());
+        }
         model.addAttribute("eventForm", eventForm);
         model.addAttribute("pageTitle", "Create an event");
         model.addAttribute("formAction", "/events");
@@ -52,14 +69,15 @@ public class EventController {
 
     @PostMapping
     public String create(@Valid @ModelAttribute("eventForm") EventForm eventForm,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, HttpSession session, Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Create an event");
             model.addAttribute("formAction", "/events");
             addThemes(model);
             return "events/form";
         }
-        var event = eventService.create(eventForm);
+        Long userId = session.getAttribute(AuthController.SESSION_USER_ID) instanceof Long id ? id : null;
+        var event = eventService.create(eventForm, userId);
         return "redirect:/events/" + event.getId();
     }
 

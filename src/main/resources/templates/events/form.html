@@ -105,8 +105,24 @@
                 </div>
 
                 <div class="field full">
-                    <label for="themeId">Signature Theme <span style="font-weight:400;color:#94a3b8;">(Optional)</span></label>
-                    <select id="themeId" th:field="*{themeId}">
+                    <label for="themeId">Signature Theme <span style="font-weight:400;color:#94a3b8;">(Optional · pick a mood)</span></label>
+                    <div class="theme-picker-grid" th:if="${not #lists.isEmpty(themes)}">
+                        <button type="button" class="theme-pick-card" data-theme-id="" aria-pressed="false">
+                            <span class="pick-badge">Flexible</span>
+                            <strong>I'll choose my theme later</strong>
+                            <small>Start with a blank canvas and pick custom decorations first.</small>
+                        </button>
+                        <button type="button"
+                                class="theme-pick-card"
+                                th:each="theme : ${themes}"
+                                th:attr="data-theme-id=${theme.id}"
+                                aria-pressed="false">
+                            <span class="pick-badge" th:text="${'From ₹ ' + #numbers.formatDecimal(theme.basePrice, 1, 0)}">From ₹ 2,500</span>
+                            <strong th:text="${theme.themeName}">Birthday Spark</strong>
+                            <small th:text="${theme.description}">Bright balloons and cheerful colours.</small>
+                        </button>
+                    </div>
+                    <select id="themeId" th:field="*{themeId}" class="theme-select-sync">
                         <option value="">I'll choose my theme later</option>
                         <option th:each="theme : ${themes}"
                                 th:value="${theme.id}"

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log In | EventPlaner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
+<div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
+    <main class="auth-shell">
+        <section class="panel auth-card">
+            <div class="auth-visual">
+                <div class="auth-visual-overlay">
+                    <span class="hero-pill-badge">✨ WELCOME BACK</span>
+                    <h2>Plan, Customize &amp; Celebrate Effortlessly</h2>
+                    <p>Sign in to save your celebration briefs, track stylist confirmations, and manage your decor estimates in real time.</p>
+                    <ul class="auth-perks">
+                        <li>✓ Live budget meter &amp; setup stage preview</li>
+                        <li>✓ Instant access to your bookings &amp; drafts</li>
+                        <li>✓ Flat ₹500 OFF with code <strong>CELEBRATE500</strong></li>
+                    </ul>
+                </div>
+                <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=80"
+                     alt="EventPlaner celebration decor" class="auth-bg-img" />
+            </div>
+
+            <div class="auth-form-pane">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a th:href="@{/}">Home</a>
+                    <span>›</span>
+                    <span>Log In</span>
+                </nav>
+                <span class="sub-tag">MEMBER ACCESS</span>
+                <h1>Sign In to EventPlaner</h1>
+                <p class="auth-subtitle">Enter your registered email and password to continue.</p>
+
+                <div class="auth-alert error" th:if="${authError}" th:text="${authError}" role="alert">
+                    Invalid email or password.
+                </div>
+
+                <form method="post" th:action="@{/login}" th:object="${loginForm}" class="auth-form" novalidate>
+                    <div class="field">
+                        <label for="email">Email Address</label>
+                        <input id="email" type="email" th:field="*{email}" placeholder="you@example.com" autocomplete="email" required />
+                        <small class="field-error" th:errors="*{email}"></small>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="password-field">
+                            <input id="password" type="password" th:field="*{password}" placeholder="Enter your password" autocomplete="current-password" required />
+                            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password">Show</button>
+                        </div>
+                        <small class="field-error" th:errors="*{password}"></small>
+                    </div>
+
+                    <button type="submit" class="button button-large" style="width:100%;">
+                        <span>Sign In</span>
+                        <span>➔</span>
+                    </button>
+                </form>
+
+                <div class="demo-hint-box">
+                    <div>
+                        <strong>Try the Demo Account</strong>
+                        <small>demo@example.com · Demo@123</small>
+                    </div>
+                    <button type="button" class="mini-action" data-fill-demo="true">Use Demo</button>
+                </div>
+
+                <p class="auth-switch">
+                    New to EventPlaner? <a th:href="@{/signup}">Create a free account →</a>
+                </p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
+</body>
+</html>

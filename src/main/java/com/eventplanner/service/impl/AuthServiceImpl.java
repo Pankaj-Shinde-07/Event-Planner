@@ -1,0 +1,46 @@
+package com.eventplanner.service.impl;
+
+import com.eventplanner.dto.LoginForm;
+import com.eventplanner.dto.SignupForm;
+import com.eventplanner.entity.User;
+import com.eventplanner.entity.enums.UserRole;
+import com.eventplanner.repository.UserRepository;
+import com.eventplanner.service.AuthService;
+import com.eventplanner.util.PasswordUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class AuthServiceImpl implements AuthService {
+
+    private final UserRepository userRepository;
+
+    public AuthServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    @Override
+    public User register(SignupForm form) {
+        String normalizedEmail = form.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+            throw new IllegalArgumentException("An account with that email already exists. Try signing in.");
+        }
+        String phone = form.getPhone() == null ? "" : form.getPhone().trim();
+        User user = new User(form.getFullName().trim(), normalizedEmail, phone, UserRole.CUSTOMER);
+        user.setPasswordHash(PasswordUtil.hash(form.getPassword()));
+        return userRepository.save(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public User authenticate(LoginForm form) {
+        String normalizedEmail = form.getEmail().trim().toLowerCase();
+        User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
+        if (!PasswordUtil.matches(form.getPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Invalid email or password.");
+        }
+        return user;
+    }
+}

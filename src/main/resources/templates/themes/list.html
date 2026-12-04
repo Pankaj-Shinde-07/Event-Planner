@@ -34,18 +34,20 @@
             <a class="button button-gold" th:href="@{/events/new}">+ Custom Brief ➔</a>
         </section>
 
-        <!-- Category filter pills -->
-        <div style="display:flex;gap:10px;margin-bottom:32px;overflow-x:auto;padding-bottom:6px;">
-            <span class="category-pill active" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">✨ All Themes</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🎂 Birthday Specials</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">💍 Romantic &amp; Anniversary</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">👶 Baby Shower</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🌸 Haldi &amp; Traditional</span>
-        </div>
+        <!-- Category filter pills & Themes grid -->
+        <div data-theme-filter="true">
+            <div style="display:flex;gap:10px;margin-bottom:32px;overflow-x:auto;padding-bottom:6px;" role="group" aria-label="Filter themes by occasion">
+                <button type="button" class="category-pill active" data-filter-category="ALL" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">✨ All Themes</button>
+                <button type="button" class="category-pill" data-filter-category="birthday" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🎂 Birthday Specials</button>
+                <button type="button" class="category-pill" data-filter-category="anniversary" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">💍 Romantic &amp; Anniversary</button>
+                <button type="button" class="category-pill" data-filter-category="baby" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">👶 Baby Shower</button>
+                <button type="button" class="category-pill" data-filter-category="haldi" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🌸 Haldi &amp; Traditional</button>
+            </div>
 
-        <!-- Themes grid -->
-        <section class="card-grid" style="margin-bottom:60px;">
-            <article class="theme-card" th:each="theme,stat : ${themes}">
+            <section class="card-grid" style="margin-bottom:40px;">
+                <article class="theme-card"
+                         th:each="theme,stat : ${themes}"
+                         th:attr="data-name=${theme.themeName}, data-keywords=${theme.themeName + ' ' + (theme.description != null ? theme.description : '')}">
                 <div class="card-image-wrap">
                     <img th:if="${stat.index == 0}"
                          src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=700&q=80"
@@ -89,10 +91,15 @@
             </article>
         </section>
 
+        <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
+            No themes match this category yet — switch back to <strong>All Themes</strong> or request a custom theme below.
+        </div>
+        </div>
+
         <!-- CTA strip -->
         <section style="background:linear-gradient(135deg,#fff1f2,#ffe4e6);border:1px solid #fecdd3;border-radius:20px;padding:40px;text-align:center;margin-bottom:60px;">
             <p class="hero-pill-badge" style="justify-content:center;margin-bottom:12px;">🎨 CUSTOM PACKAGE</p>
-            <h2 style="font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;margin-bottom:10px;">Don't see your perfect theme?</h2>
+            <h2 style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;margin-bottom:10px;">Don't see your perfect theme?</h2>
             <p style="color:#64748b;font-size:15px;margin-bottom:24px;">Tell us your vision and we'll craft a bespoke decoration package just for you.</p>
             <a class="button button-large" th:href="@{/events/new}">✨ Request Custom Theme</a>
         </section>

@@ -20,7 +20,7 @@
         <section class="page-heading">
             <div>
                 <p class="hero-pill-badge" style="margin-bottom:8px;">📦 ORDER & STYLIST DISPATCH</p>
-                <h1 style="font-family:'Outfit',sans-serif; font-size:36px; font-weight:800;">Bookings & Reservations</h1>
+                <h1 style="font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:700;">Bookings &amp; Reservations</h1>
                 <p style="color:#64748b; font-size:15px; margin-top:6px;">Follow the live status of your celebration requests. Once confirmed, a certified EventPlaner stylist is dispatched to your venue.</p>
             </div>
             <a class="button button-gold" th:href="@{/events}">View Planned Events ➔</a>
@@ -59,6 +59,9 @@
                             </td>
                             <td>
                                 <strong th:text="${#temporals.format(booking.event.eventDate, 'dd MMM yyyy')}">25 Nov 2026</strong>
+                                <div style="margin-top:4px;">
+                                    <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(booking.event.eventDate, 'yyyy-MM-dd')}">Scheduled</span>
+                                </div>
                             </td>
                             <td>
                                 <strong style="font-size:16px; color:#0f172a;" th:text="${'₹ ' + #numbers.formatDecimal(booking.totalAmount, 1, 2)}">₹ 3,600.00</strong>
@@ -106,6 +109,7 @@
 </div>
 
 <div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
 
 </body>
 </html>

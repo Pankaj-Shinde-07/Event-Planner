@@ -37,18 +37,29 @@
             </div>
         </section>
 
-        <!-- Category filters -->
-        <div style="display:flex;gap:10px;margin-bottom:32px;overflow-x:auto;padding-bottom:6px;">
-            <span class="category-pill active" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">All Items</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🎈 Backdrops &amp; Arches</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">💡 Lighting &amp; Neons</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🌸 Fresh Florals</span>
-            <span class="category-pill" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🪧 Custom Signages</span>
-        </div>
+        <!-- Category filters & search -->
+        <section data-catalogue-filter="true">
+            <div class="explorer-bar panel">
+                <div class="filter-pills" role="group" aria-label="Filter decorations by category">
+                    <button type="button" class="filter-pill is-active" data-filter-category="ALL">All Items</button>
+                    <button type="button" class="filter-pill" data-filter-category="balloon">🎈 Backdrops &amp; Arches</button>
+                    <button type="button" class="filter-pill" data-filter-category="Lighting">💡 Lighting &amp; Neons</button>
+                    <button type="button" class="filter-pill" data-filter-category="Flowers">🌸 Fresh Florals</button>
+                    <button type="button" class="filter-pill" data-filter-category="Signage">🪧 Custom Signages</button>
+                </div>
+                <div class="explorer-right">
+                    <div class="search-field">
+                        <span class="search-icon" aria-hidden="true">🔍</span>
+                        <input type="search" placeholder="Search balloon arch, lights, flowers…" aria-label="Search decorations" data-filter-search="true" />
+                    </div>
+                </div>
+            </div>
 
-        <!-- Items grid -->
-        <section class="card-grid" style="margin-bottom:60px;">
-            <article class="catalog-card" th:each="item,stat : ${items}">
+            <!-- Items grid -->
+            <section class="card-grid" style="margin-bottom:40px;">
+                <article class="catalog-card"
+                         th:each="item,stat : ${items}"
+                         th:attr="data-category=${item.category}, data-name=${item.itemName}, data-keywords=${item.description}">
                 <div class="card-image-wrap">
                     <img th:if="${item.category == 'Backdrop'}"
                          src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=700&q=80"
@@ -89,10 +100,15 @@
             </article>
         </section>
 
+        <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
+            No decoration items match that filter. Try clearing the search or choosing <strong>All Items</strong>.
+        </div>
+        </section>
+
         <!-- Flow hint -->
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:60px;flex-wrap:wrap;">
             <div>
-                <strong style="font-family:'Outfit',sans-serif;font-size:18px;color:#0f172a;">Want to add items to a specific event?</strong>
+                <strong style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#0f172a;">Want to add items to a specific event?</strong>
                 <p style="color:#64748b;font-size:13px;margin-top:4px;">Open your event plan → click "Add Decorations" in the side panel.</p>
             </div>
             <a class="button button-gold" th:href="@{/events}">Go to My Events ➔</a>

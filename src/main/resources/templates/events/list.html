@@ -45,8 +45,8 @@
             </div>
         </div>
 
-        <section class="panel">
-            <div class="empty-state" th:if="${#lists.isEmpty(events)}">
+        <div class="panel" th:if="${#lists.isEmpty(events)}">
+            <div class="empty-state">
                 <div class="empty-icon">🎈</div>
                 <h3>No celebrations planned yet</h3>
                 <p>Create your first event brief to pick a theme and add custom decorations.</p>
@@ -55,43 +55,118 @@
                     <a class="button button-outline" th:href="@{/themes}">Browse Themes</a>
                 </div>
             </div>
+        </div>
 
-            <div class="table-wrap" th:unless="${#lists.isEmpty(events)}">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Celebration</th>
-                            <th>Event Date</th>
-                            <th>Location / Venue</th>
-                            <th>Theme</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="event : ${events}">
-                            <td>
-                                <a class="table-title" th:href="@{/events/{id}(id=${event.id})}" th:text="${event.eventName}">Birthday Party</a>
-                                <small class="table-subtitle" th:text="${event.eventType + ' · ' + event.guestCount + ' guests'}">Birthday · 50 guests</small>
-                            </td>
-                            <td>
-                                <strong th:text="${#temporals.format(event.eventDate,'dd MMM yyyy')}">20 Nov 2026</strong>
-                            </td>
-                            <td th:text="${event.venue}">Grand Ballroom, Pune</td>
-                            <td>
-                                <span th:if="${event.theme != null}" style="font-weight:700;color:#e11d48;" th:text="${'🎨 ' + event.theme.themeName}">Birthday Spark</span>
-                                <span th:if="${event.theme == null}" style="color:#94a3b8;">Custom Decor</span>
-                            </td>
-                            <td>
-                                <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
-                            </td>
-                            <td>
-                                <a class="button button-small button-outline" th:href="@{/events/{id}(id=${event.id})}">View &amp; Decorate ➔</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+        <section th:unless="${#lists.isEmpty(events)}" data-events-explorer="true">
+            <div class="explorer-bar panel">
+                <div class="filter-pills" role="group" aria-label="Filter events by status">
+                    <button type="button" class="filter-pill is-active" data-status-filter="ALL">All</button>
+                    <button type="button" class="filter-pill" data-status-filter="DRAFT">Draft</button>
+                    <button type="button" class="filter-pill" data-status-filter="REQUESTED">Requested</button>
+                    <button type="button" class="filter-pill" data-status-filter="BOOKED">Booked</button>
+                    <button type="button" class="filter-pill" data-status-filter="COMPLETED">Completed</button>
+                </div>
+                <div class="explorer-right">
+                    <div class="search-field">
+                        <span class="search-icon" aria-hidden="true">🔍</span>
+                        <input type="search" placeholder="Search event, venue, theme…" aria-label="Search events" data-events-search="true" />
+                    </div>
+                    <div class="view-switch" role="group" aria-label="View mode">
+                        <button type="button" class="view-btn is-active" data-view-mode="cards">Cards</button>
+                        <button type="button" class="view-btn" data-view-mode="table">Table</button>
+                    </div>
+                </div>
             </div>
+
+            <div class="explorer-meta">
+                <span class="count-badge" data-visible-count="true" th:text="${#lists.size(events) + (#lists.size(events) == 1 ? ' event' : ' events')}">0 events</span>
+            </div>
+
+            <div class="event-card-grid" data-view-cards="true">
+                <article class="dynamic-event-card"
+                         th:each="event : ${events}"
+                         th:attr="data-event-card='true',
+                                  data-status=${event.status.name()},
+                                  data-search=${event.eventName + ' ' + event.eventType + ' ' + event.venue + ' ' + (event.theme != null ? event.theme.themeName : '')}">
+                    <div class="event-card-accent"></div>
+                    <div class="event-card-top">
+                        <span class="occasion-chip" th:text="${event.eventType}">Birthday</span>
+                        <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                    </div>
+                    <a class="event-card-head" th:href="@{/events/{id}(id=${event.id})}">
+                        <span class="date-tile">
+                            <strong th:text="${#temporals.format(event.eventDate, 'dd')}">20</strong>
+                            <small th:text="${#temporals.format(event.eventDate, 'MMM')}">NOV</small>
+                        </span>
+                        <div class="event-card-titles">
+                            <h3 th:text="${event.eventName}">Birthday Party</h3>
+                            <p class="event-venue" th:text="${'📍 ' + event.venue}">Grand Ballroom, Pune</p>
+                        </div>
+                    </a>
+                    <div class="event-meta-chips">
+                        <span class="meta-chip" th:text="${event.guestCount + ' guests'}">50 guests</span>
+                        <span class="meta-chip" th:text="${'Budget ₹ ' + #numbers.formatDecimal(event.budget, 1, 0)}">Budget ₹ 10000</span>
+                        <span class="meta-chip countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Scheduled</span>
+                    </div>
+                    <div class="event-card-footer">
+                        <span class="theme-tag" th:classappend="${event.theme == null ? ' is-unassigned' : ''}"
+                              th:text="${event.theme != null ? '🎨 ' + event.theme.themeName : 'Custom Decor'}">Birthday Spark</span>
+                        <div class="event-card-actions">
+                            <a class="mini-link" th:if="${event.booking == null}" th:href="@{/events/{id}/edit(id=${event.id})}">Edit</a>
+                            <a class="card-action-link" th:href="@{/events/{id}(id=${event.id})}"
+                               th:text="${event.status.name() == 'DRAFT' ? 'Plan decor ➔' : 'Open ➔'}">Open ➔</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="panel empty-state compact" data-events-empty="true" hidden>
+                <div class="empty-icon">🔍</div>
+                <h3>No matching celebrations</h3>
+                <p>Try clearing the search query or switching to the All filter.</p>
+            </div>
+
+            <section class="panel" data-view-table="true" hidden>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Celebration</th>
+                                <th>Event Date</th>
+                                <th>Location / Venue</th>
+                                <th>Theme</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="event : ${events}"
+                                th:attr="data-event-row='true',
+                                         data-status=${event.status.name()},
+                                         data-search=${event.eventName + ' ' + event.eventType + ' ' + event.venue + ' ' + (event.theme != null ? event.theme.themeName : '')}">
+                                <td>
+                                    <a class="table-title" th:href="@{/events/{id}(id=${event.id})}" th:text="${event.eventName}">Birthday Party</a>
+                                    <small class="table-subtitle" th:text="${event.eventType + ' · ' + event.guestCount + ' guests'}">Birthday · 50 guests</small>
+                                </td>
+                                <td>
+                                    <strong th:text="${#temporals.format(event.eventDate,'dd MMM yyyy')}">20 Nov 2026</strong>
+                                </td>
+                                <td th:text="${event.venue}">Grand Ballroom, Pune</td>
+                                <td>
+                                    <span th:if="${event.theme != null}" style="font-weight:700;color:#e11d48;" th:text="${'🎨 ' + event.theme.themeName}">Birthday Spark</span>
+                                    <span th:if="${event.theme == null}" style="color:#94a3b8;">Custom Decor</span>
+                                </td>
+                                <td>
+                                    <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                                </td>
+                                <td>
+                                    <a class="button button-small button-outline" th:href="@{/events/{id}(id=${event.id})}">View &amp; Decorate ➔</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </section>
 
         <!-- Next-step nudge -->
