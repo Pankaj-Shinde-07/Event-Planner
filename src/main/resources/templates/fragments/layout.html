@@ -188,5 +188,55 @@
     <script th:src="@{/js/app.js}" defer></script>
 </th:block>
 
+<!-- PAGE-TOP SHOWCASE CAROUSEL (for all main pages) -->
+<section th:fragment="pageCarousel" class="showcase-carousel" data-showcase-carousel aria-label="Featured celebrations">
+    <div class="showcase-track" data-showcase-track>
+        <div class="showcase-slide is-active">
+            <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Kids Birthday Balloon &amp; Theme Decoration" />
+            <div class="showcase-overlay">
+                <span class="showcase-tag">🎂 KIDS BIRTHDAY SPECIALS</span>
+                <h2>Magical Kids Birthday &amp; Cartoon Theme Setups</h2>
+                <p>Organic balloon arches, 3D character cutouts, LED numbers &amp; magic shows — setup in 90 minutes.</p>
+                <a class="promo-book-btn" th:href="@{/themes}">EXPLORE BIRTHDAY THEMES</a>
+            </div>
+        </div>
+        <div class="showcase-slide">
+            <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80" alt="Wedding Mandap &amp; Floral Stage Decoration" />
+            <div class="showcase-overlay">
+                <span class="showcase-tag">💐 WEDDING &amp; HALDI DECOR</span>
+                <h2>Bespoke Wedding Stages, Mandaps &amp; Floral Styling</h2>
+                <p>Fresh seasonal blooms, marigold backdrops, warm chandeliers &amp; grand entrance welcome boards.</p>
+                <a class="promo-book-btn" th:href="@{/events/new(eventType='Other Celebration')}">PLAN WEDDING DECOR</a>
+            </div>
+        </div>
+        <div class="showcase-slide">
+            <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Romantic Anniversary Candlelight Cabana" />
+            <div class="showcase-overlay">
+                <span class="showcase-tag">💍 ANNIVERSARY &amp; ROOM SURPRISES</span>
+                <h2>Romantic Candlelight Cabanas &amp; Room Decorations</h2>
+                <p>Dreamy fairy lights, rose petals, heart foil balloons &amp; personalized photo strings for your partner.</p>
+                <a class="promo-book-btn" th:href="@{/events/new(themeId=2)}">BOOK ROMANTIC SETUP</a>
+            </div>
+        </div>
+        <div class="showcase-slide">
+            <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Naming Ceremony &amp; Baby Shower Pastel Decor" />
+            <div class="showcase-overlay">
+                <span class="showcase-tag">👶 NAMING CEREMONY &amp; BABY SHOWER</span>
+                <h2>Soft Pastel Rings &amp; Welcome Baby Celebrations</h2>
+                <p>Gentle pastel balloon clouds, custom welcome standees &amp; floral clusters for your little one.</p>
+                <a class="promo-book-btn" th:href="@{/events/new(themeId=3)}">VIEW PASTEL PACKAGES</a>
+            </div>
+        </div>
+    </div>
+    <button type="button" class="showcase-arrow prev" data-showcase-prev aria-label="Previous slide">‹</button>
+    <button type="button" class="showcase-arrow next" data-showcase-next aria-label="Next slide">›</button>
+    <div class="showcase-dots" data-showcase-dots>
+        <button type="button" class="showcase-dot is-active" data-showcase-dot="0" aria-label="Slide 1"></button>
+        <button type="button" class="showcase-dot" data-showcase-dot="1" aria-label="Slide 2"></button>
+        <button type="button" class="showcase-dot" data-showcase-dot="2" aria-label="Slide 3"></button>
+        <button type="button" class="showcase-dot" data-showcase-dot="3" aria-label="Slide 4"></button>
+    </div>
+</section>
+
 </body>
 </html>

@@ -75,35 +75,30 @@
                 searchBtn.addEventListener('click', triggerNavSearch);
             }
 
-            // Animated placeholder: static "Search for: " + cycling keywords
-            var terms = ['birthday', 'party', 'surprise', 'naming ceremony', 'wedding', 'magic show'];
+            // Animated placeholder: static "Search for: " + phrase swap every 1.3s
+            var terms = [
+                'kids birthday',
+                'wedding planning',
+                'surprise party',
+                'naming ceremony',
+                'magic show',
+                'anniversary decor'
+            ];
             var termIdx = 0;
-            var charIdx = terms[0].length;
-            var deleting = false;
             var prefix = 'Search for: ';
+            navSearchInput.setAttribute('placeholder', prefix + terms[0]);
 
             setInterval(function () {
                 if (document.activeElement === navSearchInput || navSearchInput.value.length > 0) {
                     return;
                 }
-                var current = terms[termIdx];
-                if (!deleting) {
-                    if (charIdx < current.length) {
-                        charIdx++;
-                        navSearchInput.setAttribute('placeholder', prefix + current.slice(0, charIdx));
-                    } else {
-                        deleting = true;
-                    }
-                } else {
-                    if (charIdx > 0) {
-                        charIdx--;
-                        navSearchInput.setAttribute('placeholder', prefix + current.slice(0, charIdx));
-                    } else {
-                        deleting = false;
-                        termIdx = (termIdx + 1) % terms.length;
-                    }
-                }
-            }, 130);
+                termIdx = (termIdx + 1) % terms.length;
+                navSearchInput.classList.add('is-swapping');
+                setTimeout(function () {
+                    navSearchInput.setAttribute('placeholder', prefix + terms[termIdx]);
+                    navSearchInput.classList.remove('is-swapping');
+                }, 180);
+            }, 1300);
         }
 
         // Location dropdown in header + sync with landing page quickCity & contact city
@@ -565,6 +560,34 @@
                 panel.hidden = !isHidden;
                 btn.setAttribute('aria-expanded', String(isHidden));
             });
+        });
+
+        // Page-top showcase banner carousel (auto-play + arrows + dots)
+        document.querySelectorAll('[data-showcase-carousel]').forEach(function (carousel) {
+            var slides = carousel.querySelectorAll('.showcase-slide');
+            var dots = carousel.querySelectorAll('[data-showcase-dot]');
+            var prev = carousel.querySelector('[data-showcase-prev]');
+            var next = carousel.querySelector('[data-showcase-next]');
+            if (!slides.length) return;
+            var activeIdx = 0;
+
+            function showSlide(idx) {
+                activeIdx = (idx + slides.length) % slides.length;
+                slides.forEach(function (s, i) { s.classList.toggle('is-active', i === activeIdx); });
+                dots.forEach(function (d, i) { d.classList.toggle('is-active', i === activeIdx); });
+            }
+
+            if (prev) prev.addEventListener('click', function () { showSlide(activeIdx - 1); });
+            if (next) next.addEventListener('click', function () { showSlide(activeIdx + 1); });
+            dots.forEach(function (dot) {
+                dot.addEventListener('click', function () {
+                    showSlide(Number(dot.getAttribute('data-showcase-dot') || 0));
+                });
+            });
+
+            setInterval(function () {
+                showSlide(activeIdx + 1);
+            }, 4200);
         });
 
         // Horizontal catalog carousel controls

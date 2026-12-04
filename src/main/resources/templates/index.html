@@ -21,6 +21,8 @@
             <span th:text="${'✨ ' + authNotice}">Welcome back!</span>
         </div>
 
+        <div th:replace="~{fragments/layout :: pageCarousel}"></div>
+
         <!-- ── HERO ──────────────────────────────────── -->
         <section class="party-hero">
             <div class="hero-left">
@@ -157,9 +159,9 @@
             <div class="photo-category-grid">
                 <a class="photo-cat-card" th:href="@{/themes}">
                     <div class="photo-cat-thumb">
-                        <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Birthday Services" loading="lazy" />
+                        <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Kids Birthday Services" loading="lazy" />
                     </div>
-                    <span>Birthday Services</span>
+                    <span>Kids Birthday</span>
                 </a>
                 <a class="photo-cat-card" th:href="@{/decorations}">
                     <div class="photo-cat-thumb">
@@ -167,27 +169,27 @@
                     </div>
                     <span>Balloon Decorations</span>
                 </a>
+                <a class="photo-cat-card" th:href="@{/events/new(eventType='Other Celebration')}">
+                    <div class="photo-cat-thumb">
+                        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" alt="Wedding &amp; Haldi Decoration" loading="lazy" />
+                    </div>
+                    <span>Wedding &amp; Haldi</span>
+                </a>
                 <a class="photo-cat-card" th:href="@{/themes}">
                     <div class="photo-cat-thumb">
-                        <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Kids Theme Decorations" loading="lazy" />
+                        <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Naming Ceremony &amp; Baby Shower" loading="lazy" />
                     </div>
-                    <span>Kids Theme Decorations</span>
-                </a>
-                <a class="photo-cat-card" th:href="@{/decorations}">
-                    <div class="photo-cat-thumb">
-                        <img th:src="@{/images/decorations/welcome-board.jpg}" alt="All Kids Activities" loading="lazy" />
-                    </div>
-                    <span>All Kids Activities</span>
+                    <span>Naming Ceremony</span>
                 </a>
                 <a class="photo-cat-card" th:href="@{/themes}">
                     <div class="photo-cat-thumb">
                         <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Anniversary Decorations" loading="lazy" />
                     </div>
-                    <span>Anniversary Decorations</span>
+                    <span>Anniversary Decor</span>
                 </a>
                 <a class="photo-cat-card" th:href="@{/decorations}">
                     <div class="photo-cat-thumb">
-                        <img th:src="@{/images/decorations/fairy-light-strings.jpg}" alt="Room Decoration" loading="lazy" />
+                        <img th:src="@{/images/decorations/fairy-light-strings.jpg}" alt="Room Surprise Decoration" loading="lazy" />
                     </div>
                     <span>Room Decoration</span>
                 </a>
