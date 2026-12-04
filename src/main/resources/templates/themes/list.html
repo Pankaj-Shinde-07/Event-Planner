@@ -52,15 +52,15 @@
                          th:each="theme,stat : ${themes}"
                          th:attr="data-name=${theme.themeName}, data-keywords=${theme.themeName + ' ' + (theme.description != null ? theme.description : '')}">
                 <div class="card-image-wrap">
-                    <img th:if="${stat.index == 0}"
-                         src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=700&q=80"
-                         alt="Birthday celebration theme" loading="lazy" />
-                    <img th:if="${stat.index == 1}"
-                         src="https://images.unsplash.com/photo-1478146059778-26028b07395a?auto=format&fit=crop&w=700&q=80"
-                         alt="Anniversary romantic theme" loading="lazy" />
-                    <img th:if="${stat.index >= 2}"
-                         src="https://images.unsplash.com/photo-1533294455009-a77b7557d2d1?auto=format&fit=crop&w=700&q=80"
-                         alt="Pastel baby shower theme" loading="lazy" />
+                    <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'birthday')}"
+                         th:src="@{/images/themes/birthday-spark.jpg}"
+                         th:alt="${theme.themeName}" loading="lazy" />
+                    <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
+                         th:src="@{/images/themes/elegant-anniversary.jpg}"
+                         th:alt="${theme.themeName}" loading="lazy" />
+                    <img th:if="${!#strings.containsIgnoreCase(theme.themeName, 'birthday') and !#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
+                         th:src="@{/images/themes/pastel-welcome.jpg}"
+                         th:alt="${theme.themeName}" loading="lazy" />
 
                     <span class="badge-tag"
                           th:text="${stat.index == 0 ? 'Bestseller' : (stat.index == 1 ? 'Trending' : 'Recommended')}">Bestseller</span>

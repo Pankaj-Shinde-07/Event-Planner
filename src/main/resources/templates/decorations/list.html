@@ -64,17 +64,32 @@
                          th:each="item,stat : ${items}"
                          th:attr="data-category=${item.category}, data-name=${item.itemName}, data-keywords=${item.description}">
                 <div class="card-image-wrap">
-                    <img th:if="${item.category == 'Backdrop'}"
-                         src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=700&q=80"
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon')}"
+                         th:src="@{/images/decorations/balloon-arch.jpg}"
                          th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${item.category == 'Lighting'}"
-                         src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=700&q=80"
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'flower')}"
+                         th:src="@{/images/decorations/fresh-flower-bunches.jpg}"
                          th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${item.category == 'Flowers'}"
-                         src="https://images.unsplash.com/photo-1487530811015-780780169993?auto=format&fit=crop&w=700&q=80"
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'fairy')}"
+                         th:src="@{/images/decorations/fairy-light-strings.jpg}"
                          th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${item.category != 'Backdrop' and item.category != 'Lighting' and item.category != 'Flowers'}"
-                         src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=700&q=80"
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')}"
+                         th:src="@{/images/decorations/led-number-lights.jpg}"
+                         th:alt="${item.itemName}" loading="lazy" />
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')}"
+                         th:src="@{/images/decorations/welcome-board.jpg}"
+                         th:alt="${item.itemName}" loading="lazy" />
+                    <img th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'flower')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'fairy')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'led')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'number')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'welcome')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'board')}"
+                         th:src="@{${item.category == 'Lighting' ? '/images/decorations/fairy-light-strings.jpg'
+                                    : (item.category == 'Flowers' ? '/images/decorations/fresh-flower-bunches.jpg'
+                                    : (item.category == 'Signage' ? '/images/decorations/welcome-board.jpg'
+                                    : '/images/decorations/balloon-arch.jpg'))}}"
                          th:alt="${item.itemName}" loading="lazy" />
 
                     <span class="badge-tag" th:text="${item.category}">Backdrop</span>
