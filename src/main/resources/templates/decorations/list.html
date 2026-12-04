@@ -3,188 +3,178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Decoration Items Catalogue | EventPlaner</title>
+    <title>Decoration Atelier Catalogue | EventPlaner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body>
+<body th:attr="data-authenticated=${currentUser != null}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 
 <div class="page-shell">
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
-    <main>
-        <div th:replace="~{fragments/layout :: pageCarousel}"></div>
+    <main class="atelier-main">
+        <div class="ambient-glow ambient-glow-gold page-ambient-top" aria-hidden="true"></div>
+
         <!-- Page heading -->
-        <section class="page-heading">
+        <section class="page-heading luxury-page-heading">
             <div>
                 <nav class="breadcrumb" aria-label="Breadcrumb">
                     <a th:href="@{/}">Home</a>
                     <span>›</span>
-                    <span>Decorations</span>
+                    <span>Decor Catalogue</span>
                 </nav>
-                <p class="hero-pill-badge">✨ CUSTOMIZE YOUR SETUP</p>
-                <h1>Decoration Items &amp; Add-Ons</h1>
-                <p style="color:#64748b;font-size:15px;margin-top:8px;max-width:540px;">
-                    Browse individual balloons, neon signs, florals, and lighting props. Add them to your event draft for an exact real-time quote.
+                <p class="hero-pill-badge">✦ CURATED ATELIER ELEMENTS</p>
+                <h1>Decoration Items &amp; Architectural Props</h1>
+                <p class="page-heading-sub">
+                    Reserve any single piece immediately with Book Exact, or layer sculptural arches, florals, and lighting inside your planning studio.
                 </p>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
-                <a class="button button-gold" th:href="@{/events}">Select an Event ➔</a>
-                <a class="button button-outline button-small" th:href="@{/themes}">← Browse Themes</a>
+            <div class="heading-action-stack">
+                <a class="button button-gold" th:href="@{/events}">Open Planning Studio →</a>
+                <a class="button button-outline button-small" th:href="@{/themes}">← Browse Collections</a>
             </div>
         </section>
 
-        <div class="auth-toast" th:if="${reviewSuccess}" th:text="${'✨ ' + reviewSuccess}" role="status" style="margin-bottom:20px;">Review published!</div>
+        <div class="auth-toast" th:if="${reviewSuccess}" th:text="${'✦ ' + reviewSuccess}" role="status" style="margin-bottom:20px;">Note published!</div>
         <div class="auth-alert error" th:if="${reviewError}" th:text="${reviewError}" role="alert" style="margin-bottom:20px;">Review error</div>
 
         <!-- Category filters & search -->
         <section data-catalogue-filter="true">
-            <div class="explorer-bar panel">
+            <div class="explorer-bar panel glass-panel">
                 <div class="filter-pills" role="group" aria-label="Filter decorations by category">
-                    <button type="button" class="filter-pill is-active" data-filter-category="ALL">All Items</button>
-                    <button type="button" class="filter-pill" data-filter-category="balloon">🎈 Backdrops &amp; Arches</button>
-                    <button type="button" class="filter-pill" data-filter-category="Lighting">💡 Lighting &amp; Neons</button>
-                    <button type="button" class="filter-pill" data-filter-category="Flowers">🌸 Fresh Florals</button>
-                    <button type="button" class="filter-pill" data-filter-category="Signage">🪧 Custom Signages</button>
+                    <button type="button" class="filter-pill is-active" data-filter-category="ALL">All Pieces</button>
+                    <button type="button" class="filter-pill" data-filter-category="balloon">Backdrops &amp; Arches</button>
+                    <button type="button" class="filter-pill" data-filter-category="Lighting">Lighting &amp; Glow</button>
+                    <button type="button" class="filter-pill" data-filter-category="Flowers">Fresh Florals</button>
+                    <button type="button" class="filter-pill" data-filter-category="Signage">Bespoke Signages</button>
                 </div>
                 <div class="explorer-right">
                     <div class="search-field">
-                        <span class="search-icon" aria-hidden="true">🔍</span>
-                        <input type="search" placeholder="Search balloon arch, lights, flowers…" aria-label="Search decorations" data-filter-search="true" />
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                        <input type="search" placeholder="Search arches, florals, lighting…" aria-label="Search decorations" data-filter-search="true" />
                     </div>
                 </div>
             </div>
 
             <!-- Items grid -->
             <section class="card-grid" style="margin-bottom:40px;">
-                <article class="catalog-card"
+                <article class="catalog-card glass-panel"
                          th:each="item,stat : ${items}"
                          th:attr="data-category=${item.category}, data-name=${item.itemName}, data-keywords=${item.description}">
-                <div class="card-image-wrap">
-                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon')}"
-                         th:src="@{/images/decorations/balloon-arch.jpg}"
-                         th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'flower')}"
-                         th:src="@{/images/decorations/fresh-flower-bunches.jpg}"
-                         th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'fairy')}"
-                         th:src="@{/images/decorations/fairy-light-strings.jpg}"
-                         th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')}"
-                         th:src="@{/images/decorations/led-number-lights.jpg}"
-                         th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')}"
-                         th:src="@{/images/decorations/welcome-board.jpg}"
-                         th:alt="${item.itemName}" loading="lazy" />
-                    <img th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon')
-                                 and !#strings.containsIgnoreCase(item.itemName, 'flower')
-                                 and !#strings.containsIgnoreCase(item.itemName, 'fairy')
-                                 and !#strings.containsIgnoreCase(item.itemName, 'led')
-                                 and !#strings.containsIgnoreCase(item.itemName, 'number')
-                                 and !#strings.containsIgnoreCase(item.itemName, 'welcome')
-                                 and !#strings.containsIgnoreCase(item.itemName, 'board')}"
-                         th:src="@{${item.category == 'Lighting' ? '/images/decorations/fairy-light-strings.jpg'
-                                    : (item.category == 'Flowers' ? '/images/decorations/fresh-flower-bunches.jpg'
-                                    : (item.category == 'Signage' ? '/images/decorations/welcome-board.jpg'
-                                    : '/images/decorations/balloon-arch.jpg'))}}"
-                         th:alt="${item.itemName}" loading="lazy" />
+                    <div class="card-image-wrap">
+                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon')}"
+                             th:src="@{/images/decorations/balloon-arch.jpg}"
+                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'flower')}"
+                             th:src="@{/images/decorations/fresh-flower-bunches.jpg}"
+                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'fairy')}"
+                             th:src="@{/images/decorations/fairy-light-strings.jpg}"
+                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')}"
+                             th:src="@{/images/decorations/led-number-lights.jpg}"
+                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')}"
+                             th:src="@{/images/decorations/welcome-board.jpg}"
+                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon')
+                                     and !#strings.containsIgnoreCase(item.itemName, 'flower')
+                                     and !#strings.containsIgnoreCase(item.itemName, 'fairy')
+                                     and !#strings.containsIgnoreCase(item.itemName, 'led')
+                                     and !#strings.containsIgnoreCase(item.itemName, 'number')
+                                     and !#strings.containsIgnoreCase(item.itemName, 'welcome')
+                                     and !#strings.containsIgnoreCase(item.itemName, 'board')}"
+                             th:src="@{${item.category == 'Lighting' ? '/images/decorations/fairy-light-strings.jpg'
+                                        : (item.category == 'Flowers' ? '/images/decorations/fresh-flower-bunches.jpg'
+                                        : (item.category == 'Signage' ? '/images/decorations/welcome-board.jpg'
+                                        : '/images/decorations/balloon-arch.jpg'))}}"
+                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
 
-                    <span class="badge-tag" th:text="${item.category}">Backdrop</span>
-                    <button type="button" class="wishlist-btn" th:attr="data-wishlist-key=${'item-' + item.id}" aria-pressed="false" title="Save item">♡</button>
-                    <div class="rating-badge">
-                        <span>★</span>
-                        <span th:text="${avgRatingByItem != null and avgRatingByItem.containsKey(item.id) ? avgRatingByItem.get(item.id) : '4.9'}">4.9</span>
-                        <span th:text="${'(' + (reviewsByItem != null and reviewsByItem.containsKey(item.id) ? reviewsByItem.get(item.id).size() : 0) + ')'}">(2)</span>
-                    </div>
-                </div>
-
-                <div class="card-content">
-                    <div class="card-meta-line">
-                        <span class="card-category-pill" th:text="${item.category}">Category</span>
-                        <span style="font-size:12px;font-weight:700;color:#059669;" th:text="${'✓ ' + item.availableQuantity + ' in stock'}">8 in stock</span>
+                        <span class="badge-tag" th:text="${item.category}">Backdrop</span>
+                        <button type="button" class="wishlist-btn" th:attr="data-wishlist-key=${'item-' + item.id}" aria-pressed="false" title="Save item">♡</button>
                     </div>
 
-                    <h2 class="card-title" th:text="${item.itemName}">Balloon Arch</h2>
-                    <p class="card-description" th:text="${item.description}">A colourful balloon arch for the main photo backdrop area.</p>
+                    <div class="card-content">
+                        <div class="card-meta-line">
+                            <span class="card-category-pill" th:text="${item.category}">Category</span>
+                            <span class="editorial-tag-inline"
+                                  th:text="${stat.index % 2 == 0 ? 'Bespoke Collection' : 'Signature Styling'}">Bespoke Collection</span>
+                        </div>
 
-                    <div class="card-footer-row">
-                        <div class="price-box">
-                            <small>Price per unit</small>
-                            <div>
-                                <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(item.price,1,2)}">₹ 1,800.00</span>
+                        <h2 class="card-title" th:text="${item.itemName}">Balloon Arch</h2>
+                        <p class="card-description" th:text="${item.description}">A sculptural balloon arch for the main celebration focal area.</p>
+
+                        <div class="card-footer-row">
+                            <div class="price-box">
+                                <small>Atelier Investment</small>
+                                <div>
+                                    <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(item.price,1,2)}">₹ 1,800.00</span>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="button button-small"
+                                        data-quick-book
+                                        data-qb-type="DECORATION"
+                                        th:attr="data-qb-id=${item.id}, data-qb-name=${item.itemName}, data-qb-price=${item.price}">✦ Book Exact</button>
+                                <a class="button button-outline button-small" th:href="@{/events}">Customize</a>
                             </div>
                         </div>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="button button-small"
-                                    data-quick-book
-                                    data-qb-type="DECORATION"
-                                    th:attr="data-qb-id=${item.id}, data-qb-name=${item.itemName}, data-qb-price=${item.price}">⚡ Book Exact</button>
-                            <a class="button button-outline button-small" th:href="@{/events}">Customize</a>
-                        </div>
-                    </div>
 
-                    <!-- Listing Reviews -->
-                    <div class="listing-reviews-bar" th:with="iReviews=${reviewsByItem != null ? reviewsByItem.get(item.id) : null}">
-                        <div class="listing-rating-row">
-                            <span class="listing-stars-pill">
-                                ★ <span th:text="${avgRatingByItem != null and avgRatingByItem.containsKey(item.id) ? avgRatingByItem.get(item.id) : '4.8'}">4.8</span>
-                                · <span th:text="${(iReviews != null ? iReviews.size() : 0) + ' reviews'}">2 reviews</span>
-                            </span>
-                            <button type="button" class="reviews-toggle-btn"
-                                    th:attr="data-reviews-toggle=${'item-reviews-' + item.id}"
-                                    aria-expanded="false">Reviews &amp; Rate ▾</button>
-                        </div>
-                        <div class="listing-review-snippet" th:if="${iReviews != null and !#lists.isEmpty(iReviews)}">
-                            "<span th:text="${iReviews[0].comment}">Looks amazing!</span>" — <strong th:text="${iReviews[0].reviewerName}">Ananya</strong>
-                        </div>
-                        <div class="listing-reviews-drawer" th:id="${'item-reviews-' + item.id}" hidden>
-                            <div class="review-mini-item" th:each="rev : ${iReviews}">
-                                <div class="review-mini-head">
-                                    <span th:text="${rev.reviewerName + (rev.reviewerCity != null and !#strings.isEmpty(rev.reviewerCity) ? ' · ' + rev.reviewerCity : '')}">Ananya · Bengaluru</span>
-                                    <span class="review-mini-stars" th:text="${'★ ' + rev.rating + '/5'}">★ 5/5</span>
-                                </div>
-                                <p th:text="${rev.comment}">Great quality!</p>
+                        <div class="listing-reviews-bar" th:with="iReviews=${reviewsByItem != null ? reviewsByItem.get(item.id) : null}">
+                            <div class="listing-rating-row">
+                                <span class="editorial-tag-pill">Atelier Craft</span>
+                                <button type="button" class="reviews-toggle-btn"
+                                        th:attr="data-reviews-toggle=${'item-reviews-' + item.id}"
+                                        aria-expanded="false">Client Notes ▾</button>
                             </div>
-                            <form method="post" th:action="@{/reviews}" class="review-mini-form">
-                                <input type="hidden" name="targetType" value="DECORATION" />
-                                <input type="hidden" name="targetId" th:value="${item.id}" />
-                                <input type="hidden" name="returnUrl" value="/decorations" />
-                                <div class="review-mini-row">
-                                    <input type="text" name="reviewerName" placeholder="Your name (optional)" />
-                                    <select name="rating" aria-label="Rating">
-                                        <option value="5">★★★★★ (5)</option>
-                                        <option value="4">★★★★ (4)</option>
-                                        <option value="3">★★★ (3)</option>
-                                        <option value="2">★★ (2)</option>
-                                        <option value="1">★ (1)</option>
-                                    </select>
+                            <div class="listing-reviews-drawer" th:id="${'item-reviews-' + item.id}" hidden>
+                                <div class="review-mini-item" th:each="rev : ${iReviews}">
+                                    <div class="review-mini-head">
+                                        <span th:text="${rev.reviewerName + (rev.reviewerCity != null and !#strings.isEmpty(rev.reviewerCity) ? ' · ' + rev.reviewerCity : '')}">Ananya · Bengaluru</span>
+                                        <span class="review-mini-stars" th:text="${'✦ ' + rev.rating + '/5'}">✦ 5/5</span>
+                                    </div>
+                                    <p th:text="${rev.comment}">Great quality!</p>
                                 </div>
-                                <textarea name="comment" placeholder="Share your experience with this item…" required minlength="4"></textarea>
-                                <button type="submit" class="button button-small">Post Review</button>
-                            </form>
+                                <form method="post" th:action="@{/reviews}" class="review-mini-form">
+                                    <input type="hidden" name="targetType" value="DECORATION" />
+                                    <input type="hidden" name="targetId" th:value="${item.id}" />
+                                    <input type="hidden" name="returnUrl" value="/decorations" />
+                                    <div class="review-mini-row">
+                                        <input type="text" name="reviewerName" placeholder="Your name (optional)" />
+                                        <select name="rating" aria-label="Rating">
+                                            <option value="5">★★★★★ (5)</option>
+                                            <option value="4">★★★★ (4)</option>
+                                            <option value="3">★★★ (3)</option>
+                                            <option value="2">★★ (2)</option>
+                                            <option value="1">★ (1)</option>
+                                        </select>
+                                    </div>
+                                    <textarea name="comment" placeholder="Share a note on this installation…" required minlength="4"></textarea>
+                                    <button type="submit" class="button button-small">Submit Note</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </article>
-        </section>
+                </article>
+            </section>
 
-        <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
-            No decoration items match that filter. Try clearing the search or choosing <strong>All Items</strong>.
-        </div>
+            <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
+                No decoration pieces match that filter. Clear the search or return to <strong>All Pieces</strong>.
+            </div>
         </section>
 
         <!-- Flow hint -->
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:60px;flex-wrap:wrap;">
+        <div class="editorial-flow-banner glass-panel">
             <div>
-                <strong style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#0f172a;">Want to add items to a specific event?</strong>
-                <p style="color:#64748b;font-size:13px;margin-top:4px;">Open your event plan → click "Add Decorations" in the side panel.</p>
+                <strong>Ready to compose your celebration studio?</strong>
+                <p>Open any planned event to arrange installations in our 2.5D stage preview with live budget tracking.</p>
             </div>
-            <a class="button button-gold" th:href="@{/events}">Go to My Events ➔</a>
+            <a class="button button-gold" th:href="@{/events}">Open My Events →</a>
         </div>
     </main>
 </div>

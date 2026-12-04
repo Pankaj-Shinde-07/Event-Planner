@@ -17,32 +17,33 @@
 <div class="page-shell">
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
-    <main>
-        <section class="page-heading">
+    <main class="atelier-main">
+        <div class="ambient-glow ambient-glow-gold page-ambient-top" aria-hidden="true"></div>
+        <section class="page-heading luxury-page-heading">
             <div>
                 <nav class="breadcrumb" aria-label="Breadcrumb">
                     <a th:href="@{/}">Home</a>
                     <span>›</span>
                     <span>My Events</span>
                 </nav>
-                <p class="hero-pill-badge">📋 CELEBRATION SCHEDULE</p>
+                <p class="hero-pill-badge">✦ CELEBRATION SCHEDULE</p>
                 <h1>My Events</h1>
-                <p style="color:#64748b;font-size:15px;margin-top:8px;max-width:540px;">
-                    Manage your occasion briefs, customize decoration items, and convert drafts into confirmed bookings.
+                <p class="page-heading-sub">
+                    Manage your occasion briefs, curate installations inside the 2.5D planning studio, and convert drafts into confirmed reservations.
                 </p>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
-                <a class="button button-gold" th:href="@{/events/new}">+ Plan New Celebration</a>
-                <a class="button button-outline button-small" th:href="@{/themes}">← Browse Themes</a>
+            <div class="heading-action-stack">
+                <a class="button button-gold" th:href="@{/events/new}">✦ Plan New Celebration</a>
+                <a class="button button-outline button-small" th:href="@{/themes}">← Browse Collections</a>
             </div>
         </section>
 
         <!-- Flow hint bar -->
-        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:14px;margin-bottom:24px;font-size:13px;">
-            <span style="font-size:20px;">💡</span>
+        <div class="editorial-flow-hint glass-panel">
+            <span class="flow-hint-mark">✦</span>
             <div>
-                <strong style="color:#065f46;">How it works:</strong>
-                <span style="color:#374151;"> 1. Create an event → 2. Add decoration items → 3. Send booking request → 4. Track in Bookings</span>
+                <strong>Atelier Workflow:</strong>
+                <span>1. Compose your brief → 2. Stage decor pieces in the 2.5D studio → 3. Choose payment plan &amp; reserve → 4. Track stylist dispatch</span>
             </div>
         </div>
 
@@ -154,8 +155,8 @@
                                 </td>
                                 <td th:text="${event.venue}">Grand Ballroom, Pune</td>
                                 <td>
-                                    <span th:if="${event.theme != null}" style="font-weight:700;color:#e11d48;" th:text="${'🎨 ' + event.theme.themeName}">Birthday Spark</span>
-                                    <span th:if="${event.theme == null}" style="color:#94a3b8;">Custom Decor</span>
+                                    <span th:if="${event.theme != null}" class="table-theme-accent" th:text="${event.theme.themeName}">Birthday Spark</span>
+                                    <span th:if="${event.theme == null}" style="color:var(--text-light);">Bespoke Custom</span>
                                 </td>
                                 <td>
                                     <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>

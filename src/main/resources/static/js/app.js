@@ -32,6 +32,7 @@
         try {
             if (!isMobileViewport() && localStorage.getItem('eventplaner_sidebar') === 'collapsed') {
                 document.body.classList.add('sidebar-collapsed');
+                if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'false');
             }
         } catch (err) {
             // Ignore storage restrictions
@@ -97,14 +98,14 @@
                 searchBtn.addEventListener('click', triggerNavSearch);
             }
 
-            // Animated placeholder: static "Search for: " + phrase swap every 1.3s
+            // Animated placeholder: static "Search for: " + phrase swap every 1.8s
             var terms = [
-                'kids birthday',
-                'wedding planning',
-                'surprise party',
+                'candlelight cabana',
+                'sculpted floral arch',
+                'milestone birthday',
                 'naming ceremony',
-                'magic show',
-                'anniversary decor'
+                'evening fairy lights',
+                'bespoke signage'
             ];
             var termIdx = 0;
             var prefix = 'Search for: ';
@@ -119,20 +120,31 @@
                 setTimeout(function () {
                     navSearchInput.setAttribute('placeholder', prefix + terms[termIdx]);
                     navSearchInput.classList.remove('is-swapping');
-                }, 180);
-            }, 1300);
+                }, 200);
+            }, 1800);
+        }
+
+        // Sticky luxury header elevation on scroll
+        var header = document.getElementById('mainHeader');
+        if (header) {
+            window.addEventListener('scroll', function () {
+                header.classList.toggle('is-scrolled', window.scrollY > 12);
+            }, { passive: true });
         }
 
         // Full-page SELECT YOUR CITY modal + sync with landing page quickCity & contact city
         var cityDropdown = document.querySelector('[data-city-dropdown]');
         if (cityDropdown) {
             var cityBtn = cityDropdown.querySelector('.city-picker');
-            var cityModal = cityDropdown.querySelector('[data-city-modal]');
-            var cityClose = cityDropdown.querySelector('[data-city-close]');
-            var viewAllBtn = cityDropdown.querySelector('[data-view-all-cities]');
-            var extraGrid = cityDropdown.querySelector('[data-city-extra]');
+            var cityModal = cityDropdown.querySelector('[data-city-modal]') || document.querySelector('[data-city-modal]');
+            if (cityModal && cityModal.parentElement !== document.body) {
+                document.body.appendChild(cityModal);
+            }
+            var cityClose = cityModal ? cityModal.querySelector('[data-city-close]') : null;
+            var viewAllBtn = cityModal ? cityModal.querySelector('[data-view-all-cities]') : null;
+            var extraGrid = cityModal ? cityModal.querySelector('[data-city-extra]') : null;
             var cityLabel = cityDropdown.querySelector('[data-city-label]');
-            var cityOptions = cityDropdown.querySelectorAll('[data-city-option]');
+            var cityOptions = cityModal ? cityModal.querySelectorAll('[data-city-option]') : document.querySelectorAll('[data-city-option]');
             var quickCity = document.getElementById('quickCity');
             var contactCity = document.getElementById('city');
 
@@ -663,6 +675,9 @@
         // Direct exact-package booking modal (no customization needed)
         var qbModal = document.querySelector('[data-quick-book-modal]');
         if (qbModal) {
+            if (qbModal.parentElement !== document.body) {
+                document.body.appendChild(qbModal);
+            }
             var qbClose = qbModal.querySelector('[data-qb-close]');
             var qbType = qbModal.querySelector('[data-qb-type]');
             var qbId = qbModal.querySelector('[data-qb-id]');
@@ -767,6 +782,155 @@
         }
     }
 
+    function initLuxuryBokehCanvas() {
+        var canvases = document.querySelectorAll('[data-bokeh-canvas]');
+        if (!canvases.length) return;
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        canvases.forEach(function (canvas) {
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            var host = canvas.parentElement;
+            var width = 0;
+            var height = 0;
+            var orbs = [];
+            var orbCount = 20;
+
+            function resize() {
+                if (!host) return;
+                var rect = host.getBoundingClientRect();
+                width = Math.max(300, Math.floor(rect.width));
+                height = Math.max(240, Math.floor(rect.height));
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function seedOrbs() {
+                orbs = [];
+                for (var i = 0; i < orbCount; i++) {
+                    orbs.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: 10 + Math.random() * 28,
+                        vy: 0.14 + Math.random() * 0.24,
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.12 + Math.random() * 0.24,
+                        warm: i % 3 === 0 ? '245, 194, 107' : (i % 2 === 0 ? '197, 160, 89' : '251, 219, 147')
+                    });
+                }
+            }
+
+            function drawFrame(t) {
+                ctx.clearRect(0, 0, width, height);
+                var isNight = document.body.classList.contains('gala-night');
+                var alphaBoost = isNight ? 1.55 : 1.0;
+
+                for (var i = 0; i < orbs.length; i++) {
+                    var o = orbs[i];
+                    if (!reducedMotion) {
+                        o.y -= o.vy;
+                        o.x += Math.sin(t * 0.0005 + o.phase) * 0.16;
+                        if (o.y < -o.r * 2) {
+                            o.y = height + o.r * 2;
+                            o.x = Math.random() * width;
+                        }
+                    }
+                    var pulse = 0.85 + 0.15 * Math.sin(t * 0.0011 + o.phase);
+                    var a = Math.min(0.45, o.alpha * pulse * alphaBoost);
+                    var grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+                    grad.addColorStop(0, 'rgba(' + o.warm + ', ' + a.toFixed(3) + ')');
+                    grad.addColorStop(0.55, 'rgba(' + o.warm + ', ' + (a * 0.4).toFixed(3) + ')');
+                    grad.addColorStop(1, 'rgba(' + o.warm + ', 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (!reducedMotion && !document.hidden) {
+                    requestAnimationFrame(drawFrame);
+                }
+            }
+
+            resize();
+            seedOrbs();
+            requestAnimationFrame(drawFrame);
+
+            window.addEventListener('resize', function () {
+                resize();
+                seedOrbs();
+            });
+        });
+    }
+
+    function initLightingToggle() {
+        var buttons = document.querySelectorAll('[data-lighting-toggle]');
+        if (!buttons.length) return;
+
+        function applyMode(mode, persist) {
+            var isNight = mode === 'night';
+            document.body.classList.toggle('gala-night', isNight);
+            buttons.forEach(function (btn) {
+                var active = btn.getAttribute('data-lighting-toggle') === mode;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+            if (persist) {
+                try {
+                    localStorage.setItem('eventplaner_lighting', mode);
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            }
+        }
+
+        try {
+            var savedMode = localStorage.getItem('eventplaner_lighting');
+            if (savedMode === 'night' || savedMode === 'day') {
+                applyMode(savedMode, false);
+            }
+        } catch (err) {
+            // Ignore storage restrictions
+        }
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var mode = btn.getAttribute('data-lighting-toggle') || 'day';
+                applyMode(mode, true);
+            });
+        });
+    }
+
+    function initScrollParallax() {
+        var imgs = document.querySelectorAll('[data-parallax-img]');
+        if (!imgs.length) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        var ticking = false;
+        function update() {
+            ticking = false;
+            var vh = window.innerHeight || 800;
+            imgs.forEach(function (img) {
+                var box = img.parentElement ? img.parentElement.getBoundingClientRect() : img.getBoundingClientRect();
+                if (box.bottom < -60 || box.top > vh + 60) return;
+                var speed = parseFloat(img.getAttribute('data-parallax-img') || '0.06');
+                var centerOffset = (box.top + box.height * 0.5) - (vh * 0.5);
+                var shift = Math.max(-14, Math.min(14, -centerOffset * speed));
+                img.style.setProperty('--parallax-y', shift.toFixed(2) + 'px');
+            });
+        }
+
+        window.addEventListener('scroll', function () {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(update);
+            }
+        }, { passive: true });
+        update();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initNavbar();
         initAuthControls();
@@ -779,5 +943,8 @@
         initEventListControls();
         initQuantitySteppers();
         initEventPlanningWorkspace();
+        initLuxuryBokehCanvas();
+        initLightingToggle();
+        initScrollParallax();
     });
 })();

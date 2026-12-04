@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${event.eventName} + ' | EventPlaner Celebration Details'">Event Details</title>
+    <title th:text="${event.eventName} + ' | EventPlaner Planning Studio'">Event Planning Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
@@ -17,80 +17,92 @@
 <div class="page-shell">
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
-    <main>
+    <main class="atelier-main studio-page">
+        <div class="ambient-glow ambient-glow-gold page-ambient-top" aria-hidden="true"></div>
+        <div class="ambient-glow ambient-glow-amber studio-ambient-glow" aria-hidden="true"></div>
+        <canvas class="bokeh-canvas page-bokeh-backdrop" data-bokeh-canvas aria-hidden="true"></canvas>
+
         <section class="detail-heading">
             <div>
                 <a class="back-link" th:href="@{/events}">← Back to all celebrations</a>
-                <p class="hero-pill-badge" style="margin-bottom:6px;" th:text="${'🎉 ' + event.eventType}">CORPORATE</p>
+                <p class="hero-pill-badge" style="margin-bottom:8px;" th:text="${'✦ ' + event.eventType + ' · Planning Studio'}">CORPORATE</p>
                 <h1 th:text="${event.eventName}">Annual Award Night</h1>
                 <p class="detail-subtitle" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <span th:text="${#temporals.format(event.eventDate, 'EEEE, dd MMM yyyy')}">Friday, 20 Nov 2026</span>
                     <span>·</span>
-                    <span th:text="${'📍 ' + event.venue}">Hyatt Regency</span>
+                    <span th:text="${event.venue}">Hyatt Regency</span>
                     <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
                 </p>
             </div>
             <div class="detail-actions">
+                <div class="lighting-toggle-group" role="group" aria-label="Studio lighting atmosphere">
+                    <button type="button" class="lighting-toggle-btn is-active" data-lighting-toggle="day" aria-pressed="true">
+                        <span>☀</span><span>Daylight Garden</span>
+                    </button>
+                    <button type="button" class="lighting-toggle-btn" data-lighting-toggle="night" aria-pressed="false">
+                        <span>☾</span><span>Candlelight Gala</span>
+                    </button>
+                </div>
                 <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
-                <a class="button button-outline" th:if="${event.booking == null}" th:href="@{/events/{id}/edit(id=${event.id})}">Edit Details</a>
+                <a class="button button-outline button-small" th:if="${event.booking == null}" th:href="@{/events/{id}/edit(id=${event.id})}">Edit Details</a>
                 <form th:if="${event.booking == null}" method="post" th:action="@{/events/{id}/delete(id=${event.id})}" onsubmit="return confirm('Delete this event draft?')">
-                    <button class="button button-quiet" type="submit">Delete Draft</button>
+                    <button class="button button-quiet button-small" type="submit">Delete Draft</button>
                 </form>
             </div>
         </section>
 
         <ol class="planning-steps" aria-label="Event planning progress">
-            <li class="step-item is-done">
+            <li class="step-item is-done glass-panel">
                 <span class="step-num">✓</span>
                 <span><strong>Event Brief</strong><small th:text="${event.theme != null ? event.theme.themeName : 'Theme optional'}">Birthday Spark</small></span>
             </li>
-            <li class="step-item" th:classappend="${event.status.name() == 'DRAFT' ? ' is-current' : ' is-done'}">
+            <li class="step-item glass-panel" th:classappend="${event.status.name() == 'DRAFT' ? ' is-current' : ' is-done'}">
                 <span class="step-num" th:text="${event.status.name() == 'DRAFT' ? '2' : '✓'}">2</span>
-                <span><strong>Balloon &amp; Decor Setup</strong><small th:text="${event.decorations.size() + ' items selected'}">0 items selected</small></span>
+                <span><strong>Curated Decor Setup</strong><small th:text="${event.decorations.size() + ' pieces selected'}">0 pieces selected</small></span>
             </li>
-            <li class="step-item" th:classappend="${event.booking != null ? (event.booking.bookingStatus.name() == 'CONFIRMED' or event.booking.bookingStatus.name() == 'COMPLETED' ? ' is-done' : ' is-current') : ''}">
+            <li class="step-item glass-panel" th:classappend="${event.booking != null ? (event.booking.bookingStatus.name() == 'CONFIRMED' or event.booking.bookingStatus.name() == 'COMPLETED' ? ' is-done' : ' is-current') : ''}">
                 <span class="step-num" th:text="${event.booking != null ? '✓' : '3'}">3</span>
-                <span><strong>Booking Request</strong><small th:text="${event.booking != null ? event.booking.bookingStatus : 'Ready when decor is set'}">Pending</small></span>
+                <span><strong>Stylist Reservation</strong><small th:text="${event.booking != null ? event.booking.bookingStatus : 'Ready when decor is set'}">Pending</small></span>
             </li>
         </ol>
 
         <section class="detail-layout">
             <div class="detail-main">
                 <!-- Event Summary Panel -->
-                <article class="panel" style="padding:24px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <article class="panel glass-panel" style="padding:24px;">
+                    <div class="panel-header-flex">
                         <div>
-                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">THE PLAN</span>
-                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;">Celebration Overview &amp; Budget</h2>
+                            <span class="editorial-eyebrow">ATELIER BRIEF</span>
+                            <h2 class="panel-serif-title">Celebration Overview &amp; Investment</h2>
                         </div>
-                        <span class="category-pill-icon" style="width:40px; height:40px; font-size:20px;">📋</span>
+                        <span class="category-pill-icon" style="width:40px; height:40px; font-size:18px;">✦</span>
                     </div>
 
-                    <div class="summary-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:16px; padding-top:16px; border-top:1px solid #f1f5f9;">
+                    <div class="summary-grid luxury-summary-grid">
                         <div>
-                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Selected Theme</span>
-                            <strong style="font-size:15px; color:#0f172a;" th:text="${event.theme != null ? '🎨 ' + event.theme.themeName : 'Custom Decor'}">Birthday Spark</strong>
-                            <small th:if="${event.theme != null}" style="display:block;font-size:11px;color:#64748b;margin-top:2px;" th:text="${'Base ₹ ' + #numbers.formatDecimal(event.theme.basePrice, 1, 2)}">Base ₹ 2,500.00</small>
+                            <span class="summary-kicker">Selected Collection</span>
+                            <strong class="summary-val" th:text="${event.theme != null ? event.theme.themeName : 'Bespoke Custom'}">Birthday Spark</strong>
+                            <small th:if="${event.theme != null}" class="summary-sub" th:text="${'Collection Base ₹ ' + #numbers.formatDecimal(event.theme.basePrice, 1, 2)}">Base ₹ 2,500.00</small>
                         </div>
                         <div>
-                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Guest Count</span>
-                            <strong style="font-size:15px; color:#0f172a;" th:text="${event.guestCount + ' Guests'}">50 Guests</strong>
+                            <span class="summary-kicker">Guest Count</span>
+                            <strong class="summary-val" th:text="${event.guestCount + ' Guests'}">50 Guests</strong>
                         </div>
                         <div>
-                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Planned Budget</span>
-                            <strong style="font-size:15px; color:#0f172a;" th:text="${'₹ ' + #numbers.formatDecimal(event.budget, 1, 2)}">₹ 25,000.00</strong>
+                            <span class="summary-kicker">Planned Budget</span>
+                            <strong class="summary-val" th:text="${'₹ ' + #numbers.formatDecimal(event.budget, 1, 2)}">₹ 25,000.00</strong>
                         </div>
                         <div>
-                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Decor Estimate</span>
-                            <strong style="font-size:15px; color:#e11d48;" th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 0.00</strong>
+                            <span class="summary-kicker">Decor Estimate</span>
+                            <strong class="summary-val gold-accent" th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 0.00</strong>
                         </div>
                     </div>
 
                     <div class="budget-meter-wrap" data-budget-meter="true"
                          th:attr="data-budget=${event.budget},data-spent=${event.selectedItemsTotal}">
                         <div class="budget-meter-labels">
-                            <span data-budget-pct="true">0% of budget used</span>
-                            <strong data-budget-remaining="true">Remaining budget</strong>
+                            <span data-budget-pct="true">0% of budget allocated</span>
+                            <strong data-budget-remaining="true">Remaining allocation</strong>
                         </div>
                         <div class="budget-track">
                             <div class="budget-fill" style="width: 0%"></div>
@@ -98,52 +110,88 @@
                     </div>
                 </article>
 
-                <!-- Selected Decorations Panel -->
-                <article class="panel" style="padding:24px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <!-- Selected Decorations + 2.5D Layered Live Setup Preview -->
+                <article class="panel glass-panel" style="padding:24px;">
+                    <div class="panel-header-flex">
                         <div>
-                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">CUSTOMIZED STYLING</span>
-                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;">Selected Decor Items</h2>
+                            <span class="editorial-eyebrow">ATELIER STAGE STUDIO</span>
+                            <h2 class="panel-serif-title">2.5D Live Setup Preview &amp; Selected Pieces</h2>
                         </div>
-                        <span class="hero-pill-badge" th:text="${event.decorations.size() + (event.decorations.size() == 1 ? ' item added' : ' items added')}">1 item added</span>
+                        <span class="hero-pill-badge" style="margin-bottom:0;" th:text="${event.decorations.size() + (event.decorations.size() == 1 ? ' piece staged' : ' pieces staged')}">1 piece staged</span>
                     </div>
 
-                    <!-- Interactive Event Decor Stage Preview -->
-                    <div class="decor-stage" data-decor-stage="true">
-                        <div class="stage-visual" aria-hidden="true">
+                    <!-- Upgraded 2.5D Layered Stage Mockup -->
+                    <div class="decor-stage decor-stage-25d" data-decor-stage="true">
+                        <div class="stage-visual stage-visual-25d" aria-hidden="true">
+                            <div class="stage-ceiling-halo"></div>
+                            <div class="stage-drape stage-drape-left"></div>
+                            <div class="stage-drape stage-drape-right"></div>
+                            <div class="stage-floor-plane"></div>
+
+                            <!-- Twinkling Fairy Lights Canopy -->
                             <div class="stage-lights stage-zone" data-zone="lighting">
-                                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                                <span class="fairy-strand"></span>
+                                <i class="bulb b-1"></i><i class="bulb b-2"></i><i class="bulb b-3"></i>
+                                <i class="bulb b-4"></i><i class="bulb b-5"></i><i class="bulb b-6"></i>
+                                <i class="bulb b-7"></i><i class="bulb b-8"></i><i class="bulb b-9"></i>
+                                <i class="bulb b-10"></i><i class="bulb b-11"></i>
                             </div>
+
+                            <!-- 2.5D Brass Ring & Champagne Floral-Balloon Arch -->
                             <div class="stage-arch stage-zone" data-zone="backdrop">
+                                <div class="stage-brass-ring"></div>
                                 <span class="arch-b b1"></span>
                                 <span class="arch-b b2"></span>
                                 <span class="arch-b b3"></span>
                                 <span class="arch-b b4"></span>
                                 <span class="arch-b b5"></span>
                                 <span class="arch-b b6"></span>
+                                <span class="arch-b b7"></span>
+                                <span class="arch-b b8"></span>
+                                <span class="stage-plinth-center"></span>
                             </div>
+
+                            <!-- Layered Botanical Pedestal Florals -->
                             <div class="stage-flowers stage-zone" data-zone="flowers">
-                                <span>✿</span><span>✿</span><span>✿</span>
+                                <div class="floral-pedestal left-pedestal">
+                                    <span class="floral-bloom bloom-1"></span>
+                                    <span class="floral-bloom bloom-2"></span>
+                                    <span class="floral-bloom bloom-3"></span>
+                                    <span class="pedestal-column"></span>
+                                </div>
+                                <div class="floral-pedestal right-pedestal">
+                                    <span class="floral-bloom bloom-1"></span>
+                                    <span class="floral-bloom bloom-2"></span>
+                                    <span class="floral-bloom bloom-3"></span>
+                                    <span class="pedestal-column"></span>
+                                </div>
                             </div>
+
+                            <!-- Brass-Framed Welcome Easel Signage -->
                             <div class="stage-board stage-zone" data-zone="signage">
-                                <span>WELCOME</span>
+                                <div class="easel-frame">
+                                    <small>WELCOME TO</small>
+                                    <span th:text="${event.eventType}">CELEBRATION</span>
+                                </div>
+                                <div class="easel-legs"></div>
                             </div>
                         </div>
+
                         <div class="stage-coverage">
-                            <p class="stage-caption">Live setup preview — lights up as you add decoration categories</p>
+                            <p class="stage-caption">2.5D layered venue preview — fairy lights twinkle and installations illuminate as pieces are curated</p>
                             <div class="coverage-chips">
-                                <span class="coverage-chip" data-coverage-zone="backdrop">Balloons &amp; Backdrop</span>
-                                <span class="coverage-chip" data-coverage-zone="lighting">Lighting</span>
-                                <span class="coverage-chip" data-coverage-zone="flowers">Flowers</span>
-                                <span class="coverage-chip" data-coverage-zone="signage">Signage</span>
+                                <span class="coverage-chip" data-coverage-zone="backdrop">Sculpted Arch</span>
+                                <span class="coverage-chip" data-coverage-zone="lighting">Fairy Lighting</span>
+                                <span class="coverage-chip" data-coverage-zone="flowers">Botanical Florals</span>
+                                <span class="coverage-chip" data-coverage-zone="signage">Welcome Easel</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="empty-state" style="padding:24px; margin-bottom:16px;" th:if="${#lists.isEmpty(event.decorations)}">
-                        <div class="empty-icon">✨</div>
-                        <h3>No decor items added yet</h3>
-                        <p>Pick items from the catalogue on the right to build your dream setup.</p>
+                        <div class="empty-icon">✦</div>
+                        <h3>Stage awaits your styling</h3>
+                        <p>Select arches, florals, or lighting from the atelier catalogue on the right to illuminate your preview.</p>
                     </div>
 
                     <div th:unless="${#lists.isEmpty(event.decorations)}">
@@ -164,45 +212,45 @@
                             </div>
                             <div>
                                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <strong style="font-size:14px; color:#0f172a;" th:text="${line.item.itemName}">Balloon Arch</strong>
+                                    <strong class="selected-item-name" th:text="${line.item.itemName}">Balloon Arch</strong>
                                     <span class="occasion-chip" th:text="${line.item.category}">Backdrop</span>
                                 </div>
-                                <small style="display:block; color:#64748b; margin-top:2px;" th:text="${line.quantity + ' × ₹ ' + #numbers.formatDecimal(line.unitPrice, 1, 2)}">2 × ₹ 1,800.00</small>
+                                <small class="selected-item-unit" th:text="${line.quantity + ' × ₹ ' + #numbers.formatDecimal(line.unitPrice, 1, 2)}">2 × ₹ 1,800.00</small>
                             </div>
-                            <strong style="font-size:15px; color:#0f172a;" th:text="${'₹ ' + #numbers.formatDecimal(line.subtotal, 1, 2)}">₹ 3,600.00</strong>
+                            <strong class="selected-item-subtotal" th:text="${'₹ ' + #numbers.formatDecimal(line.subtotal, 1, 2)}">₹ 3,600.00</strong>
                             <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations/{decorationId}/remove(id=${event.id}, decorationId=${line.id})}">
-                                <button class="icon-button" type="submit" title="Remove item" aria-label="Remove item">×</button>
+                                <button class="icon-button" type="submit" title="Remove piece" aria-label="Remove item">×</button>
                             </form>
                         </div>
 
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:2px solid #f1f5f9; margin-top:10px;">
-                            <span style="font-size:14px; font-weight:700; color:#0f172a;">Estimated Decor Total:</span>
-                            <strong style="font-size:22px; font-weight:800; color:#e11d48;" th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 3,600.00</strong>
+                        <div class="studio-total-row">
+                            <span>Estimated Decor Total:</span>
+                            <strong class="studio-total-amount" th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 3,600.00</strong>
                         </div>
                     </div>
                 </article>
 
-                <!-- Booking Action or Summary -->
+                <!-- Booking Action or Summary (Preserves Pankaj's Payment Plan + Validation + Manager Status) -->
                 <div class="auth-alert error" th:if="${bookingError}" role="alert" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
                     <span th:text="${bookingError}">Validation error</span>
-                    <a class="mini-action" th:href="@{/events/{id}/edit(id=${event.id})}">✏️ Edit Event Details</a>
+                    <a class="mini-action" th:href="@{/events/{id}/edit(id=${event.id})}">Edit Event Details</a>
                 </div>
 
-                <article class="panel" style="padding:24px; background:#fff1f2; border-color:#fecdd3;" th:if="${event.booking == null}">
+                <article class="panel glass-panel studio-booking-cta" th:if="${event.booking == null}">
                     <form method="post" th:action="@{/events/{id}/booking(id=${event.id})}" data-payment-plan-form th:attr="data-base-amount=${event.selectedItemsTotal}">
                         <div style="margin-bottom:16px;">
-                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">CHOOSE PAYMENT PLAN &amp; BOOK</span>
-                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:700;">Select Payment Plan &amp; Send Request</h2>
-                            <p style="color:#64748b; font-size:13px; margin-top:4px;" th:if="${#lists.isEmpty(event.decorations)}">Add at least one decoration item to unlock your booking request.</p>
-                            <p style="color:#64748b; font-size:13px; margin-top:4px;" th:unless="${#lists.isEmpty(event.decorations)}">Your request is automatically allocated to an available verified decorator.</p>
+                            <span class="editorial-eyebrow">PAYMENT PLAN &amp; DISPATCH</span>
+                            <h2 class="panel-serif-title">Select Payment Plan &amp; Reserve Stylist</h2>
+                            <p class="studio-cta-note" th:if="${#lists.isEmpty(event.decorations)}">Select at least one decor piece to unlock your stylist reservation.</p>
+                            <p class="studio-cta-note" th:unless="${#lists.isEmpty(event.decorations)}">Your reservation is automatically routed to an available EventPlaner master decorator.</p>
                         </div>
 
                         <div class="payment-plan-grid">
                             <label class="plan-option-card is-selected" data-plan-card="BEFORE_EVENT">
                                 <input type="radio" name="paymentPlan" value="BEFORE_EVENT" checked />
                                 <div>
-                                    <strong>💳 Before Event Payment</strong>
-                                    <small>Standard pricing · 0% extra fee</small>
+                                    <strong>Before Event Payment</strong>
+                                    <small>Standard tariff · 0% extra fee</small>
                                 </div>
                                 <span class="plan-price" data-plan-total="BEFORE_EVENT"
                                       th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 0.00</span>
@@ -210,7 +258,7 @@
                             <label class="plan-option-card" data-plan-card="POST_EVENT">
                                 <input type="radio" name="paymentPlan" value="POST_EVENT" />
                                 <div>
-                                    <strong>🕒 Post Event Payment</strong>
+                                    <strong>Post Event Payment</strong>
                                     <small>Pay after setup · +7% convenience charge</small>
                                 </div>
                                 <span class="plan-price" data-plan-total="POST_EVENT"
@@ -220,50 +268,50 @@
 
                         <div style="display:flex; justify-content:flex-end; margin-top:16px;">
                             <button class="button button-large button-gold" type="submit" th:disabled="${#lists.isEmpty(event.decorations)}">
-                                <span>⚡ Send Booking Request</span>
-                                <span>➔</span>
+                                <span>✦ Send Booking Request</span>
+                                <span>→</span>
                             </button>
                         </div>
                     </form>
                 </article>
 
-                <article class="panel" style="padding:24px; background:#d1fae5; border-color:#a7f3d0;" th:if="${event.booking != null}">
+                <article class="panel glass-panel studio-booking-confirmed" th:if="${event.booking != null}">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
                         <div>
-                            <span style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">BOOKING STATUS</span>
-                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;" th:text="${'Request #' + event.booking.id}">Request #1</h2>
-                            <p style="color:#065f46; font-size:13px; margin-top:4px;">
+                            <span class="editorial-eyebrow">RESERVATION ACTIVE</span>
+                            <h2 class="panel-serif-title" th:text="${'Request #' + event.booking.id}">Request #1</h2>
+                            <p class="studio-cta-note">
                                 Status: <strong th:text="${event.booking.customerDisplayStatus}">Under Process</strong> ·
                                 Event Manager: <strong th:text="${event.booking.assignedDecorator != null ? event.booking.assignedDecorator.fullName : 'Awaiting Assignment'}">Aarav Stylists</strong> ·
                                 Plan: <strong th:text="${event.booking.paymentPlan.name() == 'POST_EVENT' ? 'Post Event (+7%)' : 'Before Event'}">Before Event</strong> ·
-                                Payment: <strong th:text="${event.booking.paymentStatus}">PENDING</strong>
+                                Settlement: <strong th:text="${event.booking.paymentStatus}">PENDING</strong>
                             </p>
-                            <p th:if="${event.booking.statusNote}" th:text="${event.booking.statusNote}" style="color:#047857;font-size:12px;margin-top:4px;font-weight:600;"></p>
+                            <p th:if="${event.booking.statusNote}" th:text="${event.booking.statusNote}" class="studio-cta-note" style="font-weight:600;"></p>
                         </div>
-                        <a class="button button-small" th:href="@{/bookings}">Manage &amp; Pay in Bookings ➔</a>
+                        <a class="button button-small" th:href="@{/bookings}">Manage &amp; Pay in Bookings →</a>
                     </div>
                 </article>
             </div>
 
             <!-- Right Column: Add Decorations Picker -->
-            <aside class="panel" style="padding:24px;" data-picker-filter="true">
+            <aside class="panel glass-panel" style="padding:24px;" data-picker-filter="true">
                 <div style="margin-bottom:14px;">
-                    <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">ADD-ON CATALOGUE</span>
-                    <h2 style="font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700;">Add Decorations</h2>
-                    <p style="font-size:12px; color:#64748b; margin-top:2px;">Select props, balloons, and floral styling.</p>
+                    <span class="editorial-eyebrow">ATELIER CATALOGUE</span>
+                    <h2 class="panel-serif-title" style="font-size:21px;">Curate Decorations</h2>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Layer arches, florals, lighting, and signage into your preview.</p>
                 </div>
 
                 <div class="picker-controls">
                     <div class="filter-pills compact-pills" role="group" aria-label="Filter decoration categories">
                         <button type="button" class="filter-pill is-active" data-filter-category="ALL">All</button>
-                        <button type="button" class="filter-pill" data-filter-category="balloon">Balloons</button>
+                        <button type="button" class="filter-pill" data-filter-category="balloon">Arches</button>
                         <button type="button" class="filter-pill" data-filter-category="Lighting">Lighting</button>
-                        <button type="button" class="filter-pill" data-filter-category="Flowers">Flowers</button>
+                        <button type="button" class="filter-pill" data-filter-category="Flowers">Florals</button>
                         <button type="button" class="filter-pill" data-filter-category="Signage">Signage</button>
                     </div>
                     <div class="search-field compact-search">
-                        <span class="search-icon" aria-hidden="true">🔍</span>
-                        <input type="search" placeholder="Find balloon arch, lights…" aria-label="Search decoration items" data-filter-search="true" />
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                        <input type="search" placeholder="Find arch, florals, lighting…" aria-label="Search decoration items" data-filter-search="true" />
                     </div>
                 </div>
 
@@ -286,14 +334,11 @@
                         <div class="catalog-copy">
                             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                 <strong th:text="${item.itemName}">Balloon Arch</strong>
-                                <span class="in-plan-badge" data-in-plan-badge="true" hidden>In plan</span>
+                                <span class="in-plan-badge" data-in-plan-badge="true" hidden>In studio</span>
                             </div>
-                            <small th:text="${item.category + ' · ' + item.availableQuantity + ' available'}">Backdrop · 8 available</small>
+                            <small th:text="${item.category + ' · Signature Styling'}">Backdrop · Signature Styling</small>
                             <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
-                                <b style="color:#e11d48; font-weight:800;" th:text="${'₹ ' + #numbers.formatDecimal(item.price, 1, 2)}">₹ 1,800.00</b>
-                                <span class="listing-stars-pill" style="padding:1px 7px;font-size:10px;"
-                                      th:if="${avgRatingByItem != null and avgRatingByItem.containsKey(item.id)}"
-                                      th:text="${'★ ' + avgRatingByItem.get(item.id) + ' (' + (reviewsByItem != null and reviewsByItem.containsKey(item.id) ? reviewsByItem.get(item.id).size() : 0) + ')'}">★ 4.9 (2)</span>
+                                <b class="catalog-price-gold" th:text="${'₹ ' + #numbers.formatDecimal(item.price, 1, 2)}">₹ 1,800.00</b>
                             </div>
                         </div>
                         <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations(id=${event.id})}" class="add-item-form">
@@ -304,18 +349,18 @@
                                 <input type="number" min="1" th:max="${item.availableQuantity}" value="1" name="quantity" th:id="${'qty-' + item.id}">
                                 <button type="button" class="qty-btn" data-qty-inc="true" aria-label="Increase quantity">+</button>
                             </div>
-                            <button type="submit" class="add-button" title="Add item" aria-label="Add item">+</button>
+                            <button type="submit" class="add-button" title="Add piece" aria-label="Add item">+</button>
                         </form>
-                        <span th:if="${event.status.name() != 'DRAFT'}" class="hero-pill-badge" style="padding:2px 8px; font-size:10px;">Locked</span>
+                        <span th:if="${event.status.name() != 'DRAFT'}" class="hero-pill-badge" style="padding:2px 8px; font-size:10px; margin-bottom:0;">Locked</span>
                     </article>
                 </div>
 
                 <div class="empty-inline" data-filter-empty="true" hidden>
-                    No decoration items match that filter.
+                    No decoration pieces match that filter.
                 </div>
 
                 <div style="margin-top:20px; text-align:center;">
-                    <a class="see-all-link" th:href="@{/decorations}">View Full Decor Catalogue ➔</a>
+                    <a class="see-all-link" th:href="@{/decorations}">Explore Full Decor Catalogue →</a>
                 </div>
             </aside>
         </section>

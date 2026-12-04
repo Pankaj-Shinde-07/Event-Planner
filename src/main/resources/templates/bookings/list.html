@@ -17,34 +17,40 @@
 <div class="page-shell">
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
-    <main>
-        <section class="page-heading">
+    <main class="atelier-main">
+        <div class="ambient-glow ambient-glow-gold page-ambient-top" aria-hidden="true"></div>
+        <section class="page-heading luxury-page-heading">
             <div>
-                <p class="hero-pill-badge" style="margin-bottom:8px;">📦 LIVE BOOKING TRACKER &amp; TIMELINE</p>
-                <h1 style="font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:700;">Bookings &amp; Reservations</h1>
-                <p style="color:#64748b; font-size:15px; margin-top:6px;">
-                    Track who is managing your celebration, follow the live timeline from allocation to completion, and complete payments.
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a th:href="@{/}">Home</a>
+                    <span>›</span>
+                    <span>Bookings</span>
+                </nav>
+                <p class="hero-pill-badge" style="margin-bottom:8px;">✦ LIVE RESERVATION TRACKER &amp; TIMELINE</p>
+                <h1>Bookings &amp; Reservations</h1>
+                <p class="page-heading-sub">
+                    Track your assigned event manager, follow the live timeline from allocation to completion, and settle payments seamlessly.
                 </p>
             </div>
-            <a class="button button-gold" th:href="@{/events}">View Planned Events ➔</a>
+            <a class="button button-gold" th:href="@{/events}">View Planned Events →</a>
         </section>
 
-        <section class="panel" data-live-bookings="true">
+        <section class="panel glass-panel" data-live-bookings="true">
             <div class="empty-state" th:if="${#lists.isEmpty(bookings)}">
                 <div class="empty-icon">◷</div>
                 <h3>No active booking requests</h3>
-                <p>Add your favorite decorations to an event plan and send a booking request when you're ready.</p>
+                <p>Curate your decorations in the planning studio or reserve an exact setup to track live status here.</p>
                 <a class="button" th:href="@{/events}">Browse Events</a>
             </div>
 
             <div class="booking-cards-stack" th:unless="${#lists.isEmpty(bookings)}">
-                <article class="booking-track-card"
+                <article class="booking-track-card glass-panel"
                          th:each="booking : ${bookings}"
                          th:attr="data-booking-id=${booking.id}">
                     <div class="booking-track-top">
                         <div>
                             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                                <strong style="font-size:16px; color:#e11d48;" th:text="${'Booking #' + booking.id}">#1</strong>
+                                <strong class="booking-id-accent" style="font-size:16px;" th:text="${'Booking #' + booking.id}">#1</strong>
                                 <span class="status-pill"
                                       data-live-display-status
                                       th:classappend="${' status-' + #strings.toLowerCase(booking.bookingStatus.name())}"

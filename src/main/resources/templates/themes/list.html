@@ -3,163 +3,164 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Celebration Themes &amp; Packages | EventPlaner</title>
+    <title>Celebration Themes &amp; Collections | EventPlaner Atelier</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body>
+<body th:attr="data-authenticated=${currentUser != null}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 
 <div class="page-shell">
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
-    <main>
-        <div th:replace="~{fragments/layout :: pageCarousel}"></div>
-        <!-- Page heading -->
-        <section class="page-heading">
+    <main class="atelier-main">
+        <div class="ambient-glow ambient-glow-gold page-ambient-top" aria-hidden="true"></div>
+        <canvas class="bokeh-canvas page-bokeh-backdrop" data-bokeh-canvas aria-hidden="true"></canvas>
+
+        <!-- Page heading + Interactive Day-to-Night Lighting Toggle -->
+        <section class="page-heading luxury-page-heading">
             <div>
                 <nav class="breadcrumb" aria-label="Breadcrumb">
                     <a th:href="@{/}">Home</a>
                     <span>›</span>
                     <span>Themes</span>
                 </nav>
-                <p class="hero-pill-badge">🎈 CURATED CELEBRATION PACKAGES</p>
+                <p class="hero-pill-badge">✦ CURATED CELEBRATION COLLECTIONS</p>
                 <h1>Celebration Themes</h1>
-                <p style="color:#64748b;font-size:15px;margin-top:8px;max-width:540px;">
-                    Choose a handcrafted theme for your special day. Each package includes professional on-site setup, balloons, and decorative lighting.
+                <p class="page-heading-sub">
+                    Select a bespoke installation tailored for your celebration. Book an exact setup immediately or customize pieces inside your studio.
                 </p>
             </div>
-            <a class="button button-gold" th:href="@{/events/new}">+ Custom Brief ➔</a>
+            <div class="heading-action-stack">
+                <div class="lighting-toggle-group" role="group" aria-label="Preview lighting mood">
+                    <button type="button" class="lighting-toggle-btn is-active" data-lighting-toggle="day" aria-pressed="true">
+                        <span>☀</span><span>Daylight Garden</span>
+                    </button>
+                    <button type="button" class="lighting-toggle-btn" data-lighting-toggle="night" aria-pressed="false">
+                        <span>☾</span><span>Candlelight Gala</span>
+                    </button>
+                </div>
+                <a class="button button-gold" th:href="@{/events/new}">Curate Custom Brief →</a>
+            </div>
         </section>
 
-        <div class="auth-toast" th:if="${reviewSuccess}" th:text="${'✨ ' + reviewSuccess}" role="status" style="margin-bottom:20px;">Review published!</div>
+        <div class="auth-toast" th:if="${reviewSuccess}" th:text="${'✦ ' + reviewSuccess}" role="status" style="margin-bottom:20px;">Impression published!</div>
         <div class="auth-alert error" th:if="${reviewError}" th:text="${reviewError}" role="alert" style="margin-bottom:20px;">Review error</div>
 
         <!-- Category filter pills & Themes grid -->
         <div data-theme-filter="true">
-            <div style="display:flex;gap:10px;margin-bottom:32px;overflow-x:auto;padding-bottom:6px;" role="group" aria-label="Filter themes by occasion">
-                <button type="button" class="category-pill active" data-filter-category="ALL" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">✨ All Themes</button>
-                <button type="button" class="category-pill" data-filter-category="birthday" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🎂 Birthday Specials</button>
-                <button type="button" class="category-pill" data-filter-category="anniversary" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">💍 Romantic &amp; Anniversary</button>
-                <button type="button" class="category-pill" data-filter-category="baby" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">👶 Baby Shower</button>
-                <button type="button" class="category-pill" data-filter-category="haldi" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🌸 Haldi &amp; Traditional</button>
+            <div class="editorial-filter-row" role="group" aria-label="Filter themes by occasion">
+                <button type="button" class="category-pill active" data-filter-category="ALL">✦ All Collections</button>
+                <button type="button" class="category-pill" data-filter-category="birthday">Birthday Studios</button>
+                <button type="button" class="category-pill" data-filter-category="anniversary">Candlelight &amp; Anniversary</button>
+                <button type="button" class="category-pill" data-filter-category="baby">Baby Shower &amp; Naming</button>
+                <button type="button" class="category-pill" data-filter-category="haldi">Haldi &amp; Heritage</button>
             </div>
 
-            <section class="card-grid" style="margin-bottom:40px;">
-                <article class="theme-card"
+            <section class="card-grid" style="margin-bottom:44px;">
+                <article class="theme-card glass-panel"
                          th:each="theme,stat : ${themes}"
                          th:attr="data-name=${theme.themeName}, data-keywords=${theme.themeName + ' ' + (theme.description != null ? theme.description : '')}">
-                <div class="card-image-wrap">
-                    <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'birthday')}"
-                         th:src="@{/images/themes/birthday-spark.jpg}"
-                         th:alt="${theme.themeName}" loading="lazy" />
-                    <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
-                         th:src="@{/images/themes/elegant-anniversary.jpg}"
-                         th:alt="${theme.themeName}" loading="lazy" />
-                    <img th:if="${!#strings.containsIgnoreCase(theme.themeName, 'birthday') and !#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
-                         th:src="@{/images/themes/pastel-welcome.jpg}"
-                         th:alt="${theme.themeName}" loading="lazy" />
+                    <div class="card-image-wrap">
+                        <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'birthday')}"
+                             th:src="@{/images/themes/birthday-spark.jpg}"
+                             th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
+                             th:src="@{/images/themes/elegant-anniversary.jpg}"
+                             th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${!#strings.containsIgnoreCase(theme.themeName, 'birthday') and !#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
+                             th:src="@{/images/themes/pastel-welcome.jpg}"
+                             th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
 
-                    <span class="badge-tag"
-                          th:text="${stat.index == 0 ? 'Bestseller' : (stat.index == 1 ? 'Trending' : 'Recommended')}">Bestseller</span>
-                    <button type="button" class="wishlist-btn" th:attr="data-wishlist-key=${'theme-' + theme.id}" aria-pressed="false" title="Save theme">♡</button>
-                    <div class="rating-badge">
-                        <span>★</span>
-                        <span th:text="${avgRatingByTheme != null and avgRatingByTheme.containsKey(theme.id) ? avgRatingByTheme.get(theme.id) : '4.9'}">4.9</span>
-                        <span th:text="${'(' + (reviewsByTheme != null and reviewsByTheme.containsKey(theme.id) ? reviewsByTheme.get(theme.id).size() : 0) + ')'}">(2)</span>
-                    </div>
-                </div>
-
-                <div class="card-content">
-                    <div class="card-meta-line">
-                        <span class="card-category-pill" th:text="${'Package 0' + (stat.index + 1)}">Package 01</span>
-                        <span class="card-setup-time">⏱ 90–120 mins setup</span>
+                        <span class="badge-tag"
+                              th:text="${stat.index == 0 ? 'Bespoke Collection' : (stat.index == 1 ? 'Candlelight Edit' : 'Signature Styling')}">Bespoke Collection</span>
+                        <button type="button" class="wishlist-btn" th:attr="data-wishlist-key=${'theme-' + theme.id}" aria-pressed="false" title="Save theme">♡</button>
                     </div>
 
-                    <h2 class="card-title" th:text="${theme.themeName}">Birthday Spark</h2>
-                    <p class="card-description" th:text="${theme.description}">Bright balloons and cheerful colours for an unforgettable birthday.</p>
+                    <div class="card-content">
+                        <div class="card-meta-line">
+                            <span class="card-category-pill" th:text="${'Edition 0' + (stat.index + 1)}">Edition 01</span>
+                            <span class="card-setup-time">White-Glove 90m Setup</span>
+                        </div>
 
-                    <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:16px;font-size:12px;color:#475569;">
-                        <span>✓ Includes complete backdrop, arch &amp; lights</span><br>
-                        <span>✓ Handcrafted by certified EventPlaner stylists</span>
-                    </div>
+                        <h2 class="card-title" th:text="${theme.themeName}">Birthday Spark</h2>
+                        <p class="card-description" th:text="${theme.description}">Bright balloons and cheerful colours for an unforgettable birthday.</p>
 
-                    <div class="card-footer-row">
-                        <div class="price-box">
-                            <small>Package Price</small>
-                            <div>
-                                <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(theme.basePrice,1,2)}">₹ 2,500.00</span>
+                        <div class="editorial-inclusions-box">
+                            <span>✦ Complete backdrop architecture &amp; ambient lighting</span>
+                            <span>◈ Installed by certified EventPlaner master stylists</span>
+                        </div>
+
+                        <div class="card-footer-row">
+                            <div class="price-box">
+                                <small>Atelier Tariff</small>
+                                <div>
+                                    <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(theme.basePrice,1,2)}">₹ 2,500.00</span>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="button button-small"
+                                        data-quick-book
+                                        data-qb-type="THEME"
+                                        th:attr="data-qb-id=${theme.id}, data-qb-name=${theme.themeName}, data-qb-price=${theme.basePrice}">✦ Book Exact</button>
+                                <a class="button button-outline button-small" th:href="@{/events/new(themeId=${theme.id})}">Customize</a>
                             </div>
                         </div>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="button button-small"
-                                    data-quick-book
-                                    data-qb-type="THEME"
-                                    th:attr="data-qb-id=${theme.id}, data-qb-name=${theme.themeName}, data-qb-price=${theme.basePrice}">⚡ Book Exact</button>
-                            <a class="button button-outline button-small" th:href="@{/events/new(themeId=${theme.id})}">Customize</a>
-                        </div>
-                    </div>
 
-                    <!-- Listing Reviews -->
-                    <div class="listing-reviews-bar" th:with="tReviews=${reviewsByTheme != null ? reviewsByTheme.get(theme.id) : null}">
-                        <div class="listing-rating-row">
-                            <span class="listing-stars-pill">
-                                ★ <span th:text="${avgRatingByTheme != null and avgRatingByTheme.containsKey(theme.id) ? avgRatingByTheme.get(theme.id) : '5.0'}">5.0</span>
-                                · <span th:text="${(tReviews != null ? tReviews.size() : 0) + ' reviews'}">2 reviews</span>
-                            </span>
-                            <button type="button" class="reviews-toggle-btn"
-                                    th:attr="data-reviews-toggle=${'theme-reviews-' + theme.id}"
-                                    aria-expanded="false">Reviews &amp; Rate ▾</button>
-                        </div>
-                        <div class="listing-review-snippet" th:if="${tReviews != null and !#lists.isEmpty(tReviews)}">
-                            "<span th:text="${tReviews[0].comment}">Loved it!</span>" — <strong th:text="${tReviews[0].reviewerName}">Priya</strong>
-                        </div>
-                        <div class="listing-reviews-drawer" th:id="${'theme-reviews-' + theme.id}" hidden>
-                            <div class="review-mini-item" th:each="rev : ${tReviews}">
-                                <div class="review-mini-head">
-                                    <span th:text="${rev.reviewerName + (rev.reviewerCity != null and !#strings.isEmpty(rev.reviewerCity) ? ' · ' + rev.reviewerCity : '')}">Priya · Pune</span>
-                                    <span class="review-mini-stars" th:text="${'★ ' + rev.rating + '/5'}">★ 5/5</span>
-                                </div>
-                                <p th:text="${rev.comment}">Great setup!</p>
+                        <!-- Editorial Styling Note / Optional Client Notes Drawer -->
+                        <div class="listing-reviews-bar" th:with="tReviews=${reviewsByTheme != null ? reviewsByTheme.get(theme.id) : null}">
+                            <div class="listing-rating-row">
+                                <span class="editorial-tag-pill">Signature Styling</span>
+                                <button type="button" class="reviews-toggle-btn"
+                                        th:attr="data-reviews-toggle=${'theme-reviews-' + theme.id}"
+                                        aria-expanded="false">Client Notes ▾</button>
                             </div>
-                            <form method="post" th:action="@{/reviews}" class="review-mini-form">
-                                <input type="hidden" name="targetType" value="THEME" />
-                                <input type="hidden" name="targetId" th:value="${theme.id}" />
-                                <input type="hidden" name="returnUrl" value="/themes" />
-                                <div class="review-mini-row">
-                                    <input type="text" name="reviewerName" placeholder="Your name (optional)" />
-                                    <select name="rating" aria-label="Rating">
-                                        <option value="5">★★★★★ (5)</option>
-                                        <option value="4">★★★★ (4)</option>
-                                        <option value="3">★★★ (3)</option>
-                                        <option value="2">★★ (2)</option>
-                                        <option value="1">★ (1)</option>
-                                    </select>
+                            <div class="listing-reviews-drawer" th:id="${'theme-reviews-' + theme.id}" hidden>
+                                <div class="review-mini-item" th:each="rev : ${tReviews}">
+                                    <div class="review-mini-head">
+                                        <span th:text="${rev.reviewerName + (rev.reviewerCity != null and !#strings.isEmpty(rev.reviewerCity) ? ' · ' + rev.reviewerCity : '')}">Priya · Pune</span>
+                                        <span class="review-mini-stars" th:text="${'✦ ' + rev.rating + '/5'}">✦ 5/5</span>
+                                    </div>
+                                    <p th:text="${rev.comment}">Great setup!</p>
                                 </div>
-                                <textarea name="comment" placeholder="Share your experience with this theme…" required minlength="4"></textarea>
-                                <button type="submit" class="button button-small">Post Review</button>
-                            </form>
+                                <form method="post" th:action="@{/reviews}" class="review-mini-form">
+                                    <input type="hidden" name="targetType" value="THEME" />
+                                    <input type="hidden" name="targetId" th:value="${theme.id}" />
+                                    <input type="hidden" name="returnUrl" value="/themes" />
+                                    <div class="review-mini-row">
+                                        <input type="text" name="reviewerName" placeholder="Your name (optional)" />
+                                        <select name="rating" aria-label="Rating">
+                                            <option value="5">★★★★★ (5)</option>
+                                            <option value="4">★★★★ (4)</option>
+                                            <option value="3">★★★ (3)</option>
+                                            <option value="2">★★ (2)</option>
+                                            <option value="1">★ (1)</option>
+                                        </select>
+                                    </div>
+                                    <textarea name="comment" placeholder="Share a note from your celebration…" required minlength="4"></textarea>
+                                    <button type="submit" class="button button-small">Submit Note</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </article>
-        </section>
+                </article>
+            </section>
 
-        <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
-            No themes match this category yet — switch back to <strong>All Themes</strong> or request a custom theme below.
-        </div>
+            <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
+                No collections match this filter yet — return to <strong>All Collections</strong> or commission a bespoke design below.
+            </div>
         </div>
 
-        <!-- CTA strip -->
-        <section style="background:linear-gradient(135deg,#fff1f2,#ffe4e6);border:1px solid #fecdd3;border-radius:20px;padding:40px;text-align:center;margin-bottom:60px;">
-            <p class="hero-pill-badge" style="justify-content:center;margin-bottom:12px;">🎨 CUSTOM PACKAGE</p>
-            <h2 style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;margin-bottom:10px;">Don't see your perfect theme?</h2>
-            <p style="color:#64748b;font-size:15px;margin-bottom:24px;">Tell us your vision and we'll craft a bespoke decoration package just for you.</p>
-            <a class="button button-large" th:href="@{/events/new}">✨ Request Custom Theme</a>
+        <!-- Editorial CTA strip -->
+        <section class="editorial-cta-band glass-panel">
+            <p class="hero-pill-badge" style="justify-content:center;margin-bottom:12px;">✦ BESPOKE COMMISSION</p>
+            <h2>Envisioning Something Entirely Original?</h2>
+            <p>Share your venue architecture and mood palette — our senior stylists will compose a one-of-a-kind installation.</p>
+            <a class="button button-large" th:href="@{/events/new}">✦ Commission Custom Styling</a>
         </section>
     </main>
 </div>

@@ -2,28 +2,28 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- IMAGE-1 STYLE CLEAN TOP BAR (Brand + Animated Search + Cart + Account + Location) -->
-<header th:fragment="announcement" class="top-utility-header">
+<!-- TOP UTILITY HEADER (Pankaj's Exact Structure · Luxury Atelier Styling) -->
+<header th:fragment="announcement" class="top-utility-header" id="mainHeader">
     <div class="top-utility-left">
-        <button type="button" class="sidebar-toggle light" data-sidebar-toggle aria-label="Open navigation menu" aria-expanded="false">☰</button>
+        <button type="button" class="sidebar-toggle light" data-sidebar-toggle aria-label="Toggle navigation menu" aria-expanded="true">☰</button>
         <a class="brand mobile-only-brand" th:href="@{/}">
             <div class="brand-logo-icon" style="width:36px;height:36px;padding:4px;">
                 <img th:src="@{/images/logo-mark.svg}" alt="EventPlaner logo" class="brand-logo-img" />
             </div>
             <div class="brand-text">
                 <span class="brand-name" style="font-size:20px;">Event<span>Planer</span></span>
-                <span class="brand-tagline" style="font-size:9px;">Celebrate Life!</span>
+                <span class="brand-tagline" style="font-size:8.5px;">Atelier · Celebrate Life</span>
             </div>
         </a>
     </div>
 
-    <div class="top-search-pill nav-search">
+    <div class="top-search-pill nav-search luxury-search-pill">
         <input type="text"
                id="animatedSearchInput"
-               placeholder="Search for: birthday"
+               placeholder="Search for: candlelight cabana"
                aria-label="Search celebrations, themes, and decorations" />
         <button type="button" class="top-search-btn" data-search-submit aria-label="Search">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
@@ -31,8 +31,8 @@
     </div>
 
     <div class="top-utility-actions">
-        <a class="header-icon-btn" th:href="@{/bookings}" title="My Bookings &amp; Cart" aria-label="Bookings">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <a class="header-icon-btn" th:href="@{/bookings}" title="My Bookings &amp; Reservations" aria-label="Bookings">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="20" r="1.5"></circle>
                 <circle cx="18" cy="20" r="1.5"></circle>
                 <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.5L21 7H6"></path>
@@ -40,7 +40,7 @@
         </a>
 
         <a class="header-icon-btn" th:if="${currentUser == null}" th:href="@{/login}" title="Log In / Sign Up" aria-label="Log In">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                 <circle cx="12" cy="7" r="4"></circle>
             </svg>
@@ -50,10 +50,10 @@
             <span class="hide-sm" th:text="${#strings.arraySplit(currentUser.fullName, ' ')[0]}">User</span>
         </a>
 
-        <!-- Location Modal Trigger -->
+        <!-- Location Modal Trigger (Preserves Pankaj's Full-Page City Modal) -->
         <div class="city-dropdown" data-city-dropdown>
             <button type="button" class="city-picker header-location-btn" aria-haspopup="dialog" aria-expanded="false" title="Select your city">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
@@ -61,9 +61,9 @@
                 <small class="city-caret">▾</small>
             </button>
 
-            <!-- SELECT YOUR CITY Modal (matching reference design) -->
+            <!-- SELECT YOUR CITY Modal -->
             <div class="city-modal-overlay" data-city-modal role="dialog" aria-modal="true" aria-labelledby="cityModalTitle" hidden>
-                <div class="city-modal-sheet">
+                <div class="city-modal-sheet glass-panel">
                     <button type="button" class="city-modal-close" data-city-close aria-label="Close city selector">✕</button>
                     <h2 id="cityModalTitle" class="city-modal-title">SELECT YOUR CITY</h2>
 
@@ -154,8 +154,8 @@
     </div>
 </header>
 
-<!-- LEFT SIDEBAR NAVIGATION -->
-<aside th:fragment="topbar" class="app-sidebar" id="mainSidebar" aria-label="Sidebar navigation">
+<!-- LEFT SIDEBAR NAVIGATION (Restored Side Header with Luxury Styling) -->
+<aside th:fragment="topbar" class="app-sidebar luxury-sidebar" id="mainSidebar" aria-label="Sidebar navigation">
     <div class="sidebar-backdrop" data-sidebar-close hidden></div>
     <div class="sidebar-inner">
         <div class="sidebar-brand-row">
@@ -165,33 +165,33 @@
                 </div>
                 <div class="brand-text">
                     <span class="brand-name">Event<span>Planer</span></span>
-                    <span class="brand-tagline">Celebrate Life!</span>
+                    <span class="brand-tagline">Atelier · Celebrate Life</span>
                 </div>
             </a>
             <button type="button" class="sidebar-close-btn" data-sidebar-close aria-label="Close menu">×</button>
         </div>
 
         <a class="button sidebar-cta" th:href="@{/events/new}">
-            <span>✨</span><span>Plan New Event</span>
+            <span class="btn-gold-dot" aria-hidden="true">✦</span><span>Plan New Event</span>
         </a>
 
-        <div class="sidebar-section-label">EXPLORE &amp; MANAGE</div>
+        <div class="sidebar-section-label">ATELIER NAVIGATION</div>
         <nav class="main-nav" aria-label="Main navigation">
-            <a th:href="@{/}"            data-path="/"            >🏠 Home</a>
-            <a th:href="@{/themes}"      data-path="/themes"      >🎨 Themes</a>
-            <a th:href="@{/decorations}" data-path="/decorations" >✨ Decor Catalogue</a>
-            <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
-            <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
-            <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact Concierge</a>
+            <a th:href="@{/}"            data-path="/"            ><span class="nav-glyph">⌂</span> Home</a>
+            <a th:href="@{/themes}"      data-path="/themes"      ><span class="nav-glyph">✦</span> Themes</a>
+            <a th:href="@{/decorations}" data-path="/decorations" ><span class="nav-glyph">✧</span> Decor Catalogue</a>
+            <a th:href="@{/events}"      data-path="/events"      ><span class="nav-glyph">◈</span> My Events</a>
+            <a th:href="@{/bookings}"    data-path="/bookings"    ><span class="nav-glyph">◷</span> Bookings</a>
+            <a th:href="@{/contact}"     data-path="/contact"     ><span class="nav-glyph">✆</span> Contact Concierge</a>
             <a th:if="${currentUser != null and (currentUser.role.name() == 'DECORATOR' or currentUser.role.name() == 'ADMIN')}"
-               th:href="@{/decorator/dashboard}" data-path="/decorator">🎨 Decorator Desk</a>
+               th:href="@{/decorator/dashboard}" data-path="/decorator"><span class="nav-glyph">❖</span> Decorator Desk</a>
             <a th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}"
-               th:href="@{/admin/dashboard}" data-path="/admin">🛡️ Admin Console</a>
+               th:href="@{/admin/dashboard}" data-path="/admin"><span class="nav-glyph">♛</span> Admin Console</a>
         </nav>
 
         <div class="sidebar-footer-dock">
             <div class="sidebar-auth-box" th:if="${currentUser == null}">
-                <p>Save your moodboards &amp; track bookings</p>
+                <p>Curate private moodboards &amp; track your stylist concierge</p>
                 <div class="sidebar-auth-btns">
                     <a class="button button-outline button-small" th:href="@{/login}">Log In</a>
                     <a class="button button-small" th:href="@{/signup}">Sign Up</a>
@@ -213,7 +213,7 @@
     </div>
 </aside>
 
-<!-- FOOTER -->
+<!-- FOOTER + DIRECT EXACT-DECORATION BOOKING MODAL -->
 <footer th:fragment="footer" class="site-footer">
     <div class="page-shell">
         <div class="footer-top">
@@ -222,58 +222,57 @@
                     <img th:src="@{/images/logo-mark.svg}" alt="EventPlaner logo" class="footer-logo-img" />
                     <h3>Event<span>Planer</span></h3>
                 </div>
-                <p>India's favorite celebration platform. We make birthdays, anniversaries, and milestones unforgettable with handcrafted balloon decor, floral setups, and verified stylists.</p>
+                <p>India's luxury celebration studio. We craft bespoke milestones, candlelight soirées, and couture floral &amp; balloon installations with dedicated on-site stylists.</p>
             </div>
             <div class="footer-col">
-                <h4>Popular Occasions</h4>
+                <h4>Curated Occasions</h4>
                 <ul>
-                    <li><a th:href="@{/themes}">Kids Birthday Decors</a></li>
-                    <li><a th:href="@{/themes}">Romantic Candlelight &amp; Cabanas</a></li>
-                    <li><a th:href="@{/themes}">Baby Shower &amp; Naming Ceremony</a></li>
-                    <li><a th:href="@{/themes}">Haldi &amp; Traditional Celebrations</a></li>
-                    <li><a th:href="@{/events/new}">Corporate Celebrations</a></li>
+                    <li><a th:href="@{/themes}">Bespoke Birthday Studios</a></li>
+                    <li><a th:href="@{/themes}">Candlelight Cabanas &amp; Soirées</a></li>
+                    <li><a th:href="@{/themes}">Pastel Naming &amp; Baby Showers</a></li>
+                    <li><a th:href="@{/themes}">Haldi &amp; Heritage Florals</a></li>
+                    <li><a th:href="@{/events/new}">Executive &amp; Gala Evenings</a></li>
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>Cities Served</h4>
+                <h4>Atelier Cities</h4>
                 <ul>
-                    <li><a th:href="@{/contact(city='Pune')}">Pune &amp; PCMC</a></li>
-                    <li><a th:href="@{/contact(city='Mumbai')}">Mumbai &amp; Navi Mumbai</a></li>
-                    <li><a th:href="@{/contact(city='Bengaluru')}">Bengaluru</a></li>
-                    <li><a th:href="@{/contact(city='Delhi NCR')}">Delhi NCR &amp; Gurgaon</a></li>
-                    <li><a th:href="@{/contact(city='Hyderabad')}">Hyderabad</a></li>
+                    <li><a th:href="@{/contact(city='Pune')}">Pune · Koregaon Park HQ</a></li>
+                    <li><a th:href="@{/contact(city='Mumbai')}">Mumbai · Bandra West</a></li>
+                    <li><a th:href="@{/contact(city='Bengaluru')}">Bengaluru · Indiranagar</a></li>
+                    <li><a th:href="@{/contact(city='Delhi NCR')}">Delhi NCR · Mehrauli</a></li>
+                    <li><a th:href="@{/contact(city='Hyderabad')}">Hyderabad · Jubilee Hills</a></li>
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>EventPlaner Promise</h4>
+                <h4>Atelier Standard</h4>
                 <ul>
-                    <li><a th:href="@{/themes}">🛡️ 100% On-Time Guarantee</a></li>
-                    <li><a th:href="@{/decorations}">✨ Verified Stylists &amp; Decorators</a></li>
-                    <li><a th:href="@{/events/new}">💰 Zero Hidden Charges</a></li>
-                    <li><a th:href="@{/contact}">📞 24/7 Celebration Concierge</a></li>
-                    <li><a th:href="@{/bookings}">Track My Booking</a></li>
+                    <li><a th:href="@{/themes}">White-Glove Punctual Setup</a></li>
+                    <li><a th:href="@{/decorations}">Signature In-House Florists</a></li>
+                    <li><a th:href="@{/events/new}">Transparent Atelier Proposals</a></li>
+                    <li><a th:href="@{/contact}">Dedicated Event Concierge</a></li>
+                    <li><a th:href="@{/bookings}">Reservation Dispatch</a></li>
                 </ul>
             </div>
         </div>
         <div class="footer-bottom">
-            <div>© 2026 EventPlaner. All rights reserved. Handcrafted with love for your special days.</div>
+            <div>© 2026 EventPlaner Atelier. Crafted with warmth for life's finest milestones.</div>
             <div class="payment-badges">
-                <span class="payment-pill">UPI</span>
-                <span class="payment-pill">Visa / Mastercard</span>
-                <span class="payment-pill">Net Banking</span>
-                <span class="payment-pill">100% Safe &amp; Secure</span>
+                <span class="payment-pill">Private Concierge</span>
+                <span class="payment-pill">UPI &amp; Cards</span>
+                <span class="payment-pill">Insured Styling</span>
             </div>
         </div>
     </div>
 
-    <!-- DIRECT EXACT-DECORATION BOOKING MODAL -->
+    <!-- DIRECT EXACT-DECORATION BOOKING MODAL (Preserved 100% with Luxury Styling) -->
     <div class="city-modal-overlay" data-quick-book-modal role="dialog" aria-modal="true" aria-labelledby="qbTitle" hidden>
-        <div class="city-modal-sheet" style="max-width:560px;padding:28px 30px;">
+        <div class="city-modal-sheet glass-panel" style="max-width:560px;padding:30px 32px;">
             <button type="button" class="city-modal-close" data-qb-close aria-label="Close booking dialog">✕</button>
-            <span class="hero-pill-badge" style="margin-bottom:8px;">⚡ BOOK EXACT SETUP · NO CUSTOMIZATION NEEDED</span>
-            <h2 id="qbTitle" style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:#0f172a;margin-bottom:4px;" data-qb-name>Package Name</h2>
-            <p style="font-size:13px;color:#64748b;margin-bottom:18px;">
-                Exact decoration as shown · Base Price: <strong style="color:#e11d48;" data-qb-base-label>₹2,500</strong>
+            <span class="hero-pill-badge" style="margin-bottom:8px;">✦ SIGNATURE EXACT SETUP · INSTANT RESERVATION</span>
+            <h2 id="qbTitle" class="qb-modal-title" data-qb-name>Package Name</h2>
+            <p class="qb-modal-sub">
+                Curated installation as shown · Base Tariff: <strong class="gold-accent" data-qb-base-label>₹2,500</strong>
             </p>
 
             <form method="post" th:action="@{/bookings/quick}" class="auth-form" style="gap:14px;">
@@ -307,7 +306,7 @@
                         <label class="plan-option-card is-selected" data-qb-plan-card="BEFORE_EVENT">
                             <input type="radio" name="paymentPlan" value="BEFORE_EVENT" checked />
                             <div>
-                                <strong>💳 Before Event</strong>
+                                <strong>Before Event</strong>
                                 <small>0% extra fee</small>
                             </div>
                             <span class="plan-price" data-qb-before-price>₹2,500</span>
@@ -315,7 +314,7 @@
                         <label class="plan-option-card" data-qb-plan-card="POST_EVENT">
                             <input type="radio" name="paymentPlan" value="POST_EVENT" />
                             <div>
-                                <strong>🕒 Post Event</strong>
+                                <strong>Post Event</strong>
                                 <small>+7% surcharge</small>
                             </div>
                             <span class="plan-price" data-qb-post-price>₹2,675</span>
@@ -323,9 +322,9 @@
                     </div>
                 </div>
 
-                <button type="submit" class="button button-large" style="width:100%;">
-                    <span>⚡ Confirm &amp; Book Exact Setup</span>
-                    <span>➔</span>
+                <button type="submit" class="button button-large button-gold" style="width:100%;">
+                    <span>✦ Confirm &amp; Reserve Exact Setup</span>
+                    <span>→</span>
                 </button>
             </form>
         </div>
@@ -337,43 +336,43 @@
     <script th:src="@{/js/app.js}" defer></script>
 </th:block>
 
-<!-- PAGE-TOP SHOWCASE CAROUSEL (for all main pages) -->
-<section th:fragment="pageCarousel" class="showcase-carousel" data-showcase-carousel aria-label="Featured celebrations">
+<!-- HOME-ONLY CURATED EDITORIAL SHOWCASE CAROUSEL -->
+<section th:fragment="pageCarousel" class="showcase-carousel" data-showcase-carousel aria-label="Featured editorial setups">
     <div class="showcase-track" data-showcase-track>
         <div class="showcase-slide is-active">
-            <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Kids Birthday Balloon &amp; Theme Decoration" />
+            <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Bespoke Birthday Atelier Setup" />
             <div class="showcase-overlay">
-                <span class="showcase-tag">🎂 KIDS BIRTHDAY SPECIALS</span>
-                <h2>Magical Kids Birthday &amp; Cartoon Theme Setups</h2>
-                <p>Organic balloon arches, 3D character cutouts, LED numbers &amp; magic shows — setup in 90 minutes.</p>
-                <a class="promo-book-btn" th:href="@{/themes}">EXPLORE BIRTHDAY THEMES</a>
+                <span class="showcase-tag">BESPOKE COLLECTION</span>
+                <h2>Signature Birthday Studios &amp; Sculpted Arches</h2>
+                <p>Layered organic balloon architecture, warm marquee silhouettes, and curated table styling installed seamlessly.</p>
+                <a class="promo-book-btn" th:href="@{/themes}">Explore Themes →</a>
             </div>
         </div>
         <div class="showcase-slide">
-            <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80" alt="Wedding Mandap &amp; Floral Stage Decoration" />
+            <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80" alt="Couture Wedding Mandap &amp; Floral Stage" />
             <div class="showcase-overlay">
-                <span class="showcase-tag">💐 WEDDING &amp; HALDI DECOR</span>
-                <h2>Bespoke Wedding Stages, Mandaps &amp; Floral Styling</h2>
-                <p>Fresh seasonal blooms, marigold backdrops, warm chandeliers &amp; grand entrance welcome boards.</p>
-                <a class="promo-book-btn" th:href="@{/events/new(eventType='Other Celebration')}">PLAN WEDDING DECOR</a>
+                <span class="showcase-tag">SIGNATURE STYLING</span>
+                <h2>Couture Wedding Stages, Mandaps &amp; Botanical Florals</h2>
+                <p>Seasonal blooms, golden canopy chandeliers, and tailored entrance welcome easels for intimate heritage venues.</p>
+                <a class="promo-book-btn" th:href="@{/events/new(eventType='Other Celebration')}">Begin Celebration Brief →</a>
             </div>
         </div>
         <div class="showcase-slide">
-            <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Romantic Anniversary Candlelight Cabana" />
+            <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Candlelight Anniversary Cabana" />
             <div class="showcase-overlay">
-                <span class="showcase-tag">💍 ANNIVERSARY &amp; ROOM SURPRISES</span>
-                <h2>Romantic Candlelight Cabanas &amp; Room Decorations</h2>
-                <p>Dreamy fairy lights, rose petals, heart foil balloons &amp; personalized photo strings for your partner.</p>
-                <a class="promo-book-btn" th:href="@{/events/new(themeId=2)}">BOOK ROMANTIC SETUP</a>
+                <span class="showcase-tag">CANDLELIGHT EDIT</span>
+                <h2>Evening Candlelight Cabanas &amp; Terrace Soirées</h2>
+                <p>Warm fairy-light canopies, silk drapery, fresh florals, and intimate ambient lighting crafted for two.</p>
+                <a class="promo-book-btn" th:href="@{/events/new(themeId=2)}">Reserve Styling →</a>
             </div>
         </div>
         <div class="showcase-slide">
-            <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Naming Ceremony &amp; Baby Shower Pastel Decor" />
+            <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Pastel Naming Ceremony &amp; Baby Shower" />
             <div class="showcase-overlay">
-                <span class="showcase-tag">👶 NAMING CEREMONY &amp; BABY SHOWER</span>
-                <h2>Soft Pastel Rings &amp; Welcome Baby Celebrations</h2>
-                <p>Gentle pastel balloon clouds, custom welcome standees &amp; floral clusters for your little one.</p>
-                <a class="promo-book-btn" th:href="@{/events/new(themeId=3)}">VIEW PASTEL PACKAGES</a>
+                <span class="showcase-tag">ATELIER ARCHIVE</span>
+                <h2>Soft Ivory &amp; Pastel Welcome Installations</h2>
+                <p>Delicate neutral balloon clouds, bespoke calligraphy welcome boards, and meadow floral clusters.</p>
+                <a class="promo-book-btn" th:href="@{/events/new(themeId=3)}">View Pastel Edit →</a>
             </div>
         </div>
     </div>

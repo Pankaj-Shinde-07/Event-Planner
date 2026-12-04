@@ -89,21 +89,5 @@ public class DataInitializer implements ApplicationRunner {
                     new DecorationItem("Fairy light strings", "Lighting", "Warm string lights for an indoor or outdoor setup.", new BigDecimal("500.00"), 15, "")
             ));
         }
-        if (listingReviewRepository.count() == 0) {
-            List<ListingReview> seedReviews = new java.util.ArrayList<>();
-            for (Theme t : themeRepository.findAll()) {
-                seedReviews.add(new ListingReview("THEME", t.getId(), "Priya Sharma", "Pune", 5,
-                        "Booked " + t.getThemeName() + " for our family celebration — the stylists arrived 30 mins early and the finish was magazine-worthy!"));
-                seedReviews.add(new ListingReview("THEME", t.getId(), "Rohan Kulkarni", "Mumbai", 5,
-                        "Zero hidden charges and vibrant colors. Everyone at the party asked who did the decor."));
-            }
-            for (DecorationItem item : decorationItemRepository.findAll()) {
-                seedReviews.add(new ListingReview("DECORATION", item.getId(), "Ananya Deshmukh", "Bengaluru", 5,
-                        "The " + item.getItemName() + " looked stunning in photos and elevated our entire backdrop."));
-                seedReviews.add(new ListingReview("DECORATION", item.getId(), "Siddharth Mehta", "Pune", 4,
-                        "Super clean installation and premium quality " + item.getItemName().toLowerCase() + ". Worth every rupee."));
-            }
-            listingReviewRepository.saveAll(seedReviews);
-        }
     }
 }
