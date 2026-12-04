@@ -145,44 +145,51 @@
             <img th:src="@{/images/decorations/welcome-board.jpg}" alt="Personalized welcome board" loading="lazy" />
         </section>
 
-        <!-- ── OCCASION CATEGORIES ───────────────────── -->
+        <!-- ── EXPLORE OUR CATEGORIES (IMAGE-2 STYLE) ─── -->
         <section class="category-section">
             <div class="section-header-row">
                 <div class="section-title-wrap">
-                    <span class="sub-tag">EXPLORE CELEBRATIONS</span>
-                    <h2>What are you celebrating?</h2>
+                    <h2>Explore our categories</h2>
                 </div>
-                <a class="see-all-link" th:href="@{/themes}">View all themes ➔</a>
+                <a class="see-all-link" th:href="@{/themes}">View all ➔</a>
             </div>
 
-            <div class="category-scroll">
-                <a class="category-pill active" th:href="@{/themes}">
-                    <div class="category-pill-icon">🎈</div>
-                    <span>Balloon Decor</span>
+            <div class="photo-category-grid">
+                <a class="photo-cat-card" th:href="@{/themes}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Birthday Services" loading="lazy" />
+                    </div>
+                    <span>Birthday Services</span>
                 </a>
-                <a class="category-pill" th:href="@{/themes}">
-                    <div class="category-pill-icon">🎂</div>
-                    <span>Kids Birthday</span>
+                <a class="photo-cat-card" th:href="@{/decorations}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/decorations/balloon-arch.jpg}" alt="Balloon Decorations" loading="lazy" />
+                    </div>
+                    <span>Balloon Decorations</span>
                 </a>
-                <a class="category-pill" th:href="@{/themes}">
-                    <div class="category-pill-icon">💍</div>
-                    <span>Anniversary Cabana</span>
+                <a class="photo-cat-card" th:href="@{/themes}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Kids Theme Decorations" loading="lazy" />
+                    </div>
+                    <span>Kids Theme Decorations</span>
                 </a>
-                <a class="category-pill" th:href="@{/themes}">
-                    <div class="category-pill-icon">👶</div>
-                    <span>Baby Shower</span>
+                <a class="photo-cat-card" th:href="@{/decorations}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/decorations/welcome-board.jpg}" alt="All Kids Activities" loading="lazy" />
+                    </div>
+                    <span>All Kids Activities</span>
                 </a>
-                <a class="category-pill" th:href="@{/decorations}">
-                    <div class="category-pill-icon">🌸</div>
-                    <span>Floral Styling</span>
+                <a class="photo-cat-card" th:href="@{/themes}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Anniversary Decorations" loading="lazy" />
+                    </div>
+                    <span>Anniversary Decorations</span>
                 </a>
-                <a class="category-pill" th:href="@{/decorations}">
-                    <div class="category-pill-icon">💡</div>
-                    <span>Neon Lighting</span>
-                </a>
-                <a class="category-pill" th:href="@{/events/new}">
-                    <div class="category-pill-icon">🏢</div>
-                    <span>Corporate Events</span>
+                <a class="photo-cat-card" th:href="@{/decorations}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/decorations/fairy-light-strings.jpg}" alt="Room Decoration" loading="lazy" />
+                    </div>
+                    <span>Room Decoration</span>
                 </a>
             </div>
         </section>
@@ -219,7 +226,7 @@
             </article>
         </section>
 
-        <!-- ── FEATURED THEMES ────────────────────────── -->
+        <!-- ── FEATURED CATALOG CAROUSEL (IMAGE-3 STYLE) ─ -->
         <section class="section-block">
             <div class="section-header-row">
                 <div class="section-title-wrap">
@@ -229,93 +236,100 @@
                 <a class="see-all-link" th:href="@{/themes}">Explore all themes ➔</a>
             </div>
 
-            <div class="card-grid">
-                <!-- Theme 1 -->
-                <article class="theme-card">
-                    <div class="card-image-wrap">
-                        <img th:src="@{/images/themes/birthday-spark.jpg}"
-                             alt="Birthday Spark Package" loading="lazy" />
-                        <span class="badge-tag">Bestseller</span>
-                        <button type="button" class="wishlist-btn" data-wishlist-key="theme-1" aria-pressed="false" title="Save theme">♡</button>
-                        <div class="rating-badge"><span>★</span> 4.9 (420)</div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-meta-line">
-                            <span class="card-category-pill">Kids &amp; Adults Birthday</span>
-                            <span class="card-setup-time">⏱ 90 mins setup</span>
+            <div class="catalog-carousel-wrap" data-carousel-wrap>
+                <button type="button" class="carousel-nav-btn prev" data-carousel-prev aria-label="Scroll left">‹</button>
+                <div class="catalog-carousel-track" data-carousel-track>
+                    <!-- Card 1 -->
+                    <article class="promo-catalog-card">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Birthday Spark Package" loading="lazy" />
+                            <span class="promo-off-pill">29% OFF</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="theme-1" aria-pressed="false" title="Save theme">♡</button>
                         </div>
-                        <h3 class="card-title">Birthday Spark</h3>
-                        <p class="card-description">Vibrant organic balloon arch with cheerful chrome accents, LED number lights, and customized celebration banner.</p>
-                        <div class="card-footer-row">
-                            <div class="price-box">
-                                <small>Starting from</small>
-                                <div>
-                                    <span class="price-current">₹ 2,500</span>
-                                    <span class="price-original">₹ 3,500</span>
-                                </div>
+                        <div class="promo-card-body">
+                            <h3>Birthday Spark Balloon Arch Decor</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-mrp">₹3500</span>
+                                <span class="promo-price">₹ 2499</span>
+                                <span class="promo-rating">★ 4.9</span>
                             </div>
-                            <a class="button button-small" th:href="@{/events/new(themeId=1)}">+ Book Theme</a>
+                            <a class="promo-book-btn" th:href="@{/events/new(themeId=1)}">BOOK NOW</a>
                         </div>
-                    </div>
-                </article>
+                    </article>
 
-                <!-- Theme 2 -->
-                <article class="theme-card">
-                    <div class="card-image-wrap">
-                        <img th:src="@{/images/themes/elegant-anniversary.jpg}"
-                             alt="Elegant Anniversary Setup" loading="lazy" />
-                        <span class="badge-tag" style="background:linear-gradient(135deg,#f59e0b,#d97706);">Trending</span>
-                        <button type="button" class="wishlist-btn" data-wishlist-key="theme-2" aria-pressed="false" title="Save theme">♡</button>
-                        <div class="rating-badge"><span>★</span> 5.0 (290)</div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-meta-line">
-                            <span class="card-category-pill">Anniversary &amp; Date</span>
-                            <span class="card-setup-time">⏱ 120 mins setup</span>
+                    <!-- Card 2 -->
+                    <article class="promo-catalog-card">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Elegant Anniversary Setup" loading="lazy" />
+                            <span class="promo-off-pill">21% OFF</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="theme-2" aria-pressed="false" title="Save theme">♡</button>
                         </div>
-                        <h3 class="card-title">Elegant Anniversary</h3>
-                        <p class="card-description">Romantic candlelight cabana setup with soft cascading florals, warm fairy string lights, and personalized photos.</p>
-                        <div class="card-footer-row">
-                            <div class="price-box">
-                                <small>Starting from</small>
-                                <div>
-                                    <span class="price-current">₹ 3,800</span>
-                                    <span class="price-original">₹ 4,800</span>
-                                </div>
+                        <div class="promo-card-body">
+                            <h3>Elegant Anniversary Candlelight Cabana</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-mrp">₹4800</span>
+                                <span class="promo-price">₹ 3800</span>
+                                <span class="promo-rating">★ 5.0</span>
                             </div>
-                            <a class="button button-small" th:href="@{/events/new(themeId=2)}">+ Book Theme</a>
+                            <a class="promo-book-btn" th:href="@{/events/new(themeId=2)}">BOOK NOW</a>
                         </div>
-                    </div>
-                </article>
+                    </article>
 
-                <!-- Theme 3 -->
-                <article class="theme-card">
-                    <div class="card-image-wrap">
-                        <img th:src="@{/images/themes/pastel-welcome.jpg}"
-                             alt="Pastel Baby Shower Setup" loading="lazy" />
-                        <span class="badge-tag" style="background:linear-gradient(135deg,#10b981,#059669);">New</span>
-                        <button type="button" class="wishlist-btn" data-wishlist-key="theme-3" aria-pressed="false" title="Save theme">♡</button>
-                        <div class="rating-badge"><span>★</span> 4.8 (185)</div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-meta-line">
-                            <span class="card-category-pill">Baby Shower / Naming</span>
-                            <span class="card-setup-time">⏱ 90 mins setup</span>
+                    <!-- Card 3 -->
+                    <article class="promo-catalog-card">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Pastel Welcome Setup" loading="lazy" />
+                            <span class="promo-off-pill">24% OFF</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="theme-3" aria-pressed="false" title="Save theme">♡</button>
                         </div>
-                        <h3 class="card-title">Pastel Welcome</h3>
-                        <p class="card-description">Gentle pastel clouds with balloon rings, welcome entrance standee, and seasonal floral clusters for your little one.</p>
-                        <div class="card-footer-row">
-                            <div class="price-box">
-                                <small>Starting from</small>
-                                <div>
-                                    <span class="price-current">₹ 3,200</span>
-                                    <span class="price-original">₹ 4,200</span>
-                                </div>
+                        <div class="promo-card-body">
+                            <h3>Pastel Welcome Ring &amp; Balloon Setup</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-mrp">₹4200</span>
+                                <span class="promo-price">₹ 3200</span>
+                                <span class="promo-rating">★ 4.8</span>
                             </div>
-                            <a class="button button-small" th:href="@{/events/new(themeId=3)}">+ Book Theme</a>
+                            <a class="promo-book-btn" th:href="@{/events/new(themeId=3)}">BOOK NOW</a>
                         </div>
-                    </div>
-                </article>
+                    </article>
+
+                    <!-- Card 4 -->
+                    <article class="promo-catalog-card">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/decorations/balloon-arch.jpg}" alt="Grand Balloon Arch Backdrop" loading="lazy" />
+                            <span class="promo-off-pill">25% OFF</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="item-1" aria-pressed="false" title="Save item">♡</button>
+                        </div>
+                        <div class="promo-card-body">
+                            <h3>Grand Organic Balloon Arch Backdrop</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-mrp">₹2400</span>
+                                <span class="promo-price">₹ 1800</span>
+                                <span class="promo-rating">★ 4.9</span>
+                            </div>
+                            <a class="promo-book-btn" th:href="@{/decorations}">BOOK NOW</a>
+                        </div>
+                    </article>
+
+                    <!-- Card 5 -->
+                    <article class="promo-catalog-card">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/decorations/led-number-lights.jpg}" alt="LED Number Lights" loading="lazy" />
+                            <span class="promo-off-pill">20% OFF</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="item-2" aria-pressed="false" title="Save item">♡</button>
+                        </div>
+                        <div class="promo-card-body">
+                            <h3>Warm Marquee LED Number Lights</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-mrp">₹1150</span>
+                                <span class="promo-price">₹ 900</span>
+                                <span class="promo-rating">★ 4.8</span>
+                            </div>
+                            <a class="promo-book-btn" th:href="@{/decorations}">BOOK NOW</a>
+                        </div>
+                    </article>
+                </div>
+                <button type="button" class="carousel-nav-btn next" data-carousel-next aria-label="Scroll right">›</button>
             </div>
         </section>
 

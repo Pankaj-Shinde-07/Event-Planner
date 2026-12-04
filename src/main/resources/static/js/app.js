@@ -51,21 +51,59 @@
                 }
             }
 
+            var searchBtn = document.querySelector('[data-search-submit]');
+            function triggerNavSearch() {
+                var q = navSearchInput.value.trim();
+                if (pageSearch) {
+                    pageSearch.value = q;
+                    pageSearch.dispatchEvent(new Event('input', { bubbles: true }));
+                    pageSearch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else if (q) {
+                    window.location.href = '/decorations?q=' + encodeURIComponent(q);
+                } else {
+                    window.location.href = '/decorations';
+                }
+            }
+
             navSearchInput.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    var q = navSearchInput.value.trim();
-                    if (pageSearch) {
-                        pageSearch.value = q;
-                        pageSearch.dispatchEvent(new Event('input', { bubbles: true }));
-                        pageSearch.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    } else if (q) {
-                        window.location.href = '/decorations?q=' + encodeURIComponent(q);
-                    } else {
-                        window.location.href = '/decorations';
-                    }
+                    triggerNavSearch();
                 }
             });
+            if (searchBtn) {
+                searchBtn.addEventListener('click', triggerNavSearch);
+            }
+
+            // Animated placeholder: static "Search for: " + cycling keywords
+            var terms = ['birthday', 'party', 'surprise', 'naming ceremony', 'wedding', 'magic show'];
+            var termIdx = 0;
+            var charIdx = terms[0].length;
+            var deleting = false;
+            var prefix = 'Search for: ';
+
+            setInterval(function () {
+                if (document.activeElement === navSearchInput || navSearchInput.value.length > 0) {
+                    return;
+                }
+                var current = terms[termIdx];
+                if (!deleting) {
+                    if (charIdx < current.length) {
+                        charIdx++;
+                        navSearchInput.setAttribute('placeholder', prefix + current.slice(0, charIdx));
+                    } else {
+                        deleting = true;
+                    }
+                } else {
+                    if (charIdx > 0) {
+                        charIdx--;
+                        navSearchInput.setAttribute('placeholder', prefix + current.slice(0, charIdx));
+                    } else {
+                        deleting = false;
+                        termIdx = (termIdx + 1) % terms.length;
+                    }
+                }
+            }, 130);
         }
 
         // Location dropdown in header + sync with landing page quickCity & contact city
@@ -527,6 +565,25 @@
                 panel.hidden = !isHidden;
                 btn.setAttribute('aria-expanded', String(isHidden));
             });
+        });
+
+        // Horizontal catalog carousel controls
+        document.querySelectorAll('[data-carousel-wrap]').forEach(function (wrap) {
+            var track = wrap.querySelector('[data-carousel-track]');
+            var prev = wrap.querySelector('[data-carousel-prev]');
+            var next = wrap.querySelector('[data-carousel-next]');
+            if (!track) return;
+            var step = 320;
+            if (prev) {
+                prev.addEventListener('click', function () {
+                    track.scrollBy({ left: -step, behavior: 'smooth' });
+                });
+            }
+            if (next) {
+                next.addEventListener('click', function () {
+                    track.scrollBy({ left: step, behavior: 'smooth' });
+                });
+            }
         });
     }
 
