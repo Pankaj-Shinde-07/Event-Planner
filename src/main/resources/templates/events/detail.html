@@ -246,7 +246,12 @@
                                 <span class="in-plan-badge" data-in-plan-badge="true" hidden>In plan</span>
                             </div>
                             <small th:text="${item.category + ' · ' + item.availableQuantity + ' available'}">Backdrop · 8 available</small>
-                            <b style="color:#e11d48; font-weight:800;" th:text="${'₹ ' + #numbers.formatDecimal(item.price, 1, 2)}">₹ 1,800.00</b>
+                            <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                                <b style="color:#e11d48; font-weight:800;" th:text="${'₹ ' + #numbers.formatDecimal(item.price, 1, 2)}">₹ 1,800.00</b>
+                                <span class="listing-stars-pill" style="padding:1px 7px;font-size:10px;"
+                                      th:if="${avgRatingByItem != null and avgRatingByItem.containsKey(item.id)}"
+                                      th:text="${'★ ' + avgRatingByItem.get(item.id) + ' (' + (reviewsByItem != null and reviewsByItem.containsKey(item.id) ? reviewsByItem.get(item.id).size() : 0) + ')'}">★ 4.9 (2)</span>
+                            </div>
                         </div>
                         <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations(id=${event.id})}" class="add-item-form">
                             <input type="hidden" name="itemId" th:value="${item.id}">

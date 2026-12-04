@@ -2,28 +2,43 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- TOP ANNOUNCEMENT BAR -->
+<!-- TOP UTILITY STRIP (Offer + Search + Mobile Sidebar Toggle) -->
 <div th:fragment="announcement" class="announcement-bar">
-    <div>
-        <span>🎉 Flat ₹500 OFF on your first celebration decor! Use Code: </span>
-        <span class="badge-code">CELEBRATE500</span>
-        <span> · ⚡ Same-Day Setup in Pune, Mumbai, Bengaluru</span>
+    <div class="utility-left">
+        <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-label="Open navigation menu" aria-expanded="false">☰</button>
+        <div class="offer-copy">
+            <span>🎉 Flat ₹500 OFF on your first decor! Code:</span>
+            <span class="badge-code">CELEBRATE500</span>
+            <span class="hide-sm"> · ⚡ Same-Day Setup</span>
+        </div>
     </div>
-    <div class="support-phone" style="display:flex;align-items:center;gap:6px;opacity:.95;">
-        <span>📞 Concierge: +91 87883 64740</span>
+    <div class="utility-right">
+        <div class="nav-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search themes, balloon arches, cabana…" />
+        </div>
+        <div class="support-phone hide-md">
+            <span>📞 +91 87883 64740</span>
+        </div>
     </div>
 </div>
 
-<!-- STICKY NAVBAR -->
-<header th:fragment="topbar" class="topbar" id="mainTopbar">
-    <div class="brand-wrapper">
-        <a class="brand" th:href="@{/}">
-            <div class="brand-logo-icon">🎈</div>
-            <div class="brand-text">
-                <span class="brand-name">Event<span>Planer</span></span>
-                <span class="brand-tagline">Celebrate Every Moment</span>
-            </div>
-        </a>
+<!-- LEFT SIDEBAR NAVIGATION -->
+<aside th:fragment="topbar" class="app-sidebar" id="mainSidebar" aria-label="Sidebar navigation">
+    <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+    <div class="sidebar-inner">
+        <div class="sidebar-brand-row">
+            <a class="brand" th:href="@{/}">
+                <div class="brand-logo-icon">🎈</div>
+                <div class="brand-text">
+                    <span class="brand-name">Event<span>Planer</span></span>
+                    <span class="brand-tagline">Celebrate Every Moment</span>
+                </div>
+            </a>
+            <button type="button" class="sidebar-close-btn" data-sidebar-close aria-label="Close menu">×</button>
+        </div>
+
+        <!-- Location Dropdown -->
         <div class="city-dropdown" data-city-dropdown>
             <button type="button" class="city-picker" aria-haspopup="listbox" aria-expanded="false" title="Select celebration city">
                 <span>📍</span><span data-city-label>Pune</span><small class="city-caret">▾</small>
@@ -46,43 +61,44 @@
                 </button>
             </div>
         </div>
-    </div>
 
-    <!-- Search -->
-    <div class="nav-search">
-        <span class="search-icon">🔍</span>
-        <input type="text" placeholder="Search themes, balloon arches, cabana…" />
-    </div>
-
-    <!-- Nav links — active class added via JS on page load -->
-    <nav class="main-nav" aria-label="Main navigation">
-        <a th:href="@{/}"            data-path="/"            >🏠 Home</a>
-        <a th:href="@{/themes}"      data-path="/themes"      >🎨 Themes</a>
-        <a th:href="@{/decorations}" data-path="/decorations" >✨ Decor</a>
-        <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
-        <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
-        <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact</a>
-    </nav>
-
-    <div class="nav-actions">
-        <th:block th:if="${currentUser == null}">
-            <a class="nav-auth-link" th:href="@{/login}">Log In</a>
-            <a class="button button-outline button-small" th:href="@{/signup}">Sign Up</a>
-        </th:block>
-        <th:block th:if="${currentUser != null}">
-            <span class="auth-user-pill" th:title="${currentUser.email}">
-                <span>👤</span>
-                <span th:text="${#strings.arraySplit(currentUser.fullName, ' ')[0]}">User</span>
-            </span>
-            <form method="post" th:action="@{/logout}" style="margin:0;">
-                <button type="submit" class="nav-auth-link nav-logout-btn">Log Out</button>
-            </form>
-        </th:block>
-        <a class="button button-small" th:href="@{/events/new}">
-            <span>✨</span><span>Plan Event</span>
+        <a class="button sidebar-cta" th:href="@{/events/new}">
+            <span>✨</span><span>Plan New Event</span>
         </a>
+
+        <div class="sidebar-section-label">EXPLORE &amp; MANAGE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a th:href="@{/}"            data-path="/"            >🏠 Home</a>
+            <a th:href="@{/themes}"      data-path="/themes"      >🎨 Themes</a>
+            <a th:href="@{/decorations}" data-path="/decorations" >✨ Decor Catalogue</a>
+            <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
+            <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
+            <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact Concierge</a>
+        </nav>
+
+        <div class="sidebar-footer-dock">
+            <div class="sidebar-auth-box" th:if="${currentUser == null}">
+                <p>Save your moodboards &amp; track bookings</p>
+                <div class="sidebar-auth-btns">
+                    <a class="button button-outline button-small" th:href="@{/login}">Log In</a>
+                    <a class="button button-small" th:href="@{/signup}">Sign Up</a>
+                </div>
+            </div>
+            <div class="sidebar-auth-box is-signed-in" th:if="${currentUser != null}">
+                <div class="sidebar-user-row">
+                    <span class="sidebar-avatar" th:text="${#strings.substring(currentUser.fullName, 0, 1)}">U</span>
+                    <div class="sidebar-user-meta">
+                        <strong th:text="${currentUser.fullName}">User</strong>
+                        <small th:text="${currentUser.email}">user@example.com</small>
+                    </div>
+                </div>
+                <form method="post" th:action="@{/logout}" style="margin-top:10px;">
+                    <button type="submit" class="button button-outline button-small" style="width:100%;">Log Out</button>
+                </form>
+            </div>
+        </div>
     </div>
-</header>
+</aside>
 
 <!-- FOOTER -->
 <footer th:fragment="footer" class="site-footer">

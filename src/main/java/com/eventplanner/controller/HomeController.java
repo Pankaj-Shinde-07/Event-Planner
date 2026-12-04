@@ -4,6 +4,7 @@ import com.eventplanner.entity.enums.BookingStatus;
 import com.eventplanner.service.BookingService;
 import com.eventplanner.service.DecorationItemService;
 import com.eventplanner.service.EventService;
+import com.eventplanner.service.ReviewService;
 import com.eventplanner.service.ThemeService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,13 +19,16 @@ public class HomeController {
     private final BookingService bookingService;
     private final ThemeService themeService;
     private final DecorationItemService decorationItemService;
+    private final ReviewService reviewService;
 
     public HomeController(EventService eventService, BookingService bookingService,
-                          ThemeService themeService, DecorationItemService decorationItemService) {
+                          ThemeService themeService, DecorationItemService decorationItemService,
+                          ReviewService reviewService) {
         this.eventService = eventService;
         this.bookingService = bookingService;
         this.themeService = themeService;
         this.decorationItemService = decorationItemService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/")
@@ -43,6 +47,8 @@ public class HomeController {
         model.addAttribute("themeCount", themeService.findActiveThemes().size());
         model.addAttribute("itemCount", decorationItemService.findActiveItems().size());
         model.addAttribute("upcomingEvents", upcomingEvents);
+        model.addAttribute("reviewsByTheme", reviewService.getReviewsGroupedByTarget("THEME"));
+        model.addAttribute("avgRatingByTheme", reviewService.getAverageRatings("THEME"));
         return "index";
     }
 }

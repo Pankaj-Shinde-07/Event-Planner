@@ -13,14 +13,29 @@
             }
         });
 
-        var topbar = document.getElementById('mainTopbar');
-        if (topbar) {
-            var onScroll = function () {
-                topbar.classList.toggle('scrolled', window.scrollY > 10);
-            };
-            onScroll();
-            window.addEventListener('scroll', onScroll, { passive: true });
+        var sidebar = document.getElementById('mainSidebar');
+        var sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+        var sidebarClosers = document.querySelectorAll('[data-sidebar-close]');
+        var sidebarBackdrop = document.querySelector('.sidebar-backdrop');
+
+        function setSidebarOpen(open) {
+            if (!sidebar) return;
+            sidebar.classList.toggle('is-open', open);
+            if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', String(open));
+            if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
         }
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function () {
+                setSidebarOpen(!sidebar.classList.contains('is-open'));
+            });
+        }
+        sidebarClosers.forEach(function (el) {
+            el.addEventListener('click', function () { setSidebarOpen(false); });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setSidebarOpen(false);
+        });
 
         // Navbar global search bar
         var navSearchInput = document.querySelector('.nav-search input');
@@ -467,9 +482,58 @@
         }
     }
 
+    function initEngagementFeatures() {
+        // Wishlist heart toggle persisted in localStorage
+        var saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem('eventplaner_wishlist') || '{}');
+        } catch (err) {
+            saved = {};
+        }
+
+        document.querySelectorAll('[data-wishlist-key]').forEach(function (btn) {
+            var key = btn.getAttribute('data-wishlist-key');
+            if (saved[key]) {
+                btn.classList.add('is-saved');
+                btn.textContent = '♥';
+                btn.setAttribute('aria-pressed', 'true');
+            }
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var nowSaved = !btn.classList.contains('is-saved');
+                btn.classList.toggle('is-saved', nowSaved);
+                btn.textContent = nowSaved ? '♥' : '♡';
+                btn.setAttribute('aria-pressed', String(nowSaved));
+                if (nowSaved) {
+                    saved[key] = true;
+                } else {
+                    delete saved[key];
+                }
+                try {
+                    localStorage.setItem('eventplaner_wishlist', JSON.stringify(saved));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+            });
+        });
+
+        // Expand/collapse listing reviews drawer
+        document.querySelectorAll('[data-reviews-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var targetId = btn.getAttribute('data-reviews-toggle');
+                var panel = document.getElementById(targetId);
+                if (!panel) return;
+                var isHidden = panel.hidden;
+                panel.hidden = !isHidden;
+                btn.setAttribute('aria-expanded', String(isHidden));
+            });
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initNavbar();
         initAuthControls();
+        initEngagementFeatures();
         initCountdowns();
         initThemeSelector();
         initCatalogFilter('[data-picker-filter]', '.catalog-item');

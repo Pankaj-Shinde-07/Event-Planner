@@ -34,6 +34,9 @@
             <a class="button button-gold" th:href="@{/events/new}">+ Custom Brief ➔</a>
         </section>
 
+        <div class="auth-toast" th:if="${reviewSuccess}" th:text="${'✨ ' + reviewSuccess}" role="status" style="margin-bottom:20px;">Review published!</div>
+        <div class="auth-alert error" th:if="${reviewError}" th:text="${reviewError}" role="alert" style="margin-bottom:20px;">Review error</div>
+
         <!-- Category filter pills & Themes grid -->
         <div data-theme-filter="true">
             <div style="display:flex;gap:10px;margin-bottom:32px;overflow-x:auto;padding-bottom:6px;" role="group" aria-label="Filter themes by occasion">
@@ -61,7 +64,12 @@
 
                     <span class="badge-tag"
                           th:text="${stat.index == 0 ? 'Bestseller' : (stat.index == 1 ? 'Trending' : 'Recommended')}">Bestseller</span>
-                    <div class="rating-badge"><span>★</span> 4.9 (250+)</div>
+                    <button type="button" class="wishlist-btn" th:attr="data-wishlist-key=${'theme-' + theme.id}" aria-pressed="false" title="Save theme">♡</button>
+                    <div class="rating-badge">
+                        <span>★</span>
+                        <span th:text="${avgRatingByTheme != null and avgRatingByTheme.containsKey(theme.id) ? avgRatingByTheme.get(theme.id) : '4.9'}">4.9</span>
+                        <span th:text="${'(' + (reviewsByTheme != null and reviewsByTheme.containsKey(theme.id) ? reviewsByTheme.get(theme.id).size() : 0) + ')'}">(2)</span>
+                    </div>
                 </div>
 
                 <div class="card-content">
@@ -86,6 +94,48 @@
                             </div>
                         </div>
                         <a class="button button-small" th:href="@{/events/new(themeId=${theme.id})}">Use This Theme ➔</a>
+                    </div>
+
+                    <!-- Listing Reviews -->
+                    <div class="listing-reviews-bar" th:with="tReviews=${reviewsByTheme != null ? reviewsByTheme.get(theme.id) : null}">
+                        <div class="listing-rating-row">
+                            <span class="listing-stars-pill">
+                                ★ <span th:text="${avgRatingByTheme != null and avgRatingByTheme.containsKey(theme.id) ? avgRatingByTheme.get(theme.id) : '5.0'}">5.0</span>
+                                · <span th:text="${(tReviews != null ? tReviews.size() : 0) + ' reviews'}">2 reviews</span>
+                            </span>
+                            <button type="button" class="reviews-toggle-btn"
+                                    th:attr="data-reviews-toggle=${'theme-reviews-' + theme.id}"
+                                    aria-expanded="false">Reviews &amp; Rate ▾</button>
+                        </div>
+                        <div class="listing-review-snippet" th:if="${tReviews != null and !#lists.isEmpty(tReviews)}">
+                            "<span th:text="${tReviews[0].comment}">Loved it!</span>" — <strong th:text="${tReviews[0].reviewerName}">Priya</strong>
+                        </div>
+                        <div class="listing-reviews-drawer" th:id="${'theme-reviews-' + theme.id}" hidden>
+                            <div class="review-mini-item" th:each="rev : ${tReviews}">
+                                <div class="review-mini-head">
+                                    <span th:text="${rev.reviewerName + (rev.reviewerCity != null and !#strings.isEmpty(rev.reviewerCity) ? ' · ' + rev.reviewerCity : '')}">Priya · Pune</span>
+                                    <span class="review-mini-stars" th:text="${'★ ' + rev.rating + '/5'}">★ 5/5</span>
+                                </div>
+                                <p th:text="${rev.comment}">Great setup!</p>
+                            </div>
+                            <form method="post" th:action="@{/reviews}" class="review-mini-form">
+                                <input type="hidden" name="targetType" value="THEME" />
+                                <input type="hidden" name="targetId" th:value="${theme.id}" />
+                                <input type="hidden" name="returnUrl" value="/themes" />
+                                <div class="review-mini-row">
+                                    <input type="text" name="reviewerName" placeholder="Your name (optional)" />
+                                    <select name="rating" aria-label="Rating">
+                                        <option value="5">★★★★★ (5)</option>
+                                        <option value="4">★★★★ (4)</option>
+                                        <option value="3">★★★ (3)</option>
+                                        <option value="2">★★ (2)</option>
+                                        <option value="1">★ (1)</option>
+                                    </select>
+                                </div>
+                                <textarea name="comment" placeholder="Share your experience with this theme…" required minlength="4"></textarea>
+                                <button type="submit" class="button button-small">Post Review</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </article>

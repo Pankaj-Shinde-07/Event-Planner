@@ -4,6 +4,7 @@ import com.eventplanner.dto.EventForm;
 import com.eventplanner.service.BookingService;
 import com.eventplanner.service.DecorationItemService;
 import com.eventplanner.service.EventService;
+import com.eventplanner.service.ReviewService;
 import com.eventplanner.service.ThemeService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -28,13 +29,16 @@ public class EventController {
     private final ThemeService themeService;
     private final DecorationItemService decorationItemService;
     private final BookingService bookingService;
+    private final ReviewService reviewService;
 
     public EventController(EventService eventService, ThemeService themeService,
-                           DecorationItemService decorationItemService, BookingService bookingService) {
+                           DecorationItemService decorationItemService, BookingService bookingService,
+                           ReviewService reviewService) {
         this.eventService = eventService;
         this.themeService = themeService;
         this.decorationItemService = decorationItemService;
         this.bookingService = bookingService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping
@@ -85,6 +89,8 @@ public class EventController {
     public String details(@PathVariable Long id, Model model) {
         model.addAttribute("event", eventService.findWithDetails(id));
         model.addAttribute("items", decorationItemService.findActiveItems());
+        model.addAttribute("avgRatingByItem", reviewService.getAverageRatings("DECORATION"));
+        model.addAttribute("reviewsByItem", reviewService.getReviewsGroupedByTarget("DECORATION"));
         return "events/detail";
     }
 

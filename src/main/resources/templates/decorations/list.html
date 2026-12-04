@@ -37,6 +37,9 @@
             </div>
         </section>
 
+        <div class="auth-toast" th:if="${reviewSuccess}" th:text="${'✨ ' + reviewSuccess}" role="status" style="margin-bottom:20px;">Review published!</div>
+        <div class="auth-alert error" th:if="${reviewError}" th:text="${reviewError}" role="alert" style="margin-bottom:20px;">Review error</div>
+
         <!-- Category filters & search -->
         <section data-catalogue-filter="true">
             <div class="explorer-bar panel">
@@ -75,7 +78,12 @@
                          th:alt="${item.itemName}" loading="lazy" />
 
                     <span class="badge-tag" th:text="${item.category}">Backdrop</span>
-                    <div class="rating-badge"><span>★</span> 4.9</div>
+                    <button type="button" class="wishlist-btn" th:attr="data-wishlist-key=${'item-' + item.id}" aria-pressed="false" title="Save item">♡</button>
+                    <div class="rating-badge">
+                        <span>★</span>
+                        <span th:text="${avgRatingByItem != null and avgRatingByItem.containsKey(item.id) ? avgRatingByItem.get(item.id) : '4.9'}">4.9</span>
+                        <span th:text="${'(' + (reviewsByItem != null and reviewsByItem.containsKey(item.id) ? reviewsByItem.get(item.id).size() : 0) + ')'}">(2)</span>
+                    </div>
                 </div>
 
                 <div class="card-content">
@@ -95,6 +103,48 @@
                             </div>
                         </div>
                         <a class="button button-small" th:href="@{/events}">+ Add to Event</a>
+                    </div>
+
+                    <!-- Listing Reviews -->
+                    <div class="listing-reviews-bar" th:with="iReviews=${reviewsByItem != null ? reviewsByItem.get(item.id) : null}">
+                        <div class="listing-rating-row">
+                            <span class="listing-stars-pill">
+                                ★ <span th:text="${avgRatingByItem != null and avgRatingByItem.containsKey(item.id) ? avgRatingByItem.get(item.id) : '4.8'}">4.8</span>
+                                · <span th:text="${(iReviews != null ? iReviews.size() : 0) + ' reviews'}">2 reviews</span>
+                            </span>
+                            <button type="button" class="reviews-toggle-btn"
+                                    th:attr="data-reviews-toggle=${'item-reviews-' + item.id}"
+                                    aria-expanded="false">Reviews &amp; Rate ▾</button>
+                        </div>
+                        <div class="listing-review-snippet" th:if="${iReviews != null and !#lists.isEmpty(iReviews)}">
+                            "<span th:text="${iReviews[0].comment}">Looks amazing!</span>" — <strong th:text="${iReviews[0].reviewerName}">Ananya</strong>
+                        </div>
+                        <div class="listing-reviews-drawer" th:id="${'item-reviews-' + item.id}" hidden>
+                            <div class="review-mini-item" th:each="rev : ${iReviews}">
+                                <div class="review-mini-head">
+                                    <span th:text="${rev.reviewerName + (rev.reviewerCity != null and !#strings.isEmpty(rev.reviewerCity) ? ' · ' + rev.reviewerCity : '')}">Ananya · Bengaluru</span>
+                                    <span class="review-mini-stars" th:text="${'★ ' + rev.rating + '/5'}">★ 5/5</span>
+                                </div>
+                                <p th:text="${rev.comment}">Great quality!</p>
+                            </div>
+                            <form method="post" th:action="@{/reviews}" class="review-mini-form">
+                                <input type="hidden" name="targetType" value="DECORATION" />
+                                <input type="hidden" name="targetId" th:value="${item.id}" />
+                                <input type="hidden" name="returnUrl" value="/decorations" />
+                                <div class="review-mini-row">
+                                    <input type="text" name="reviewerName" placeholder="Your name (optional)" />
+                                    <select name="rating" aria-label="Rating">
+                                        <option value="5">★★★★★ (5)</option>
+                                        <option value="4">★★★★ (4)</option>
+                                        <option value="3">★★★ (3)</option>
+                                        <option value="2">★★ (2)</option>
+                                        <option value="1">★ (1)</option>
+                                    </select>
+                                </div>
+                                <textarea name="comment" placeholder="Share your experience with this item…" required minlength="4"></textarea>
+                                <button type="submit" class="button button-small">Post Review</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </article>
