@@ -152,6 +152,15 @@
                                       data-selected-qty=${line.quantity},
                                       data-selected-category=${#strings.toLowerCase(line.item.category)},
                                       data-selected-name=${#strings.toLowerCase(line.item.itemName)}">
+                            <div class="selected-line-thumb">
+                                <img th:src="@{${#strings.containsIgnoreCase(line.item.itemName, 'balloon') ? '/images/decorations/balloon-arch.jpg'
+                                              : (#strings.containsIgnoreCase(line.item.itemName, 'flower') ? '/images/decorations/fresh-flower-bunches.jpg'
+                                              : (#strings.containsIgnoreCase(line.item.itemName, 'fairy') ? '/images/decorations/fairy-light-strings.jpg'
+                                              : ((#strings.containsIgnoreCase(line.item.itemName, 'led') or #strings.containsIgnoreCase(line.item.itemName, 'number')) ? '/images/decorations/led-number-lights.jpg'
+                                              : ((#strings.containsIgnoreCase(line.item.itemName, 'welcome') or #strings.containsIgnoreCase(line.item.itemName, 'board')) ? '/images/decorations/welcome-board.jpg'
+                                              : '/images/decorations/balloon-arch.jpg'))))}}"
+                                     th:alt="${line.item.itemName}" />
+                            </div>
                             <div>
                                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                                     <strong style="font-size:14px; color:#0f172a;" th:text="${line.item.itemName}">Balloon Arch</strong>
@@ -234,11 +243,14 @@
                                       data-category=${item.category},
                                       data-name=${item.itemName},
                                       data-keywords=${item.description}">
-                        <div class="catalog-swatch" th:classappend="${'swatch-' + #strings.toLowerCase(item.category)}">
-                            <span th:if="${item.category == 'Backdrop'}">🎈</span>
-                            <span th:if="${item.category == 'Lighting'}">💡</span>
-                            <span th:if="${item.category == 'Flowers'}">🌸</span>
-                            <span th:if="${item.category != 'Backdrop' and item.category != 'Lighting' and item.category != 'Flowers'}">🪧</span>
+                        <div class="catalog-thumb">
+                            <img th:src="@{${#strings.containsIgnoreCase(item.itemName, 'balloon') ? '/images/decorations/balloon-arch.jpg'
+                                          : (#strings.containsIgnoreCase(item.itemName, 'flower') ? '/images/decorations/fresh-flower-bunches.jpg'
+                                          : (#strings.containsIgnoreCase(item.itemName, 'fairy') ? '/images/decorations/fairy-light-strings.jpg'
+                                          : ((#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')) ? '/images/decorations/led-number-lights.jpg'
+                                          : ((#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')) ? '/images/decorations/welcome-board.jpg'
+                                          : '/images/decorations/balloon-arch.jpg'))))}}"
+                                 th:alt="${item.itemName}" loading="lazy" />
                         </div>
                         <div class="catalog-copy">
                             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
