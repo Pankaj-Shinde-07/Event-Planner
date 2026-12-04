@@ -37,8 +37,9 @@ public class DataInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (userRepository.count() == 0) {
-            User demo = new User("Demo Customer", "demo@example.com", "", UserRole.CUSTOMER);
+            User demo = new User("Demo Customer", "demo@example.com", "+91 98765 00001", UserRole.CUSTOMER);
             demo.setPasswordHash(PasswordUtil.hash("Demo@123"));
+            demo.setCity("Pune");
             userRepository.save(demo);
         } else {
             userRepository.findByEmailIgnoreCase("demo@example.com").ifPresent(demo -> {
@@ -47,6 +48,30 @@ public class DataInitializer implements ApplicationRunner {
                     userRepository.save(demo);
                 }
             });
+        }
+        if (userRepository.findByEmailIgnoreCase("admin@eventplaner.in").isEmpty()) {
+            User admin = new User("Platform Admin", "admin@eventplaner.in", "+91 87883 64740", UserRole.ADMIN);
+            admin.setPasswordHash(PasswordUtil.hash("Admin@123"));
+            admin.setCity("Pune");
+            userRepository.save(admin);
+        }
+        if (userRepository.findByRoleOrderByIdAsc(UserRole.DECORATOR).isEmpty()) {
+            User d1 = new User("Aarav Stylists", "decorator1@eventplaner.in", "+91 98220 11101", UserRole.DECORATOR);
+            d1.setPasswordHash(PasswordUtil.hash("Decor@123"));
+            d1.setCity("Pune");
+            d1.setSpecialty("Birthday & Balloon Artistry");
+
+            User d2 = new User("Meera Floral Studio", "decorator2@eventplaner.in", "+91 98220 11102", UserRole.DECORATOR);
+            d2.setPasswordHash(PasswordUtil.hash("Decor@123"));
+            d2.setCity("Mumbai");
+            d2.setSpecialty("Wedding & Floral Mandap");
+
+            User d3 = new User("Kabir Decor Collective", "decorator3@eventplaner.in", "+91 98220 11103", UserRole.DECORATOR);
+            d3.setPasswordHash(PasswordUtil.hash("Decor@123"));
+            d3.setCity("Bangalore");
+            d3.setSpecialty("Romantic & Pastel Setups");
+
+            userRepository.saveAll(List.of(d1, d2, d3));
         }
         if (themeRepository.count() == 0) {
             themeRepository.saveAll(List.of(

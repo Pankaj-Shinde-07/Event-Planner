@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Console | EventPlaner</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
+<div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
+    <main>
+        <section class="page-heading">
+            <div>
+                <p class="hero-pill-badge">🛡️ ADMIN CONTROL CENTER</p>
+                <h1>Platform Operations &amp; Allocations</h1>
+                <p style="color:#64748b;font-size:15px;margin-top:6px;">
+                    Monitor all bookings, reassign decorators if needed, track payment plans, and review customer inquiries.
+                </p>
+            </div>
+        </section>
+
+        <div class="auth-toast" th:if="${dashboardNotice}" th:text="${'✨ ' + dashboardNotice}" role="status" style="margin-bottom:20px;">Updated!</div>
+
+        <section class="stats-grid" style="margin-bottom:28px;">
+            <article class="stat-card">
+                <span class="stat-icon coral">📦</span>
+                <div>
+                    <span class="stat-label">Total Bookings</span>
+                    <strong th:text="${#lists.size(allBookings)}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon yellow">◷</span>
+                <div>
+                    <span class="stat-label">Under Process</span>
+                    <strong th:text="${underProcessCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon green">✓</span>
+                <div>
+                    <span class="stat-label">Confirmed / Active</span>
+                    <strong th:text="${confirmedCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon blue">🎨</span>
+                <div>
+                    <span class="stat-label">Decorators / Customers</span>
+                    <strong><span th:text="${#lists.size(decorators)}">3</span> / <span th:text="${customerCount}">1</span></strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="panel" style="margin-bottom:32px;">
+            <div style="padding:18px 22px;border-bottom:1px solid #f1f5f9;">
+                <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;">All Bookings &amp; Decorator Allocation</h2>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(allBookings)}">
+                <div class="empty-icon">📦</div>
+                <h3>No bookings yet</h3>
+                <p>Customer booking requests will appear here once submitted.</p>
+            </div>
+
+            <div class="table-wrap" th:unless="${#lists.isEmpty(allBookings)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Event &amp; Customer</th>
+                            <th>Payment Plan &amp; Total</th>
+                            <th>Status</th>
+                            <th>Assigned Decorator</th>
+                            <th>Reassign Decorator</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${allBookings}">
+                            <td><strong style="color:#e11d48;" th:text="${'#' + b.id}">#1</strong></td>
+                            <td>
+                                <a class="table-title" th:href="@{/events/{id}(id=${b.event.id})}" th:text="${b.event.eventName}">Birthday</a>
+                                <small class="table-subtitle" th:text="${(b.event.user != null ? b.event.user.fullName : 'Guest') + ' · ' + b.event.venue}">Guest · Pune</small>
+                            </td>
+                            <td>
+                                <strong th:text="${'₹ ' + #numbers.formatDecimal(b.totalAmount, 1, 2)}">₹ 2,500</strong>
+                                <small class="table-subtitle"
+                                       th:text="${(b.paymentPlan.name() == 'POST_EVENT' ? 'Post-Event (+7%)' : 'Before Event') + ' · ' + b.paymentStatus}">Before Event · PENDING</small>
+                            </td>
+                            <td>
+                                <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(b.bookingStatus.name())}" th:text="${b.bookingStatus}">PENDING</span>
+                            </td>
+                            <td>
+                                <strong th:if="${b.assignedDecorator != null}" th:text="${b.assignedDecorator.fullName}">Aarav Stylists</strong>
+                                <span th:if="${b.assignedDecorator == null}" style="color:#dc2626;font-weight:700;">Unassigned (All Declined)</span>
+                            </td>
+                            <td>
+                                <form method="post" th:action="@{/admin/bookings/{id}/assign(id=${b.id})}" style="display:flex;gap:6px;align-items:center;">
+                                    <select name="decoratorId" style="padding:5px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;">
+                                        <option th:each="d : ${decorators}"
+                                                th:value="${d.id}"
+                                                th:selected="${b.assignedDecorator != null and b.assignedDecorator.id == d.id}"
+                                                th:text="${d.fullName + ' (' + (d.city != null ? d.city : 'All') + ')'}">Aarav</option>
+                                    </select>
+                                    <button type="submit" class="mini-action">Assign</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div style="padding:18px 22px;border-bottom:1px solid #f1f5f9;">
+                <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;">Recent Contact Inquiries</h2>
+            </div>
+            <div class="empty-state compact" th:if="${#lists.isEmpty(inquiries)}">
+                <p style="margin:0;">No contact inquiries submitted yet.</p>
+            </div>
+            <div class="table-wrap" th:unless="${#lists.isEmpty(inquiries)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ref</th>
+                            <th>Client</th>
+                            <th>City &amp; Topic</th>
+                            <th>Subject</th>
+                            <th>Channel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="inq : ${inquiries}">
+                            <td th:text="${'EP-' + inq.id}">EP-1</td>
+                            <td>
+                                <strong th:text="${inq.fullName}">Ananya</strong>
+                                <small class="table-subtitle" th:text="${inq.email + ' · ' + inq.phone}">email</small>
+                            </td>
+                            <td th:text="${inq.city + ' · ' + inq.occasionType}">Pune</td>
+                            <td th:text="${inq.subject}">Quote</td>
+                            <td th:text="${inq.preferredContactMethod}">WhatsApp</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
+</body>
+</html>

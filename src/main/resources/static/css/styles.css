@@ -3387,6 +3387,158 @@ body {
   .top-search-pill { display: none; }
 }
 
+/* ── SELECT YOUR CITY Modal ─────────────────────────── */
+.city-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(15, 23, 42, .52);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.city-modal-overlay[hidden] { display: none; }
+.city-modal-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 32px 36px 28px;
+  box-shadow: 0 28px 60px rgba(15, 23, 42, .22);
+}
+.city-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background .15s, color .15s;
+}
+.city-modal-close:hover { background: #f1f5f9; color: #0f172a; }
+.city-modal-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: #1d4ed8;
+  margin-bottom: 24px;
+}
+.city-cards-grid,
+.city-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.city-extra-grid { margin-top: 16px; }
+.city-extra-grid[hidden] { display: none; }
+.city-tile-card {
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, .05);
+  transition: transform .16s, border-color .16s, box-shadow .16s;
+}
+.city-tile-card:hover {
+  transform: translateY(-2px);
+  border-color: #fda4af;
+  box-shadow: 0 8px 18px rgba(225, 29, 72, .1);
+}
+.city-tile-card.is-selected {
+  border: 2px solid var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+.city-tile-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+.city-modal-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+.view-all-cities-btn {
+  background: #1e293b;
+  color: #ffffff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s;
+}
+.view-all-cities-btn:hover { background: #0f172a; }
+
+/* ── Payment Plan Cards (Before vs Post +7%) ────────── */
+.payment-plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.plan-option-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: border-color .16s, box-shadow .16s, background .16s;
+}
+.plan-option-card input[type="radio"] {
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.plan-option-card div { flex: 1; }
+.plan-option-card strong { display: block; font-size: 13.5px; color: var(--text-main); }
+.plan-option-card small { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.plan-price {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.plan-option-card.is-selected {
+  border-color: var(--primary);
+  background: #fff8f9;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, .12);
+}
+
+@media (max-width: 768px) {
+  .city-cards-grid,
+  .city-extra-grid { grid-template-columns: repeat(2, 1fr); }
+  .city-modal-sheet { padding: 24px 18px; }
+  .payment-plan-grid { grid-template-columns: 1fr; }
+}
+
 /* ── Smooth scroll ──────────────────────────────────── */
 html { scroll-behavior: smooth; }
 

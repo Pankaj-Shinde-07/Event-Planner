@@ -1,6 +1,7 @@
 package com.eventplanner.controller;
 
 import com.eventplanner.dto.EventForm;
+import com.eventplanner.entity.enums.PaymentPlan;
 import com.eventplanner.service.BookingService;
 import com.eventplanner.service.DecorationItemService;
 import com.eventplanner.service.EventService;
@@ -133,8 +134,9 @@ public class EventController {
     }
 
     @PostMapping("/{id}/booking")
-    public String requestBooking(@PathVariable Long id) {
-        bookingService.requestBooking(id);
+    public String requestBooking(@PathVariable Long id,
+                                 @RequestParam(defaultValue = "BEFORE_EVENT") PaymentPlan paymentPlan) {
+        bookingService.requestBooking(id, paymentPlan);
         return "redirect:/bookings";
     }
 

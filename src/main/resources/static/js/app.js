@@ -101,11 +101,14 @@
             }, 1300);
         }
 
-        // Location dropdown in header + sync with landing page quickCity & contact city
+        // Full-page SELECT YOUR CITY modal + sync with landing page quickCity & contact city
         var cityDropdown = document.querySelector('[data-city-dropdown]');
         if (cityDropdown) {
             var cityBtn = cityDropdown.querySelector('.city-picker');
-            var cityMenu = cityDropdown.querySelector('.city-menu');
+            var cityModal = cityDropdown.querySelector('[data-city-modal]');
+            var cityClose = cityDropdown.querySelector('[data-city-close]');
+            var viewAllBtn = cityDropdown.querySelector('[data-view-all-cities]');
+            var extraGrid = cityDropdown.querySelector('[data-city-extra]');
             var cityLabel = cityDropdown.querySelector('[data-city-label]');
             var cityOptions = cityDropdown.querySelectorAll('[data-city-option]');
             var quickCity = document.getElementById('quickCity');
@@ -117,7 +120,6 @@
                 cityOptions.forEach(function (opt) {
                     var isMatch = opt.getAttribute('data-city-option') === cityName;
                     opt.classList.toggle('is-selected', isMatch);
-                    opt.setAttribute('aria-selected', String(isMatch));
                 });
                 try {
                     localStorage.setItem('eventplaner_city', cityName);
@@ -128,21 +130,21 @@
                     [quickCity, contactCity].forEach(function (sel) {
                         if (!sel) return;
                         Array.from(sel.options).forEach(function (opt) {
-                            if (opt.value === cityName) {
-                                sel.value = cityName;
+                            if (opt.value === cityName || (cityName === 'Bangalore' && opt.value === 'Bengaluru')) {
+                                sel.value = opt.value;
                             }
                         });
                     });
                 }
             }
 
-            function closeMenu() {
-                if (cityMenu) cityMenu.hidden = true;
+            function closeModal() {
+                if (cityModal) cityModal.hidden = true;
                 if (cityBtn) cityBtn.setAttribute('aria-expanded', 'false');
             }
 
-            function openMenu() {
-                if (cityMenu) cityMenu.hidden = false;
+            function openModal() {
+                if (cityModal) cityModal.hidden = false;
                 if (cityBtn) cityBtn.setAttribute('aria-expanded', 'true');
             }
 
@@ -155,13 +157,19 @@
                 // Ignore storage restrictions
             }
 
-            if (cityBtn && cityMenu) {
+            if (cityBtn && cityModal) {
                 cityBtn.addEventListener('click', function (e) {
                     e.stopPropagation();
-                    if (cityMenu.hidden) {
-                        openMenu();
-                    } else {
-                        closeMenu();
+                    openModal();
+                });
+
+                if (cityClose) {
+                    cityClose.addEventListener('click', closeModal);
+                }
+
+                cityModal.addEventListener('click', function (e) {
+                    if (e.target === cityModal) {
+                        closeModal();
                     }
                 });
 
@@ -169,19 +177,21 @@
                     opt.addEventListener('click', function () {
                         var chosen = opt.getAttribute('data-city-option');
                         setSelectedCity(chosen, true);
-                        closeMenu();
+                        closeModal();
                     });
                 });
 
-                document.addEventListener('click', function (e) {
-                    if (!cityDropdown.contains(e.target)) {
-                        closeMenu();
-                    }
-                });
+                if (viewAllBtn && extraGrid) {
+                    viewAllBtn.addEventListener('click', function () {
+                        var showing = !extraGrid.hidden;
+                        extraGrid.hidden = showing;
+                        viewAllBtn.textContent = showing ? 'View All Cities ↓' : 'Show Fewer Cities ↑';
+                    });
+                }
 
                 document.addEventListener('keydown', function (e) {
                     if (e.key === 'Escape') {
-                        closeMenu();
+                        closeModal();
                     }
                 });
             }
@@ -207,14 +217,26 @@
             });
         });
 
-        var demoBtn = document.querySelector('[data-fill-demo]');
-        if (demoBtn) {
-            demoBtn.addEventListener('click', function () {
+        document.querySelectorAll('[data-fill-email][data-fill-pass]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
                 var emailInput = document.getElementById('email');
                 var passInput = document.getElementById('password');
-                if (emailInput) emailInput.value = 'demo@example.com';
-                if (passInput) passInput.value = 'Demo@123';
+                if (emailInput) emailInput.value = btn.getAttribute('data-fill-email') || '';
+                if (passInput) passInput.value = btn.getAttribute('data-fill-pass') || '';
                 if (emailInput) emailInput.focus();
+            });
+        });
+
+        var planForm = document.querySelector('[data-payment-plan-form]');
+        if (planForm) {
+            var cards = planForm.querySelectorAll('[data-plan-card]');
+            cards.forEach(function (card) {
+                var radio = card.querySelector('input[type="radio"]');
+                if (!radio) return;
+                radio.addEventListener('change', function () {
+                    cards.forEach(function (c) { c.classList.remove('is-selected'); });
+                    if (radio.checked) card.classList.add('is-selected');
+                });
             });
         }
     }

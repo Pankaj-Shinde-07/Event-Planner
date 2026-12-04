@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Decorator Workspace | EventPlaner</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
+<div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
+    <main>
+        <section class="page-heading">
+            <div>
+                <p class="hero-pill-badge">🎨 STYLIST &amp; DECORATOR DESK</p>
+                <h1>Decorator Workspace</h1>
+                <p style="color:#64748b;font-size:15px;margin-top:6px;">
+                    Review incoming celebration requests assigned to you. Accept to confirm or reject to automatically route to the next capable stylist.
+                </p>
+            </div>
+        </section>
+
+        <div class="auth-toast" th:if="${dashboardNotice}" th:text="${'✨ ' + dashboardNotice}" role="status" style="margin-bottom:20px;">Updated!</div>
+
+        <section class="stats-grid" style="margin-bottom:28px;">
+            <article class="stat-card">
+                <span class="stat-icon coral">🔔</span>
+                <div>
+                    <span class="stat-label">Awaiting Response</span>
+                    <strong th:text="${pendingCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon blue">⚡</span>
+                <div>
+                    <span class="stat-label">Active Setups</span>
+                    <strong th:text="${activeCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon green">✓</span>
+                <div>
+                    <span class="stat-label">Completed Jobs</span>
+                    <strong th:text="${completedCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon yellow">★</span>
+                <div>
+                    <span class="stat-label">Your Role</span>
+                    <strong style="font-size:18px;" th:text="${currentUser.specialty != null ? currentUser.specialty : 'Verified Stylist'}">Stylist</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="empty-state" th:if="${#lists.isEmpty(assignedBookings)}">
+                <div class="empty-icon">🎨</div>
+                <h3>No requests assigned right now</h3>
+                <p>New customer celebration bookings matching your availability will appear here automatically.</p>
+            </div>
+
+            <div class="table-wrap" th:unless="${#lists.isEmpty(assignedBookings)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Event &amp; Venue</th>
+                            <th>Setup Date</th>
+                            <th>Theme &amp; Payment</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${assignedBookings}">
+                            <td>
+                                <strong style="color:#e11d48;" th:text="${'#' + b.id}">#1</strong>
+                                <small class="table-subtitle" th:text="${b.event.user != null ? b.event.user.fullName : 'Customer'}">Customer</small>
+                            </td>
+                            <td>
+                                <a class="table-title" th:href="@{/events/{id}(id=${b.event.id})}" th:text="${b.event.eventName}">Birthday Gala</a>
+                                <small class="table-subtitle" th:text="${'📍 ' + b.event.venue + ' · ' + b.event.guestCount + ' guests'}">Pune</small>
+                            </td>
+                            <td th:text="${#temporals.format(b.event.eventDate, 'dd MMM yyyy')}">25 Dec 2026</td>
+                            <td>
+                                <span th:text="${b.event.theme != null ? b.event.theme.themeName : 'Custom Decor'}">Birthday Spark</span>
+                                <small class="table-subtitle" th:text="${b.paymentPlan.name() == 'POST_EVENT' ? 'Post-Event (+7%)' : 'Before Event'}">Before Event</small>
+                            </td>
+                            <td>
+                                <strong th:text="${'₹ ' + #numbers.formatDecimal(b.totalAmount, 1, 2)}">₹ 2,500.00</strong>
+                                <small class="table-subtitle" th:text="${'Payment: ' + b.paymentStatus}">PENDING</small>
+                            </td>
+                            <td>
+                                <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(b.bookingStatus.name())}"
+                                      th:text="${b.bookingStatus.name() == 'PENDING' ? 'PENDING ACCEPTANCE' : b.bookingStatus}">PENDING</span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;" th:if="${b.bookingStatus.name() == 'PENDING'}">
+                                    <form method="post" th:action="@{/decorator/bookings/{id}/respond(id=${b.id})}">
+                                        <input type="hidden" name="accept" value="true" />
+                                        <button type="submit" class="mini-action" style="background:#d1fae5;color:#047857;">✓ Accept</button>
+                                    </form>
+                                    <form method="post" th:action="@{/decorator/bookings/{id}/respond(id=${b.id})}">
+                                        <input type="hidden" name="accept" value="false" />
+                                        <button type="submit" class="mini-action muted-action">✕ Reject</button>
+                                    </form>
+                                </div>
+                                <div style="display:flex;gap:6px;" th:if="${b.bookingStatus.name() == 'CONFIRMED'}">
+                                    <form method="post" th:action="@{/decorator/bookings/{id}/status(id=${b.id})}">
+                                        <input type="hidden" name="status" value="IN_PROGRESS" />
+                                        <button type="submit" class="mini-action">Start Setup</button>
+                                    </form>
+                                </div>
+                                <div style="display:flex;gap:6px;" th:if="${b.bookingStatus.name() == 'IN_PROGRESS'}">
+                                    <form method="post" th:action="@{/decorator/bookings/{id}/status(id=${b.id})}">
+                                        <input type="hidden" name="status" value="COMPLETED" />
+                                        <button type="submit" class="mini-action" style="background:#d1fae5;color:#047857;">Mark Completed</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
+</body>
+</html>

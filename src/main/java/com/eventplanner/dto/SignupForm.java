@@ -26,6 +26,12 @@ public class SignupForm {
     @NotBlank(message = "Please confirm your password.")
     private String confirmPassword;
 
+    private String accountRole = "CUSTOMER";
+
+    private String city = "Pune";
+
+    private String specialty;
+
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
     public String getEmail() { return email; }
@@ -36,4 +42,10 @@ public class SignupForm {
     public void setPassword(String password) { this.password = password; }
     public String getConfirmPassword() { return confirmPassword; }
     public void setConfirmPassword(String confirmPassword) { this.confirmPassword = confirmPassword; }
+    public String getAccountRole() { return accountRole; }
+    public void setAccountRole(String accountRole) { this.accountRole = accountRole; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+    public String getSpecialty() { return specialty; }
+    public void setSpecialty(String specialty) { this.specialty = specialty; }
 }

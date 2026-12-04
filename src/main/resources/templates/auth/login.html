@@ -70,12 +70,16 @@
                     </button>
                 </form>
 
-                <div class="demo-hint-box">
+                <div class="demo-hint-box" style="flex-direction:column;align-items:stretch;gap:8px;">
                     <div>
-                        <strong>Try the Demo Account</strong>
-                        <small>demo@example.com · Demo@123</small>
+                        <strong>Quick Demo Login (3 Roles)</strong>
+                        <small>Customer · Decorator · Admin</small>
                     </div>
-                    <button type="button" class="mini-action" data-fill-demo="true">Use Demo</button>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="mini-action" data-fill-email="demo@example.com" data-fill-pass="Demo@123">👤 Customer</button>
+                        <button type="button" class="mini-action" data-fill-email="decorator1@eventplaner.in" data-fill-pass="Decor@123">🎨 Decorator</button>
+                        <button type="button" class="mini-action" data-fill-email="admin@eventplaner.in" data-fill-pass="Admin@123">🛡️ Admin</button>
+                    </div>
                 </div>
 
                 <p class="auth-switch">

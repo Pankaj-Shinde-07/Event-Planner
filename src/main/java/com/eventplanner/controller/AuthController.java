@@ -3,6 +3,7 @@ package com.eventplanner.controller;
 import com.eventplanner.dto.LoginForm;
 import com.eventplanner.dto.SignupForm;
 import com.eventplanner.entity.User;
+import com.eventplanner.entity.enums.UserRole;
 import com.eventplanner.service.AuthService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -49,6 +50,12 @@ public class AuthController {
             User user = authService.authenticate(loginForm);
             session.setAttribute(SESSION_USER_ID, user.getId());
             redirectAttributes.addFlashAttribute("authNotice", "Welcome back, " + firstNameOf(user.getFullName()) + "!");
+            if (user.getRole() == UserRole.ADMIN) {
+                return "redirect:/admin/dashboard";
+            }
+            if (user.getRole() == UserRole.DECORATOR) {
+                return "redirect:/decorator/dashboard";
+            }
             return "redirect:/";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("authError", ex.getMessage());
@@ -84,6 +91,9 @@ public class AuthController {
             User user = authService.register(signupForm);
             session.setAttribute(SESSION_USER_ID, user.getId());
             redirectAttributes.addFlashAttribute("authNotice", "Account created! Welcome to EventPlaner, " + firstNameOf(user.getFullName()) + ".");
+            if (user.getRole() == UserRole.DECORATOR) {
+                return "redirect:/decorator/dashboard";
+            }
             return "redirect:/";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("authError", ex.getMessage());

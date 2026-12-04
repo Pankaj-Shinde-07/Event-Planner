@@ -3,14 +3,18 @@ package com.eventplanner.repository;
 import com.eventplanner.entity.Booking;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
-    @Query("select b from Booking b join fetch b.event e left join fetch e.theme left join fetch e.user order by b.bookingDate desc")
+    @Query("select b from Booking b join fetch b.event e left join fetch e.theme left join fetch e.user left join fetch b.assignedDecorator order by b.bookingDate desc")
     List<Booking> findAllForList();
+
+    @Query("select b from Booking b join fetch b.event e left join fetch e.theme left join fetch e.user left join fetch b.assignedDecorator where b.assignedDecorator.id = :decoratorId order by b.bookingDate desc")
+    List<Booking> findByDecoratorIdForList(@Param("decoratorId") Long decoratorId);
 
     Optional<Booking> findByEventId(Long eventId);
 }

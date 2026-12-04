@@ -3,28 +3,40 @@ package com.eventplanner.service.impl;
 import com.eventplanner.entity.Booking;
 import com.eventplanner.entity.Event;
 import com.eventplanner.entity.EventDecoration;
+import com.eventplanner.entity.User;
 import com.eventplanner.entity.enums.BookingStatus;
+import com.eventplanner.entity.enums.DecoratorResponseStatus;
 import com.eventplanner.entity.enums.EventStatus;
+import com.eventplanner.entity.enums.PaymentPlan;
+import com.eventplanner.entity.enums.PaymentStatus;
+import com.eventplanner.entity.enums.UserRole;
 import com.eventplanner.exception.ResourceNotFoundException;
 import com.eventplanner.repository.BookingRepository;
 import com.eventplanner.repository.EventRepository;
+import com.eventplanner.repository.UserRepository;
 import com.eventplanner.service.BookingService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
 @Transactional
 public class BookingServiceImpl implements BookingService {
 
+    private static final BigDecimal POST_PAYMENT_SURCHARGE_RATE = new BigDecimal("0.07");
+
     private final BookingRepository bookingRepository;
     private final EventRepository eventRepository;
+    private final UserRepository userRepository;
 
-    public BookingServiceImpl(BookingRepository bookingRepository, EventRepository eventRepository) {
+    public BookingServiceImpl(BookingRepository bookingRepository, EventRepository eventRepository,
+                              UserRepository userRepository) {
         this.bookingRepository = bookingRepository;
         this.eventRepository = eventRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -34,7 +46,18 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Booking> findForDecorator(Long decoratorId) {
+        return bookingRepository.findByDecoratorIdForList(decoratorId);
+    }
+
+    @Override
     public Booking requestBooking(Long eventId) {
+        return requestBooking(eventId, PaymentPlan.BEFORE_EVENT);
+    }
+
+    @Override
+    public Booking requestBooking(Long eventId, PaymentPlan paymentPlan) {
         Event event = eventRepository.findWithDetailsById(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("That event could not be found."));
         if (event.getBooking() != null || bookingRepository.findByEventId(eventId).isPresent()) {
@@ -47,10 +70,22 @@ public class BookingServiceImpl implements BookingService {
             throw new IllegalStateException("This event is not open for a booking request.");
         }
 
-        BigDecimal total = event.getDecorations().stream()
+        PaymentPlan plan = paymentPlan != null ? paymentPlan : PaymentPlan.BEFORE_EVENT;
+        BigDecimal baseAmount = event.getDecorations().stream()
                 .map(EventDecoration::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal surcharge = plan == PaymentPlan.POST_EVENT
+                ? baseAmount.multiply(POST_PAYMENT_SURCHARGE_RATE).setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+        BigDecimal total = baseAmount.add(surcharge);
+
         Booking booking = new Booking(event, total);
+        booking.setBaseAmount(baseAmount);
+        booking.setSurchargeAmount(surcharge);
+        booking.setPaymentPlan(plan);
+
+        allocateNextDecorator(booking);
+
         event.setBooking(booking);
         event.setStatus(EventStatus.REQUESTED);
         return bookingRepository.save(booking);
@@ -66,6 +101,9 @@ public class BookingServiceImpl implements BookingService {
         }
 
         booking.setBookingStatus(nextStatus);
+        if (nextStatus == BookingStatus.CONFIRMED) {
+            booking.setDecoratorResponseStatus(DecoratorResponseStatus.ACCEPTED);
+        }
         Event event = booking.getEvent();
         event.setStatus(switch (nextStatus) {
             case CONFIRMED -> EventStatus.BOOKED;
@@ -75,6 +113,73 @@ public class BookingServiceImpl implements BookingService {
             case PENDING -> EventStatus.REQUESTED;
         });
         bookingRepository.save(booking);
+    }
+
+    @Override
+    public void payBooking(Long bookingId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
+        if (booking.getBookingStatus() == BookingStatus.CANCELLED) {
+            throw new IllegalStateException("Cannot pay for a cancelled booking.");
+        }
+        booking.setPaymentStatus(PaymentStatus.PAID);
+        bookingRepository.save(booking);
+    }
+
+    @Override
+    public void decoratorRespond(Long bookingId, Long decoratorId, boolean accept) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
+        if (booking.getAssignedDecorator() == null || !booking.getAssignedDecorator().getId().equals(decoratorId)) {
+            throw new IllegalStateException("This booking is not currently assigned to you.");
+        }
+        if (booking.getBookingStatus() != BookingStatus.PENDING) {
+            throw new IllegalStateException("This booking has already been processed.");
+        }
+
+        if (accept) {
+            booking.setDecoratorResponseStatus(DecoratorResponseStatus.ACCEPTED);
+            booking.setBookingStatus(BookingStatus.CONFIRMED);
+            booking.getEvent().setStatus(EventStatus.BOOKED);
+        } else {
+            booking.addRejectedDecorator(decoratorId);
+            allocateNextDecorator(booking);
+        }
+        bookingRepository.save(booking);
+    }
+
+    @Override
+    public void reassignDecorator(Long bookingId, Long decoratorId) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
+        User decorator = userRepository.findById(decoratorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Decorator account not found."));
+        if (decorator.getRole() != UserRole.DECORATOR) {
+            throw new IllegalArgumentException("Selected user is not a decorator.");
+        }
+        booking.setAssignedDecorator(decorator);
+        booking.setDecoratorResponseStatus(
+                booking.getBookingStatus() == BookingStatus.PENDING
+                        ? DecoratorResponseStatus.PENDING_ACCEPTANCE
+                        : DecoratorResponseStatus.ACCEPTED
+        );
+        bookingRepository.save(booking);
+    }
+
+    private void allocateNextDecorator(Booking booking) {
+        List<User> decorators = userRepository.findByRoleOrderByIdAsc(UserRole.DECORATOR);
+        User nextCapable = decorators.stream()
+                .filter(d -> !booking.hasRejected(d.getId()))
+                .findFirst()
+                .orElse(null);
+
+        if (nextCapable != null) {
+            booking.setAssignedDecorator(nextCapable);
+            booking.setDecoratorResponseStatus(DecoratorResponseStatus.PENDING_ACCEPTANCE);
+        } else {
+            booking.setAssignedDecorator(null);
+            booking.setDecoratorResponseStatus(DecoratorResponseStatus.UNASSIGNED);
+        }
     }
 
     private boolean isAllowedTransition(BookingStatus current, BookingStatus next) {

@@ -50,6 +50,20 @@
 
                 <form method="post" th:action="@{/signup}" th:object="${signupForm}" class="auth-form" novalidate>
                     <div class="field">
+                        <label>Join As *</label>
+                        <div class="contact-method-group" style="grid-template-columns:1fr 1fr;">
+                            <div class="method-option">
+                                <input id="roleCustomer" type="radio" th:field="*{accountRole}" value="CUSTOMER" />
+                                <label for="roleCustomer">👤 Customer (Host Event)</label>
+                            </div>
+                            <div class="method-option">
+                                <input id="roleDecorator" type="radio" th:field="*{accountRole}" value="DECORATOR" />
+                                <label for="roleDecorator">🎨 Decorator / Stylist</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field">
                         <label for="fullName">Full Name *</label>
                         <input id="fullName" type="text" th:field="*{fullName}" placeholder="e.g. Priya Sharma" autocomplete="name" required />
                         <small class="field-error" th:errors="*{fullName}"></small>

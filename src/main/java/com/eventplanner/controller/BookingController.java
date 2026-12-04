@@ -31,4 +31,10 @@ public class BookingController {
         bookingService.updateStatus(id, status);
         return "redirect:/bookings";
     }
+
+    @PostMapping("/{id}/pay")
+    public String payBooking(@PathVariable Long id) {
+        bookingService.payBooking(id);
+        return "redirect:/bookings";
+    }
 }

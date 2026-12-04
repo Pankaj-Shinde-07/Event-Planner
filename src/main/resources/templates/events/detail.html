@@ -184,33 +184,56 @@
 
                 <!-- Booking Action or Summary -->
                 <article class="panel" style="padding:24px; background:#fff1f2; border-color:#fecdd3;" th:if="${event.booking == null}">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-                        <div>
-                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">READY FOR THE MAGIC?</span>
-                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;">Request Booking Confirmation</h2>
+                    <form method="post" th:action="@{/events/{id}/booking(id=${event.id})}" data-payment-plan-form th:attr="data-base-amount=${event.selectedItemsTotal}">
+                        <div style="margin-bottom:16px;">
+                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">CHOOSE PAYMENT PLAN &amp; BOOK</span>
+                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:700;">Select Payment Plan &amp; Send Request</h2>
                             <p style="color:#64748b; font-size:13px; margin-top:4px;" th:if="${#lists.isEmpty(event.decorations)}">Add at least one decoration item to unlock your booking request.</p>
-                            <p style="color:#64748b; font-size:13px; margin-top:4px;" th:unless="${#lists.isEmpty(event.decorations)}">Locks your selected decor items and reserves your professional EventPlaner stylist team.</p>
+                            <p style="color:#64748b; font-size:13px; margin-top:4px;" th:unless="${#lists.isEmpty(event.decorations)}">Your request is automatically allocated to an available verified decorator.</p>
                         </div>
-                        <form method="post" th:action="@{/events/{id}/booking(id=${event.id})}">
+
+                        <div class="payment-plan-grid">
+                            <label class="plan-option-card is-selected" data-plan-card="BEFORE_EVENT">
+                                <input type="radio" name="paymentPlan" value="BEFORE_EVENT" checked />
+                                <div>
+                                    <strong>💳 Before Event Payment</strong>
+                                    <small>Standard pricing · 0% extra fee</small>
+                                </div>
+                                <span class="plan-price" data-plan-total="BEFORE_EVENT"
+                                      th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 0.00</span>
+                            </label>
+                            <label class="plan-option-card" data-plan-card="POST_EVENT">
+                                <input type="radio" name="paymentPlan" value="POST_EVENT" />
+                                <div>
+                                    <strong>🕒 Post Event Payment</strong>
+                                    <small>Pay after setup · +7% convenience charge</small>
+                                </div>
+                                <span class="plan-price" data-plan-total="POST_EVENT"
+                                      th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal * 1.07, 1, 2)}">₹ 0.00</span>
+                            </label>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; margin-top:16px;">
                             <button class="button button-large button-gold" type="submit" th:disabled="${#lists.isEmpty(event.decorations)}">
                                 <span>⚡ Send Booking Request</span>
                                 <span>➔</span>
                             </button>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </article>
 
                 <article class="panel" style="padding:24px; background:#d1fae5; border-color:#a7f3d0;" th:if="${event.booking != null}">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
                         <div>
-                            <span style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">BOOKING REQUESTED</span>
+                            <span style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">BOOKING STATUS</span>
                             <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;" th:text="${'Request #' + event.booking.id}">Request #1</h2>
                             <p style="color:#065f46; font-size:13px; margin-top:4px;">
-                                Booking Status: <strong th:text="${event.booking.bookingStatus}">PENDING</strong> ·
+                                Status: <strong th:text="${event.booking.customerDisplayStatus}">Under Process</strong> ·
+                                Plan: <strong th:text="${event.booking.paymentPlan.name() == 'POST_EVENT' ? 'Post Event (+7%)' : 'Before Event'}">Before Event</strong> ·
                                 Payment: <strong th:text="${event.booking.paymentStatus}">PENDING</strong>
                             </p>
                         </div>
-                        <a class="button button-small" th:href="@{/bookings}">Manage in Bookings ➔</a>
+                        <a class="button button-small" th:href="@{/bookings}">Manage &amp; Pay in Bookings ➔</a>
                     </div>
                 </article>
             </div>

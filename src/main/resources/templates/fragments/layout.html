@@ -50,9 +50,9 @@
             <span class="hide-sm" th:text="${#strings.arraySplit(currentUser.fullName, ' ')[0]}">User</span>
         </a>
 
-        <!-- Location Dropdown -->
+        <!-- Location Modal Trigger -->
         <div class="city-dropdown" data-city-dropdown>
-            <button type="button" class="city-picker header-location-btn" aria-haspopup="listbox" aria-expanded="false" title="Select celebration city">
+            <button type="button" class="city-picker header-location-btn" aria-haspopup="dialog" aria-expanded="false" title="Select your city">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
@@ -60,22 +60,95 @@
                 <span class="city-text-accent" data-city-label>Pune</span>
                 <small class="city-caret">▾</small>
             </button>
-            <div class="city-menu city-menu-right" role="listbox" aria-label="Select celebration city" hidden>
-                <button type="button" class="city-option is-selected" data-city-option="Pune" role="option" aria-selected="true">
-                    <span>📍 Pune &amp; PCMC</span><small>HQ</small>
-                </button>
-                <button type="button" class="city-option" data-city-option="Mumbai" role="option" aria-selected="false">
-                    <span>📍 Mumbai &amp; Navi Mumbai</span><small>2-hr setup</small>
-                </button>
-                <button type="button" class="city-option" data-city-option="Bengaluru" role="option" aria-selected="false">
-                    <span>📍 Bengaluru</span><small>Same-day</small>
-                </button>
-                <button type="button" class="city-option" data-city-option="Delhi NCR" role="option" aria-selected="false">
-                    <span>📍 Delhi NCR &amp; Gurugram</span><small>Same-day</small>
-                </button>
-                <button type="button" class="city-option" data-city-option="Hyderabad" role="option" aria-selected="false">
-                    <span>📍 Hyderabad</span><small>Express</small>
-                </button>
+
+            <!-- SELECT YOUR CITY Modal (matching reference design) -->
+            <div class="city-modal-overlay" data-city-modal role="dialog" aria-modal="true" aria-labelledby="cityModalTitle" hidden>
+                <div class="city-modal-sheet">
+                    <button type="button" class="city-modal-close" data-city-close aria-label="Close city selector">✕</button>
+                    <h2 id="cityModalTitle" class="city-modal-title">SELECT YOUR CITY</h2>
+
+                    <div class="city-cards-grid">
+                        <button type="button" class="city-tile-card" data-city-option="Bangalore">
+                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
+                            <span>Bangalore</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Mumbai">
+                            <span class="city-tile-icon" aria-hidden="true">⛩️</span>
+                            <span>Mumbai</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Chennai">
+                            <span class="city-tile-icon" aria-hidden="true">🕌</span>
+                            <span>Chennai</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Hyderabad">
+                            <span class="city-tile-icon" aria-hidden="true">🏰</span>
+                            <span>Hyderabad</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Delhi">
+                            <span class="city-tile-icon" aria-hidden="true">🗼</span>
+                            <span>Delhi</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Ahmedabad">
+                            <span class="city-tile-icon" aria-hidden="true">🕌</span>
+                            <span>Ahmedabad</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Faridabad">
+                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
+                            <span>Faridabad</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Ghaziabad">
+                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
+                            <span>Ghaziabad</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Gurgaon">
+                            <span class="city-tile-icon" aria-hidden="true">🏙️</span>
+                            <span>Gurgaon</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Jaipur">
+                            <span class="city-tile-icon" aria-hidden="true">🏰</span>
+                            <span>Jaipur</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Kolkata">
+                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
+                            <span>Kolkata</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Lucknow">
+                            <span class="city-tile-icon" aria-hidden="true">🕌</span>
+                            <span>Lucknow</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Mangalore">
+                            <span class="city-tile-icon" aria-hidden="true">🌴</span>
+                            <span>Mangalore</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Mysore">
+                            <span class="city-tile-icon" aria-hidden="true">🏯</span>
+                            <span>Mysore</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Noida">
+                            <span class="city-tile-icon" aria-hidden="true">🌉</span>
+                            <span>Noida</span>
+                        </button>
+                        <button type="button" class="city-tile-card is-selected" data-city-option="Pune">
+                            <span class="city-tile-icon" aria-hidden="true">🏰</span>
+                            <span>Pune</span>
+                        </button>
+                        <button type="button" class="city-tile-card" data-city-option="Thane">
+                            <span class="city-tile-icon" aria-hidden="true">🏙️</span>
+                            <span>Thane</span>
+                        </button>
+                    </div>
+
+                    <div class="city-extra-grid" data-city-extra hidden>
+                        <button type="button" class="city-tile-card" data-city-option="Nagpur"><span class="city-tile-icon">🍊</span><span>Nagpur</span></button>
+                        <button type="button" class="city-tile-card" data-city-option="Indore"><span class="city-tile-icon">🏛️</span><span>Indore</span></button>
+                        <button type="button" class="city-tile-card" data-city-option="Surat"><span class="city-tile-icon">💎</span><span>Surat</span></button>
+                        <button type="button" class="city-tile-card" data-city-option="Kochi"><span class="city-tile-icon">🌴</span><span>Kochi</span></button>
+                    </div>
+
+                    <div class="city-modal-footer">
+                        <button type="button" class="view-all-cities-btn" data-view-all-cities>View All Cities ↓</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -110,6 +183,10 @@
             <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
             <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
             <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact Concierge</a>
+            <a th:if="${currentUser != null and (currentUser.role.name() == 'DECORATOR' or currentUser.role.name() == 'ADMIN')}"
+               th:href="@{/decorator/dashboard}" data-path="/decorator">🎨 Decorator Desk</a>
+            <a th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}"
+               th:href="@{/admin/dashboard}" data-path="/admin">🛡️ Admin Console</a>
         </nav>
 
         <div class="sidebar-footer-dock">

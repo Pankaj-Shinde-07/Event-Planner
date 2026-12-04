@@ -27,8 +27,19 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("An account with that email already exists. Try signing in.");
         }
         String phone = form.getPhone() == null ? "" : form.getPhone().trim();
-        User user = new User(form.getFullName().trim(), normalizedEmail, phone, UserRole.CUSTOMER);
+        UserRole assignedRole = "DECORATOR".equalsIgnoreCase(form.getAccountRole())
+                ? UserRole.DECORATOR
+                : UserRole.CUSTOMER;
+        User user = new User(form.getFullName().trim(), normalizedEmail, phone, assignedRole);
         user.setPasswordHash(PasswordUtil.hash(form.getPassword()));
+        if (form.getCity() != null && !form.getCity().isBlank()) {
+            user.setCity(form.getCity().trim());
+        }
+        if (assignedRole == UserRole.DECORATOR) {
+            user.setSpecialty(form.getSpecialty() != null && !form.getSpecialty().isBlank()
+                    ? form.getSpecialty().trim()
+                    : "All Celebrations & Balloon Styling");
+        }
         return userRepository.save(user);
     }
 
