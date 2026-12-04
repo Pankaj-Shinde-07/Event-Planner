@@ -119,7 +119,13 @@
                                 <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(item.price,1,2)}">₹ 1,800.00</span>
                             </div>
                         </div>
-                        <a class="button button-small" th:href="@{/events}">+ Add to Event</a>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="button button-small"
+                                    data-quick-book
+                                    data-qb-type="DECORATION"
+                                    th:attr="data-qb-id=${item.id}, data-qb-name=${item.itemName}, data-qb-price=${item.price}">⚡ Book Exact</button>
+                            <a class="button button-outline button-small" th:href="@{/events}">Customize</a>
+                        </div>
                     </div>
 
                     <!-- Listing Reviews -->

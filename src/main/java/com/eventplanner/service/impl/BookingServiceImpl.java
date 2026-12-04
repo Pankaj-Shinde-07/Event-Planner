@@ -1,8 +1,10 @@
 package com.eventplanner.service.impl;
 
 import com.eventplanner.entity.Booking;
+import com.eventplanner.entity.DecorationItem;
 import com.eventplanner.entity.Event;
 import com.eventplanner.entity.EventDecoration;
+import com.eventplanner.entity.Theme;
 import com.eventplanner.entity.User;
 import com.eventplanner.entity.enums.BookingStatus;
 import com.eventplanner.entity.enums.DecoratorResponseStatus;
@@ -12,7 +14,9 @@ import com.eventplanner.entity.enums.PaymentStatus;
 import com.eventplanner.entity.enums.UserRole;
 import com.eventplanner.exception.ResourceNotFoundException;
 import com.eventplanner.repository.BookingRepository;
+import com.eventplanner.repository.DecorationItemRepository;
 import com.eventplanner.repository.EventRepository;
+import com.eventplanner.repository.ThemeRepository;
 import com.eventplanner.repository.UserRepository;
 import com.eventplanner.service.BookingService;
 import org.springframework.stereotype.Service;
@@ -32,12 +36,17 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
+    private final ThemeRepository themeRepository;
+    private final DecorationItemRepository decorationItemRepository;
 
     public BookingServiceImpl(BookingRepository bookingRepository, EventRepository eventRepository,
-                              UserRepository userRepository) {
+                              UserRepository userRepository, ThemeRepository themeRepository,
+                              DecorationItemRepository decorationItemRepository) {
         this.bookingRepository = bookingRepository;
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
+        this.themeRepository = themeRepository;
+        this.decorationItemRepository = decorationItemRepository;
     }
 
     @Override
@@ -95,6 +104,61 @@ public class BookingServiceImpl implements BookingService {
 
         event.setBooking(booking);
         event.setStatus(EventStatus.REQUESTED);
+        return bookingRepository.save(booking);
+    }
+
+    @Override
+    public Booking quickBookExact(String targetType, Long targetId, String eventName, LocalDate eventDate,
+                                  String venue, int guestCount, PaymentPlan paymentPlan, Long userId) {
+        if (eventDate == null || eventDate.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Please choose today or a future event date.");
+        }
+        if (venue == null || venue.trim().length() < 2) {
+            throw new IllegalArgumentException("Please enter your venue or city.");
+        }
+        int guests = Math.max(1, Math.min(5000, guestCount));
+        User owner = (userId != null ? userRepository.findById(userId) : userRepository.findFirstByOrderByIdAsc())
+                .orElseGet(() -> userRepository.findFirstByOrderByIdAsc()
+                        .orElseThrow(() -> new IllegalStateException("Customer account not initialized.")));
+
+        Event event = new Event();
+        event.setUser(owner);
+        event.setEventDate(eventDate);
+        event.setVenue(venue.trim());
+        event.setGuestCount(guests);
+        event.setStatus(EventStatus.REQUESTED);
+
+        BigDecimal baseAmount;
+        if ("DECORATION".equalsIgnoreCase(targetType)) {
+            DecorationItem item = decorationItemRepository.findById(targetId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Decoration item not found."));
+            event.setEventType("Decoration Package");
+            event.setEventName((eventName != null && !eventName.isBlank()) ? eventName.trim() : item.getItemName() + " Setup");
+            event.addDecoration(new EventDecoration(item, 1, item.getPrice()));
+            baseAmount = item.getPrice();
+        } else {
+            Theme theme = themeRepository.findById(targetId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Theme package not found."));
+            event.setTheme(theme);
+            event.setEventType(theme.getThemeName());
+            event.setEventName((eventName != null && !eventName.isBlank()) ? eventName.trim() : theme.getThemeName() + " Celebration");
+            baseAmount = theme.getBasePrice();
+        }
+        event.setBudget(baseAmount);
+        eventRepository.save(event);
+
+        PaymentPlan plan = paymentPlan != null ? paymentPlan : PaymentPlan.BEFORE_EVENT;
+        BigDecimal surcharge = plan == PaymentPlan.POST_EVENT
+                ? baseAmount.multiply(POST_PAYMENT_SURCHARGE_RATE).setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
+        BigDecimal total = baseAmount.add(surcharge);
+
+        Booking booking = new Booking(event, total);
+        booking.setBaseAmount(baseAmount);
+        booking.setSurchargeAmount(surcharge);
+        booking.setPaymentPlan(plan);
+        allocateNextDecorator(booking);
+        event.setBooking(booking);
         return bookingRepository.save(booking);
     }
 

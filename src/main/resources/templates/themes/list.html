@@ -95,7 +95,13 @@
                                 <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(theme.basePrice,1,2)}">₹ 2,500.00</span>
                             </div>
                         </div>
-                        <a class="button button-small" th:href="@{/events/new(themeId=${theme.id})}">Use This Theme ➔</a>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="button button-small"
+                                    data-quick-book
+                                    data-qb-type="THEME"
+                                    th:attr="data-qb-id=${theme.id}, data-qb-name=${theme.themeName}, data-qb-price=${theme.basePrice}">⚡ Book Exact</button>
+                            <a class="button button-outline button-small" th:href="@{/events/new(themeId=${theme.id})}">Customize</a>
+                        </div>
                     </div>
 
                     <!-- Listing Reviews -->

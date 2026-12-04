@@ -265,6 +265,71 @@
             </div>
         </div>
     </div>
+
+    <!-- DIRECT EXACT-DECORATION BOOKING MODAL -->
+    <div class="city-modal-overlay" data-quick-book-modal role="dialog" aria-modal="true" aria-labelledby="qbTitle" hidden>
+        <div class="city-modal-sheet" style="max-width:560px;padding:28px 30px;">
+            <button type="button" class="city-modal-close" data-qb-close aria-label="Close booking dialog">✕</button>
+            <span class="hero-pill-badge" style="margin-bottom:8px;">⚡ BOOK EXACT SETUP · NO CUSTOMIZATION NEEDED</span>
+            <h2 id="qbTitle" style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:#0f172a;margin-bottom:4px;" data-qb-name>Package Name</h2>
+            <p style="font-size:13px;color:#64748b;margin-bottom:18px;">
+                Exact decoration as shown · Base Price: <strong style="color:#e11d48;" data-qb-base-label>₹2,500</strong>
+            </p>
+
+            <form method="post" th:action="@{/bookings/quick}" class="auth-form" style="gap:14px;">
+                <input type="hidden" name="targetType" data-qb-type value="THEME" />
+                <input type="hidden" name="targetId" data-qb-id value="1" />
+
+                <div class="field">
+                    <label for="qbEventName">Celebration Title *</label>
+                    <input id="qbEventName" type="text" name="eventName" data-qb-event-name required minlength="3" maxlength="150" />
+                </div>
+
+                <div class="form-grid" style="gap:12px;">
+                    <div class="field">
+                        <label for="qbDate">Event Date *</label>
+                        <input id="qbDate" type="date" name="eventDate" data-qb-date required />
+                    </div>
+                    <div class="field">
+                        <label for="qbGuests">Guests *</label>
+                        <input id="qbGuests" type="number" name="guestCount" min="1" max="5000" value="25" required />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="qbVenue">City / Venue Address *</label>
+                    <input id="qbVenue" type="text" name="venue" data-qb-venue placeholder="e.g. Koregaon Park, Pune" required minlength="2" />
+                </div>
+
+                <div class="field">
+                    <label>Choose Payment Plan *</label>
+                    <div class="payment-plan-grid">
+                        <label class="plan-option-card is-selected" data-qb-plan-card="BEFORE_EVENT">
+                            <input type="radio" name="paymentPlan" value="BEFORE_EVENT" checked />
+                            <div>
+                                <strong>💳 Before Event</strong>
+                                <small>0% extra fee</small>
+                            </div>
+                            <span class="plan-price" data-qb-before-price>₹2,500</span>
+                        </label>
+                        <label class="plan-option-card" data-qb-plan-card="POST_EVENT">
+                            <input type="radio" name="paymentPlan" value="POST_EVENT" />
+                            <div>
+                                <strong>🕒 Post Event</strong>
+                                <small>+7% surcharge</small>
+                            </div>
+                            <span class="plan-price" data-qb-post-price>₹2,675</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="button button-large" style="width:100%;">
+                    <span>⚡ Confirm &amp; Book Exact Setup</span>
+                    <span>➔</span>
+                </button>
+            </form>
+        </div>
+    </div>
 </footer>
 
 <!-- Shared interactive app script -->

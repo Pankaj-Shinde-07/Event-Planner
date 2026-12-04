@@ -2,7 +2,10 @@ package com.eventplanner.controller;
 
 import com.eventplanner.entity.Booking;
 import com.eventplanner.entity.enums.BookingStatus;
+import com.eventplanner.entity.enums.PaymentPlan;
 import com.eventplanner.service.BookingService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -40,6 +44,20 @@ public class BookingController {
     @PostMapping("/{id}/pay")
     public String payBooking(@PathVariable Long id) {
         bookingService.payBooking(id);
+        return "redirect:/bookings";
+    }
+
+    @PostMapping("/quick")
+    public String quickBook(@RequestParam String targetType,
+                            @RequestParam Long targetId,
+                            @RequestParam(required = false) String eventName,
+                            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventDate,
+                            @RequestParam String venue,
+                            @RequestParam(defaultValue = "25") int guestCount,
+                            @RequestParam(defaultValue = "BEFORE_EVENT") PaymentPlan paymentPlan,
+                            HttpSession session) {
+        Long userId = session.getAttribute(AuthController.SESSION_USER_ID) instanceof Long uid ? uid : null;
+        bookingService.quickBookExact(targetType, targetId, eventName, eventDate, venue, guestCount, paymentPlan, userId);
         return "redirect:/bookings";
     }
 

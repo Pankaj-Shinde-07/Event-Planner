@@ -660,6 +660,73 @@
                 });
             }
         });
+        // Direct exact-package booking modal (no customization needed)
+        var qbModal = document.querySelector('[data-quick-book-modal]');
+        if (qbModal) {
+            var qbClose = qbModal.querySelector('[data-qb-close]');
+            var qbType = qbModal.querySelector('[data-qb-type]');
+            var qbId = qbModal.querySelector('[data-qb-id]');
+            var qbName = qbModal.querySelector('[data-qb-name]');
+            var qbEventName = qbModal.querySelector('[data-qb-event-name]');
+            var qbBaseLabel = qbModal.querySelector('[data-qb-base-label]');
+            var qbBeforePrice = qbModal.querySelector('[data-qb-before-price]');
+            var qbPostPrice = qbModal.querySelector('[data-qb-post-price]');
+            var qbDate = qbModal.querySelector('[data-qb-date]');
+            var qbVenue = qbModal.querySelector('[data-qb-venue]');
+            var qbPlanCards = qbModal.querySelectorAll('[data-qb-plan-card]');
+
+            function formatINR(num) {
+                return '₹' + Number(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            document.querySelectorAll('[data-quick-book]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    var type = btn.getAttribute('data-qb-type') || 'THEME';
+                    var id = btn.getAttribute('data-qb-id') || '1';
+                    var name = btn.getAttribute('data-qb-name') || 'Celebration Package';
+                    var base = parseFloat(btn.getAttribute('data-qb-price') || '2500');
+                    var post = Math.round(base * 1.07 * 100) / 100;
+
+                    if (qbType) qbType.value = type;
+                    if (qbId) qbId.value = id;
+                    if (qbName) qbName.textContent = name;
+                    if (qbEventName) qbEventName.value = name;
+                    if (qbBaseLabel) qbBaseLabel.textContent = formatINR(base);
+                    if (qbBeforePrice) qbBeforePrice.textContent = formatINR(base);
+                    if (qbPostPrice) qbPostPrice.textContent = formatINR(post);
+
+                    if (qbDate && !qbDate.value) {
+                        var tomorrow = new Date(Date.now() + 86400000);
+                        qbDate.value = tomorrow.toISOString().split('T')[0];
+                        qbDate.min = new Date().toISOString().split('T')[0];
+                    }
+                    if (qbVenue && !qbVenue.value) {
+                        var cityLbl = document.querySelector('[data-city-label]');
+                        qbVenue.value = cityLbl ? cityLbl.textContent.trim() : 'Pune';
+                    }
+                    qbModal.hidden = false;
+                });
+            });
+
+            qbPlanCards.forEach(function (card) {
+                var radio = card.querySelector('input[type="radio"]');
+                if (!radio) return;
+                radio.addEventListener('change', function () {
+                    qbPlanCards.forEach(function (c) { c.classList.remove('is-selected'); });
+                    if (radio.checked) card.classList.add('is-selected');
+                });
+            });
+
+            if (qbClose) qbClose.addEventListener('click', function () { qbModal.hidden = true; });
+            qbModal.addEventListener('click', function (e) {
+                if (e.target === qbModal) qbModal.hidden = true;
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') qbModal.hidden = true;
+            });
+        }
+
         // Live polling on /bookings so decorator accept/reject/re-allocation updates in real time
         var liveWrap = document.querySelector('[data-live-bookings="true"]');
         if (liveWrap) {
