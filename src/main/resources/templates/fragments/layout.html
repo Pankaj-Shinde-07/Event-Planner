@@ -7,7 +7,9 @@
     <div class="top-utility-left">
         <button type="button" class="sidebar-toggle light" data-sidebar-toggle aria-label="Open navigation menu" aria-expanded="false">☰</button>
         <a class="brand mobile-only-brand" th:href="@{/}">
-            <div class="brand-logo-icon" style="width:36px;height:36px;font-size:18px;">🎈</div>
+            <div class="brand-logo-icon" style="width:36px;height:36px;padding:4px;">
+                <img th:src="@{/images/logo-mark.svg}" alt="EventPlaner logo" class="brand-logo-img" />
+            </div>
             <div class="brand-text">
                 <span class="brand-name" style="font-size:20px;">Event<span>Planer</span></span>
                 <span class="brand-tagline" style="font-size:9px;">Celebrate Life!</span>
@@ -85,7 +87,9 @@
     <div class="sidebar-inner">
         <div class="sidebar-brand-row">
             <a class="brand" th:href="@{/}">
-                <div class="brand-logo-icon">🎈</div>
+                <div class="brand-logo-icon">
+                    <img th:src="@{/images/logo-mark.svg}" alt="EventPlaner logo" class="brand-logo-img" />
+                </div>
                 <div class="brand-text">
                     <span class="brand-name">Event<span>Planer</span></span>
                     <span class="brand-tagline">Celebrate Life!</span>
@@ -137,7 +141,10 @@
     <div class="page-shell">
         <div class="footer-top">
             <div class="footer-brand">
-                <h3>Event<span>Planer</span></h3>
+                <div class="footer-brand-row">
+                    <img th:src="@{/images/logo-mark.svg}" alt="EventPlaner logo" class="footer-logo-img" />
+                    <h3>Event<span>Planer</span></h3>
+                </div>
                 <p>India's favorite celebration platform. We make birthdays, anniversaries, and milestones unforgettable with handcrafted balloon decor, floral setups, and verified stylists.</p>
             </div>
             <div class="footer-col">

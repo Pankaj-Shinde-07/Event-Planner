@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="epBalloonGrad" x1="8" y1="8" x2="36" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="55%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="epArchGrad" x1="26" y1="10" x2="58" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Double celebration arch -->
+  <path d="M29 14C44 14 55 24 55 39V52H48V39C48 28 40 20 29 20" stroke="url(#epArchGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M31 20C40 20 48 28 48 39" stroke="url(#epArchGrad)" stroke-width="1.2" stroke-linecap="round" opacity="0.35"/>
+
+  <!-- Golden sparkle stars inside arch -->
+  <path d="M39 27L40.4 30.6L44 32L40.4 33.4L39 37L37.6 33.4L34 32L37.6 30.6L39 27Z" fill="#f59e0b"/>
+  <path d="M35.5 39L37.2 43.3L41.5 45L37.2 46.7L35.5 51L33.8 46.7L29.5 45L33.8 43.3L35.5 39Z" fill="#f97316"/>
+
+  <!-- Stylized festive balloon -->
+  <path d="M21 10C13.8 10 8.5 15.6 8.5 22.8C8.5 29.8 13.7 36.2 19.3 37.7L17.4 41.2H24.6L22.7 37.7C28.3 36.2 33.5 29.8 33.5 22.8C33.5 15.6 28.2 10 21 10Z" fill="url(#epBalloonGrad)"/>
+  <path d="M16 15.5C13.7 17 12.4 19.6 12.6 22.5" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M21 41.2C21.2 46.2 23.6 49.5 27.5 52.5" stroke="url(#epBalloonGrad)" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
