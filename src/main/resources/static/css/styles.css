@@ -3539,6 +3539,43 @@ body {
   .payment-plan-grid { grid-template-columns: 1fr; }
 }
 
+/* ── Responsive Sidebar Toggle & Hero Framing Fixes ─── */
+.sidebar-toggle {
+  display: inline-grid;
+  flex-shrink: 0;
+}
+body {
+  transition: padding-left .25s ease;
+}
+.app-sidebar {
+  transition: transform .25s ease;
+}
+body.sidebar-collapsed {
+  padding-left: 0;
+}
+body.sidebar-collapsed .app-sidebar {
+  transform: translateX(-100%);
+}
+body.sidebar-collapsed .mobile-only-brand {
+  display: flex;
+}
+
+.booking-box-field:first-child {
+  flex: 1.55;
+  min-width: 190px;
+}
+.showcase-carousel {
+  height: 225px;
+  margin: 14px 0 20px;
+}
+.party-hero {
+  padding: 36px 42px;
+  margin: 16px 0 28px;
+}
+.visual-backdrop {
+  max-height: 360px;
+}
+
 /* ── Smooth scroll ──────────────────────────────────── */
 html { scroll-behavior: smooth; }
 

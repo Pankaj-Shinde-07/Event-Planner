@@ -39,6 +39,9 @@ public class HomeController {
                 .filter(event -> !event.getEventDate().isBefore(LocalDate.now()))
                 .limit(4)
                 .toList();
+        if (upcomingEvents.isEmpty() && !events.isEmpty()) {
+            upcomingEvents = events.stream().limit(4).toList();
+        }
 
         model.addAttribute("eventCount", events.size());
         model.addAttribute("bookingCount", bookings.size());

@@ -10,7 +10,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body>
+<body th:attr="data-authenticated=${currentUser != null}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 
@@ -64,8 +64,8 @@
                         <select id="quickCity" name="venue">
                             <option value="Pune">📍 Pune (All Areas)</option>
                             <option value="Mumbai">📍 Mumbai</option>
-                            <option value="Bengaluru">📍 Bengaluru</option>
-                            <option value="Delhi NCR">📍 Delhi NCR</option>
+                            <option value="Bangalore">📍 Bangalore</option>
+                            <option value="Delhi">📍 Delhi</option>
                             <option value="Hyderabad">📍 Hyderabad</option>
                         </select>
                     </div>
@@ -197,8 +197,39 @@
             </div>
         </section>
 
-        <!-- ── DASHBOARD STATS ────────────────────────── -->
-        <section class="stats-grid" aria-label="Planner summary">
+        <!-- ── SOCIAL PROOF (GUEST) / DASHBOARD STATS (SIGNED IN) ── -->
+        <section class="stats-grid" aria-label="Public highlights" th:if="${currentUser == null}">
+            <article class="stat-card">
+                <span class="stat-icon coral">✦</span>
+                <div>
+                    <span class="stat-label">Celebrations Hosted</span>
+                    <strong>50,000+</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon green">🎨</span>
+                <div>
+                    <span class="stat-label">Curated Themes</span>
+                    <strong>100+</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon yellow">⚡</span>
+                <div>
+                    <span class="stat-label">Express Setup</span>
+                    <strong>2-Hour</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon blue">★</span>
+                <div>
+                    <span class="stat-label">Verified Rating</span>
+                    <strong>4.9 / 5</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="stats-grid" aria-label="Planner summary" th:if="${currentUser != null}">
             <article class="stat-card">
                 <span class="stat-icon coral">✦</span>
                 <div>
@@ -216,7 +247,7 @@
             <article class="stat-card">
                 <span class="stat-icon yellow">◎</span>
                 <div>
-                    <span class="stat-label">Pending Confirmation</span>
+                    <span class="stat-label">Under Process</span>
                     <strong th:text="${pendingBookingCount}">0</strong>
                 </div>
             </article>
@@ -252,8 +283,8 @@
                         <div class="promo-card-body">
                             <h3>Birthday Spark Balloon Arch Decor</h3>
                             <div class="promo-price-row">
-                                <span class="promo-mrp">₹3500</span>
-                                <span class="promo-price">₹ 2499</span>
+                                <span class="promo-mrp">₹3,500</span>
+                                <span class="promo-price">₹2,499</span>
                                 <span class="promo-rating">★ 4.9</span>
                             </div>
                             <a class="promo-book-btn" th:href="@{/events/new(themeId=1)}">BOOK NOW</a>
@@ -270,8 +301,8 @@
                         <div class="promo-card-body">
                             <h3>Elegant Anniversary Candlelight Cabana</h3>
                             <div class="promo-price-row">
-                                <span class="promo-mrp">₹4800</span>
-                                <span class="promo-price">₹ 3800</span>
+                                <span class="promo-mrp">₹4,800</span>
+                                <span class="promo-price">₹3,800</span>
                                 <span class="promo-rating">★ 5.0</span>
                             </div>
                             <a class="promo-book-btn" th:href="@{/events/new(themeId=2)}">BOOK NOW</a>
@@ -288,8 +319,8 @@
                         <div class="promo-card-body">
                             <h3>Pastel Welcome Ring &amp; Balloon Setup</h3>
                             <div class="promo-price-row">
-                                <span class="promo-mrp">₹4200</span>
-                                <span class="promo-price">₹ 3200</span>
+                                <span class="promo-mrp">₹4,200</span>
+                                <span class="promo-price">₹3,200</span>
                                 <span class="promo-rating">★ 4.8</span>
                             </div>
                             <a class="promo-book-btn" th:href="@{/events/new(themeId=3)}">BOOK NOW</a>
@@ -306,8 +337,8 @@
                         <div class="promo-card-body">
                             <h3>Grand Organic Balloon Arch Backdrop</h3>
                             <div class="promo-price-row">
-                                <span class="promo-mrp">₹2400</span>
-                                <span class="promo-price">₹ 1800</span>
+                                <span class="promo-mrp">₹2,400</span>
+                                <span class="promo-price">₹1,800</span>
                                 <span class="promo-rating">★ 4.9</span>
                             </div>
                             <a class="promo-book-btn" th:href="@{/decorations}">BOOK NOW</a>
@@ -324,8 +355,8 @@
                         <div class="promo-card-body">
                             <h3>Warm Marquee LED Number Lights</h3>
                             <div class="promo-price-row">
-                                <span class="promo-mrp">₹1150</span>
-                                <span class="promo-price">₹ 900</span>
+                                <span class="promo-mrp">₹1,150</span>
+                                <span class="promo-price">₹900</span>
                                 <span class="promo-rating">★ 4.8</span>
                             </div>
                             <a class="promo-book-btn" th:href="@{/decorations}">BOOK NOW</a>
@@ -336,8 +367,8 @@
             </div>
         </section>
 
-        <!-- ── UPCOMING CELEBRATIONS ──────────────────── -->
-        <section class="section-block">
+        <!-- ── UPCOMING CELEBRATIONS (LOGGED-IN ONLY) ── -->
+        <section class="section-block" th:if="${currentUser != null}">
             <div class="section-header-row">
                 <div class="section-title-wrap">
                     <span class="sub-tag">YOUR SCHEDULE</span>

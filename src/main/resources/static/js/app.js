@@ -18,6 +18,10 @@
         var sidebarClosers = document.querySelectorAll('[data-sidebar-close]');
         var sidebarBackdrop = document.querySelector('.sidebar-backdrop');
 
+        function isMobileViewport() {
+            return window.innerWidth <= 960;
+        }
+
         function setSidebarOpen(open) {
             if (!sidebar) return;
             sidebar.classList.toggle('is-open', open);
@@ -25,9 +29,27 @@
             if (sidebarBackdrop) sidebarBackdrop.hidden = !open;
         }
 
+        try {
+            if (!isMobileViewport() && localStorage.getItem('eventplaner_sidebar') === 'collapsed') {
+                document.body.classList.add('sidebar-collapsed');
+            }
+        } catch (err) {
+            // Ignore storage restrictions
+        }
+
         if (sidebarToggle) {
             sidebarToggle.addEventListener('click', function () {
-                setSidebarOpen(!sidebar.classList.contains('is-open'));
+                if (isMobileViewport()) {
+                    setSidebarOpen(!sidebar.classList.contains('is-open'));
+                } else {
+                    var collapsed = document.body.classList.toggle('sidebar-collapsed');
+                    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+                    try {
+                        localStorage.setItem('eventplaner_sidebar', collapsed ? 'collapsed' : 'open');
+                    } catch (err) {
+                        // Ignore storage restrictions
+                    }
+                }
             });
         }
         sidebarClosers.forEach(function (el) {
@@ -555,6 +577,14 @@
             }
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
+                var isSignedIn = Boolean(document.querySelector('.header-user-chip'))
+                    || document.body.getAttribute('data-authenticated') === 'true';
+                if (!isSignedIn) {
+                    if (confirm('Sign in to save your favorite themes and decorations. Go to Log In?')) {
+                        window.location.href = '/login';
+                    }
+                    return;
+                }
                 var nowSaved = !btn.classList.contains('is-saved');
                 btn.classList.toggle('is-saved', nowSaved);
                 btn.textContent = nowSaved ? '♥' : '♡';
