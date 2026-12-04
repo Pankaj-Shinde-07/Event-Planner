@@ -3,89 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Themes | Event Planner</title>
+    <title>Celebration Themes &amp; Packages | EventPlaner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
 <div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
     <main>
-        <section class="page-banner">
-            <div class="page-banner-copy">
-                <p class="eyebrow">FIND YOUR STARTING POINT</p>
-                <h1>Celebration themes</h1>
-                <p>Pick a mood for the day — from vibrant balloon parties to soft pastel setups. You can refine it anytime while your event is a draft.</p>
+        <!-- Page heading -->
+        <section class="page-heading">
+            <div>
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a th:href="@{/}">Home</a>
+                    <span>›</span>
+                    <span>Themes</span>
+                </nav>
+                <p class="hero-pill-badge">🎈 CURATED CELEBRATION PACKAGES</p>
+                <h1>Celebration Themes</h1>
+                <p style="color:#64748b;font-size:15px;margin-top:8px;max-width:540px;">
+                    Choose a handcrafted theme for your special day. Each package includes professional on-site setup, balloons, and decorative lighting.
+                </p>
             </div>
-            <div class="page-banner-actions">
-                <a class="button button-cta" th:href="@{/events/new}">+ Plan an event</a>
-            </div>
+            <a class="button button-gold" th:href="@{/events/new}">+ Custom Brief ➔</a>
         </section>
 
-        <section class="card-grid theme-grid">
-            <article class="theme-card"
-                     th:each="theme,stat : ${themes}"
-                     th:classappend="${' theme-tone-' + (stat.index % 3)}">
-                <div class="theme-art">
-                    <span class="theme-index-pill" th:text="${'THEME 0' + (stat.index + 1)}">THEME 01</span>
+        <!-- Category filter pills & Themes grid -->
+        <div data-theme-filter="true">
+            <div style="display:flex;gap:10px;margin-bottom:32px;overflow-x:auto;padding-bottom:6px;" role="group" aria-label="Filter themes by occasion">
+                <button type="button" class="category-pill active" data-filter-category="ALL" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">✨ All Themes</button>
+                <button type="button" class="category-pill" data-filter-category="birthday" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🎂 Birthday Specials</button>
+                <button type="button" class="category-pill" data-filter-category="anniversary" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">💍 Romantic &amp; Anniversary</button>
+                <button type="button" class="category-pill" data-filter-category="baby" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">👶 Baby Shower</button>
+                <button type="button" class="category-pill" data-filter-category="haldi" style="min-width:auto;padding:8px 18px;border-radius:9999px;flex-direction:row;gap:6px;">🌸 Haldi &amp; Traditional</button>
+            </div>
 
-                    <!-- Birthday / Balloon themed SVG -->
-                    <svg th:if="${#strings.containsIgnoreCase(theme.themeName, 'birthday')}" class="theme-svg" viewBox="0 0 240 140" fill="none" aria-hidden="true">
-                        <circle cx="185" cy="36" r="24" fill="rgba(255,255,255,0.45)"/>
-                        <path d="M58 108C58 55 182 55 182 108" stroke="rgba(255,255,255,0.75)" stroke-width="14" stroke-linecap="round"/>
-                        <ellipse cx="78" cy="54" rx="20" ry="25" transform="rotate(-12 78 54)" fill="#E96D56"/>
-                        <ellipse cx="116" cy="40" rx="22" ry="27" fill="#F59E0B"/>
-                        <ellipse cx="154" cy="52" rx="19" ry="24" transform="rotate(11 154 52)" fill="#6366F1"/>
-                        <path d="M78 80C76 96 81 108 79 124M116 68C116 86 113 102 115 124M154 77C156 95 151 108 153 124" stroke="rgba(30,27,75,0.35)" stroke-width="1.5" stroke-linecap="round"/>
-                        <path d="M42 36L45 43L52 46L45 49L42 56L39 49L32 46L39 43L42 36Z" fill="#FFF"/>
-                        <circle cx="204" cy="84" r="4" fill="#F59E0B"/>
-                        <circle cx="48" cy="92" r="3.5" fill="#E96D56"/>
-                    </svg>
+            <section class="card-grid" style="margin-bottom:40px;">
+                <article class="theme-card"
+                         th:each="theme,stat : ${themes}"
+                         th:attr="data-name=${theme.themeName}, data-keywords=${theme.themeName + ' ' + (theme.description != null ? theme.description : '')}">
+                <div class="card-image-wrap">
+                    <img th:if="${stat.index == 0}"
+                         src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=700&q=80"
+                         alt="Birthday celebration theme" loading="lazy" />
+                    <img th:if="${stat.index == 1}"
+                         src="https://images.unsplash.com/photo-1478146059778-26028b07395a?auto=format&fit=crop&w=700&q=80"
+                         alt="Anniversary romantic theme" loading="lazy" />
+                    <img th:if="${stat.index >= 2}"
+                         src="https://images.unsplash.com/photo-1533294455009-a77b7557d2d1?auto=format&fit=crop&w=700&q=80"
+                         alt="Pastel baby shower theme" loading="lazy" />
 
-                    <!-- Anniversary / Floral themed SVG -->
-                    <svg th:if="${#strings.containsIgnoreCase(theme.themeName, 'anniversary')}" class="theme-svg" viewBox="0 0 240 140" fill="none" aria-hidden="true">
-                        <circle cx="120" cy="70" r="46" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-dasharray="5 5"/>
-                        <circle cx="112" cy="70" r="30" stroke="#D97706" stroke-width="3" opacity="0.85"/>
-                        <circle cx="132" cy="70" r="30" stroke="#BE185D" stroke-width="3" opacity="0.7"/>
-                        <circle cx="80" cy="96" r="10" fill="#F472B6" opacity="0.85"/>
-                        <circle cx="94" cy="105" r="7" fill="#FBBF24" opacity="0.85"/>
-                        <circle cx="162" cy="42" r="9" fill="#34D399" opacity="0.7"/>
-                        <circle cx="150" cy="34" r="6" fill="#F472B6" opacity="0.85"/>
-                        <path d="M120 18L122.5 24.5L129 27L122.5 29.5L120 36L117.5 29.5L111 27L117.5 24.5L120 18Z" fill="#FFF"/>
-                    </svg>
-
-                    <!-- Pastel / Welcome / Fallback SVG -->
-                    <svg th:if="${!#strings.containsIgnoreCase(theme.themeName, 'birthday') and !#strings.containsIgnoreCase(theme.themeName, 'anniversary')}" class="theme-svg" viewBox="0 0 240 140" fill="none" aria-hidden="true">
-                        <path d="M24 28Q80 56 120 30Q168 58 216 26" stroke="rgba(255,255,255,0.8)" stroke-width="2" fill="none"/>
-                        <polygon points="56,37 68,39 61,51" fill="#F9A8D4"/>
-                        <polygon points="94,40 106,36 102,49" fill="#93C5FD"/>
-                        <polygon points="142,40 154,43 147,54" fill="#FDE68A"/>
-                        <polygon points="182,36 194,32 190,45" fill="#A7F3D0"/>
-                        <ellipse cx="92" cy="76" rx="20" ry="24" fill="#A5B4FC"/>
-                        <ellipse cx="122" cy="64" rx="22" ry="26" fill="#F9A8D4"/>
-                        <ellipse cx="152" cy="78" rx="18" ry="22" fill="#99F6E4"/>
-                        <path d="M92 101V128M122 91V128M152 101V128" stroke="rgba(30,27,75,0.3)" stroke-width="1.4" stroke-linecap="round"/>
-                    </svg>
+                    <span class="badge-tag"
+                          th:text="${stat.index == 0 ? 'Bestseller' : (stat.index == 1 ? 'Trending' : 'Recommended')}">Bestseller</span>
+                    <div class="rating-badge"><span>★</span> 4.9 (250+)</div>
                 </div>
 
-                <div class="theme-info">
-                    <h2 th:text="${theme.themeName}">Birthday Spark</h2>
-                    <p th:text="${theme.description != null and !#strings.isEmpty(theme.description) ? theme.description : 'A curated celebration aesthetic ready for your decorations.'}">Description</p>
-                    <div class="theme-bottom">
-                        <div class="theme-price">
-                            <small>Starting guide</small>
-                            <strong th:text="${'From ₹ ' + #numbers.formatDecimal(theme.basePrice, 1, 2)}">From ₹ 2,500</strong>
+                <div class="card-content">
+                    <div class="card-meta-line">
+                        <span class="card-category-pill" th:text="${'Package 0' + (stat.index + 1)}">Package 01</span>
+                        <span class="card-setup-time">⏱ 90–120 mins setup</span>
+                    </div>
+
+                    <h2 class="card-title" th:text="${theme.themeName}">Birthday Spark</h2>
+                    <p class="card-description" th:text="${theme.description}">Bright balloons and cheerful colours for an unforgettable birthday.</p>
+
+                    <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:16px;font-size:12px;color:#475569;">
+                        <span>✓ Includes complete backdrop, arch &amp; lights</span><br>
+                        <span>✓ Handcrafted by certified EventPlaner stylists</span>
+                    </div>
+
+                    <div class="card-footer-row">
+                        <div class="price-box">
+                            <small>Package Price</small>
+                            <div>
+                                <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(theme.basePrice,1,2)}">₹ 2,500.00</span>
+                            </div>
                         </div>
-                        <a class="button button-small button-outline" th:href="@{/events/new(themeId=${theme.id})}">Use this theme →</a>
+                        <a class="button button-small" th:href="@{/events/new(themeId=${theme.id})}">Use This Theme ➔</a>
                     </div>
                 </div>
             </article>
         </section>
+
+        <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
+            No themes match this category yet — switch back to <strong>All Themes</strong> or request a custom theme below.
+        </div>
+        </div>
+
+        <!-- CTA strip -->
+        <section style="background:linear-gradient(135deg,#fff1f2,#ffe4e6);border:1px solid #fecdd3;border-radius:20px;padding:40px;text-align:center;margin-bottom:60px;">
+            <p class="hero-pill-badge" style="justify-content:center;margin-bottom:12px;">🎨 CUSTOM PACKAGE</p>
+            <h2 style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;margin-bottom:10px;">Don't see your perfect theme?</h2>
+            <p style="color:#64748b;font-size:15px;margin-bottom:24px;">Tell us your vision and we'll craft a bespoke decoration package just for you.</p>
+            <a class="button button-large" th:href="@{/events/new}">✨ Request Custom Theme</a>
+        </section>
     </main>
-    <footer class="site-footer">
-        <span>Event Planner</span>
-        <span>Find a look that feels right.</span>
-    </footer>
 </div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
 </body>
 </html>

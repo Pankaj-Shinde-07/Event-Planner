@@ -7,6 +7,7 @@ import com.eventplanner.entity.enums.UserRole;
 import com.eventplanner.repository.DecorationItemRepository;
 import com.eventplanner.repository.ThemeRepository;
 import com.eventplanner.repository.UserRepository;
+import com.eventplanner.util.PasswordUtil;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,16 @@ public class DataInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (userRepository.count() == 0) {
-            userRepository.save(new User("Demo Customer", "demo@example.com", "", UserRole.CUSTOMER));
+            User demo = new User("Demo Customer", "demo@example.com", "", UserRole.CUSTOMER);
+            demo.setPasswordHash(PasswordUtil.hash("Demo@123"));
+            userRepository.save(demo);
+        } else {
+            userRepository.findByEmailIgnoreCase("demo@example.com").ifPresent(demo -> {
+                if (demo.getPasswordHash() == null || demo.getPasswordHash().isBlank()) {
+                    demo.setPasswordHash(PasswordUtil.hash("Demo@123"));
+                    userRepository.save(demo);
+                }
+            });
         }
         if (themeRepository.count() == 0) {
             themeRepository.saveAll(List.of(

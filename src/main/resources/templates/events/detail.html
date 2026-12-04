@@ -3,33 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${event.eventName} + ' | Event Planner'">Event details</title>
+    <title th:text="${event.eventName} + ' | EventPlaner Celebration Details'">Event Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
 <div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
     <main>
-        <section class="page-banner detail-banner">
-            <div class="page-banner-copy">
-                <a class="banner-back" th:href="@{/events}">← All events</a>
-                <div class="banner-eyebrow-row">
-                    <p class="eyebrow" th:text="${event.eventType}">BIRTHDAY</p>
-                    <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
-                </div>
-                <h1 th:text="${event.eventName}">Birthday celebration</h1>
-                <p class="detail-subtitle">
-                    <span th:text="${#temporals.format(event.eventDate, 'EEEE, dd MMM yyyy')}">Saturday, 20 Nov 2026</span>
-                    <span aria-hidden="true">·</span>
-                    <span th:text="${event.venue}">Pune</span>
-                    <span class="countdown-badge banner-countdown" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
+        <section class="detail-heading">
+            <div>
+                <a class="back-link" th:href="@{/events}">← Back to all celebrations</a>
+                <p class="hero-pill-badge" style="margin-bottom:6px;" th:text="${'🎉 ' + event.eventType}">CORPORATE</p>
+                <h1 th:text="${event.eventName}">Annual Award Night</h1>
+                <p class="detail-subtitle" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span th:text="${#temporals.format(event.eventDate, 'EEEE, dd MMM yyyy')}">Friday, 20 Nov 2026</span>
+                    <span>·</span>
+                    <span th:text="${'📍 ' + event.venue}">Hyatt Regency</span>
+                    <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
                 </p>
             </div>
             <div class="detail-actions">
-                <a class="button button-glass" th:if="${event.booking == null}" th:href="@{/events/{id}/edit(id=${event.id})}">Edit details</a>
+                <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                <a class="button button-outline" th:if="${event.booking == null}" th:href="@{/events/{id}/edit(id=${event.id})}">Edit Details</a>
                 <form th:if="${event.booking == null}" method="post" th:action="@{/events/{id}/delete(id=${event.id})}" onsubmit="return confirm('Delete this event draft?')">
-                    <button class="button button-danger-ghost" type="submit">Delete draft</button>
+                    <button class="button button-quiet" type="submit">Delete Draft</button>
                 </form>
             </div>
         </section>
@@ -51,33 +55,33 @@
 
         <section class="detail-layout">
             <div class="detail-main">
-                <article class="panel event-summary">
-                    <div class="section-heading small-heading">
+                <!-- Event Summary Panel -->
+                <article class="panel" style="padding:24px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
                         <div>
-                            <p class="eyebrow">THE PLAN</p>
-                            <h2>Event overview &amp; budget</h2>
+                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">THE PLAN</span>
+                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;">Celebration Overview &amp; Budget</h2>
                         </div>
-                        <span class="theme-chip" th:if="${event.theme != null}" th:text="${event.theme.themeName}">Birthday Spark</span>
-                        <span class="theme-chip is-unassigned" th:if="${event.theme == null}">No theme selected</span>
+                        <span class="category-pill-icon" style="width:40px; height:40px; font-size:20px;">📋</span>
                     </div>
 
-                    <div class="summary-grid summary-grid-4">
-                        <div class="summary-stat">
-                            <span>Theme</span>
-                            <strong th:text="${event.theme != null ? event.theme.themeName : 'Not selected'}">Birthday Spark</strong>
-                            <small th:if="${event.theme != null}" th:text="${'Base ₹ ' + #numbers.formatDecimal(event.theme.basePrice, 1, 2)}">Base ₹ 2,500.00</small>
+                    <div class="summary-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:16px; padding-top:16px; border-top:1px solid #f1f5f9;">
+                        <div>
+                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Selected Theme</span>
+                            <strong style="font-size:15px; color:#0f172a;" th:text="${event.theme != null ? '🎨 ' + event.theme.themeName : 'Custom Decor'}">Birthday Spark</strong>
+                            <small th:if="${event.theme != null}" style="display:block;font-size:11px;color:#64748b;margin-top:2px;" th:text="${'Base ₹ ' + #numbers.formatDecimal(event.theme.basePrice, 1, 2)}">Base ₹ 2,500.00</small>
                         </div>
-                        <div class="summary-stat">
-                            <span>Guests</span>
-                            <strong th:text="${event.guestCount + ' guests'}">24 guests</strong>
+                        <div>
+                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Guest Count</span>
+                            <strong style="font-size:15px; color:#0f172a;" th:text="${event.guestCount + ' Guests'}">50 Guests</strong>
                         </div>
-                        <div class="summary-stat">
-                            <span>Event budget</span>
-                            <strong th:text="${'₹ ' + #numbers.formatDecimal(event.budget, 1, 2)}">₹ 10,000.00</strong>
+                        <div>
+                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Planned Budget</span>
+                            <strong style="font-size:15px; color:#0f172a;" th:text="${'₹ ' + #numbers.formatDecimal(event.budget, 1, 2)}">₹ 25,000.00</strong>
                         </div>
-                        <div class="summary-stat">
-                            <span>Decor estimate</span>
-                            <strong class="accent-amount" th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 0.00</strong>
+                        <div>
+                            <span style="display:block; font-size:11px; color:#64748b; font-weight:600; margin-bottom:4px;">Decor Estimate</span>
+                            <strong style="font-size:15px; color:#e11d48;" th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 0.00</strong>
                         </div>
                     </div>
 
@@ -93,13 +97,14 @@
                     </div>
                 </article>
 
-                <article class="panel selected-items">
-                    <div class="section-heading small-heading">
+                <!-- Selected Decorations Panel -->
+                <article class="panel" style="padding:24px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
                         <div>
-                            <p class="eyebrow">BALLOONS, LIGHTS &amp; STYLING</p>
-                            <h2>Your decoration plan</h2>
+                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">CUSTOMIZED STYLING</span>
+                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;">Selected Decor Items</h2>
                         </div>
-                        <span class="count-badge" th:text="${event.decorations.size() + (event.decorations.size() == 1 ? ' item' : ' items')}">0 items</span>
+                        <span class="hero-pill-badge" th:text="${event.decorations.size() + (event.decorations.size() == 1 ? ' item added' : ' items added')}">1 item added</span>
                     </div>
 
                     <!-- Interactive Event Decor Stage Preview -->
@@ -134,103 +139,88 @@
                         </div>
                     </div>
 
-                    <div class="empty-inline" th:if="${#lists.isEmpty(event.decorations)}">
-                        <strong>No decorations added yet.</strong> Choose a balloon arch, LED lights, florals, or a welcome board from the Decoration Studio to start building this event’s look.
+                    <div class="empty-state" style="padding:24px; margin-bottom:16px;" th:if="${#lists.isEmpty(event.decorations)}">
+                        <div class="empty-icon">✨</div>
+                        <h3>No decor items added yet</h3>
+                        <p>Pick items from the catalogue on the right to build your dream setup.</p>
                     </div>
 
-                    <div class="selected-lines" th:unless="${#lists.isEmpty(event.decorations)}">
+                    <div th:unless="${#lists.isEmpty(event.decorations)}">
                         <div class="selected-line"
                              th:each="line : ${event.decorations}"
                              th:attr="data-selected-item-id=${line.item.id},
                                       data-selected-qty=${line.quantity},
                                       data-selected-category=${#strings.toLowerCase(line.item.category)},
                                       data-selected-name=${#strings.toLowerCase(line.item.itemName)}">
-                            <div class="selected-line-icon"
-                                 th:classappend="${' swatch-' + #strings.toLowerCase(line.item.category)}">
-                                <!-- Balloon SVG for Balloon/Backdrop items -->
-                                <svg th:if="${#strings.containsIgnoreCase(line.item.itemName, 'balloon') or #strings.equalsIgnoreCase(line.item.category, 'Backdrop')}" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-                                    <path d="M9.5 3.5C6.8 3.5 5 5.6 5 8.3C5 10.9 6.9 13.1 9.5 13.5C12.1 13.1 14 10.9 14 8.3C14 5.6 12.2 3.5 9.5 3.5Z" fill="currentColor" opacity="0.9"/>
-                                    <path d="M15.5 6.5C13.6 6.5 12.2 8 12.2 9.9C12.2 11.7 13.7 13.3 15.5 13.6C17.3 13.3 18.8 11.7 18.8 9.9C18.8 8 17.4 6.5 15.5 6.5Z" fill="currentColor" opacity="0.6"/>
-                                    <path d="M9.5 13.5V20.5M15.5 13.6V19.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                </svg>
-                                <!-- Lighting SVG -->
-                                <svg th:if="${#strings.equalsIgnoreCase(line.item.category, 'Lighting')}" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-                                    <path d="M12 3V5M5.6 5.6L7 7M18.4 5.6L17 7M12 7.5C9.5 7.5 7.5 9.5 7.5 12C7.5 13.6 8.3 15 9.6 15.8V18H14.4V15.8C15.7 15 16.5 13.6 16.5 12C16.5 9.5 14.5 7.5 12 7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M10 20.5H14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                                </svg>
-                                <!-- Flowers SVG -->
-                                <svg th:if="${#strings.equalsIgnoreCase(line.item.category, 'Flowers')}" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-                                    <circle cx="12" cy="6.8" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="16.9" cy="10.4" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="15" cy="16.2" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="9" cy="16.2" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="7.1" cy="10.4" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                </svg>
-                                <!-- Signage / Fallback SVG -->
-                                <svg th:if="${!#strings.containsIgnoreCase(line.item.itemName, 'balloon') and !#strings.equalsIgnoreCase(line.item.category, 'Backdrop') and !#strings.equalsIgnoreCase(line.item.category, 'Lighting') and !#strings.equalsIgnoreCase(line.item.category, 'Flowers')}" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-                                    <rect x="4.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
-                                    <path d="M8.5 15.5L6.5 20M15.5 15.5L17.5 20M8 9.5H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                                </svg>
+                            <div class="selected-line-thumb">
+                                <img th:src="@{${#strings.containsIgnoreCase(line.item.itemName, 'balloon') ? '/images/decorations/balloon-arch.jpg'
+                                              : (#strings.containsIgnoreCase(line.item.itemName, 'flower') ? '/images/decorations/fresh-flower-bunches.jpg'
+                                              : (#strings.containsIgnoreCase(line.item.itemName, 'fairy') ? '/images/decorations/fairy-light-strings.jpg'
+                                              : ((#strings.containsIgnoreCase(line.item.itemName, 'led') or #strings.containsIgnoreCase(line.item.itemName, 'number')) ? '/images/decorations/led-number-lights.jpg'
+                                              : ((#strings.containsIgnoreCase(line.item.itemName, 'welcome') or #strings.containsIgnoreCase(line.item.itemName, 'board')) ? '/images/decorations/welcome-board.jpg'
+                                              : '/images/decorations/balloon-arch.jpg'))))}}"
+                                     th:alt="${line.item.itemName}" />
                             </div>
-                            <div class="selected-line-info">
-                                <div class="selected-line-title">
-                                    <strong th:text="${line.item.itemName}">Balloon arch</strong>
-                                    <span class="mini-cat-pill" th:text="${line.item.category}">Backdrop</span>
+                            <div>
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                    <strong style="font-size:14px; color:#0f172a;" th:text="${line.item.itemName}">Balloon Arch</strong>
+                                    <span class="occasion-chip" th:text="${line.item.category}">Backdrop</span>
                                 </div>
-                                <small th:text="${line.quantity + ' × ₹ ' + #numbers.formatDecimal(line.unitPrice, 1, 2)}">1 × ₹ 1,800.00</small>
+                                <small style="display:block; color:#64748b; margin-top:2px;" th:text="${line.quantity + ' × ₹ ' + #numbers.formatDecimal(line.unitPrice, 1, 2)}">2 × ₹ 1,800.00</small>
                             </div>
-                            <strong class="selected-line-price" th:text="${'₹ ' + #numbers.formatDecimal(line.subtotal, 1, 2)}">₹ 1,800.00</strong>
+                            <strong style="font-size:15px; color:#0f172a;" th:text="${'₹ ' + #numbers.formatDecimal(line.subtotal, 1, 2)}">₹ 3,600.00</strong>
                             <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations/{decorationId}/remove(id=${event.id}, decorationId=${line.id})}">
-                                <button class="icon-button" type="submit" aria-label="Remove item" title="Remove from plan">×</button>
+                                <button class="icon-button" type="submit" title="Remove item" aria-label="Remove item">×</button>
                             </form>
                         </div>
-                    </div>
 
-                    <div class="total-row">
-                        <span>Decoration estimate</span>
-                        <strong th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 0.00</strong>
-                    </div>
-                </article>
-
-                <article class="panel request-panel" th:if="${event.booking == null}">
-                    <div>
-                        <p class="eyebrow">READY FOR THE NEXT STEP?</p>
-                        <h2>Request this booking</h2>
-                        <p th:if="${#lists.isEmpty(event.decorations)}">Add at least one balloon or decoration item to unlock your booking request.</p>
-                        <p th:unless="${#lists.isEmpty(event.decorations)}">A request locks your decoration setup and estimated total together. It remains pending until confirmed.</p>
-                    </div>
-                    <form method="post" th:action="@{/events/{id}/booking(id=${event.id})}">
-                        <button class="button button-cta" type="submit" th:disabled="${#lists.isEmpty(event.decorations)}">Send booking request <span aria-hidden="true">→</span></button>
-                    </form>
-                </article>
-
-                <article class="panel booking-summary" th:if="${event.booking != null}">
-                    <div class="section-heading small-heading">
-                        <div>
-                            <p class="eyebrow">BOOKING REQUEST</p>
-                            <h2 th:text="${'Request #' + event.booking.id}">Request #1</h2>
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:2px solid #f1f5f9; margin-top:10px;">
+                            <span style="font-size:14px; font-weight:700; color:#0f172a;">Estimated Decor Total:</span>
+                            <strong style="font-size:22px; font-weight:800; color:#e11d48;" th:text="${'₹ ' + #numbers.formatDecimal(event.selectedItemsTotal, 1, 2)}">₹ 3,600.00</strong>
                         </div>
-                        <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.booking.bookingStatus.name())}" th:text="${event.booking.bookingStatus}">PENDING</span>
                     </div>
-                    <p>
-                        Booking status: <strong th:text="${event.booking.bookingStatus}">PENDING</strong>
-                        · Payment: <strong th:text="${event.booking.paymentStatus}">PENDING</strong>
-                        · Total: <strong th:text="${'₹ ' + #numbers.formatDecimal(event.booking.totalAmount, 1, 2)}">₹ 0.00</strong>
-                    </p>
-                    <p class="muted">Payment is not collected in this demo. Booking and payment statuses are tracked separately.</p>
-                    <a class="text-link" th:href="@{/bookings}">Manage booking →</a>
+                </article>
+
+                <!-- Booking Action or Summary -->
+                <article class="panel" style="padding:24px; background:#fff1f2; border-color:#fecdd3;" th:if="${event.booking == null}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                        <div>
+                            <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">READY FOR THE MAGIC?</span>
+                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;">Request Booking Confirmation</h2>
+                            <p style="color:#64748b; font-size:13px; margin-top:4px;" th:if="${#lists.isEmpty(event.decorations)}">Add at least one decoration item to unlock your booking request.</p>
+                            <p style="color:#64748b; font-size:13px; margin-top:4px;" th:unless="${#lists.isEmpty(event.decorations)}">Locks your selected decor items and reserves your professional EventPlaner stylist team.</p>
+                        </div>
+                        <form method="post" th:action="@{/events/{id}/booking(id=${event.id})}">
+                            <button class="button button-large button-gold" type="submit" th:disabled="${#lists.isEmpty(event.decorations)}">
+                                <span>⚡ Send Booking Request</span>
+                                <span>➔</span>
+                            </button>
+                        </form>
+                    </div>
+                </article>
+
+                <article class="panel" style="padding:24px; background:#d1fae5; border-color:#a7f3d0;" th:if="${event.booking != null}">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                        <div>
+                            <span style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">BOOKING REQUESTED</span>
+                            <h2 style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700;" th:text="${'Request #' + event.booking.id}">Request #1</h2>
+                            <p style="color:#065f46; font-size:13px; margin-top:4px;">
+                                Booking Status: <strong th:text="${event.booking.bookingStatus}">PENDING</strong> ·
+                                Payment: <strong th:text="${event.booking.paymentStatus}">PENDING</strong>
+                            </p>
+                        </div>
+                        <a class="button button-small" th:href="@{/bookings}">Manage in Bookings ➔</a>
+                    </div>
                 </article>
             </div>
 
-            <aside class="panel item-picker" data-picker-filter="true">
-                <div class="section-heading small-heading">
-                    <div>
-                        <p class="eyebrow">DECORATION STUDIO</p>
-                        <h2>Add balloons &amp; decor</h2>
-                    </div>
+            <!-- Right Column: Add Decorations Picker -->
+            <aside class="panel" style="padding:24px;" data-picker-filter="true">
+                <div style="margin-bottom:14px;">
+                    <span style="font-size:11px; font-weight:800; color:#e11d48; text-transform:uppercase;">ADD-ON CATALOGUE</span>
+                    <h2 style="font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700;">Add Decorations</h2>
+                    <p style="font-size:12px; color:#64748b; margin-top:2px;">Select props, balloons, and floral styling.</p>
                 </div>
-                <p class="aside-intro">Combine balloon arches, lighting, florals, and signage to bring your celebration theme to life.</p>
 
                 <div class="picker-controls">
                     <div class="filter-pills compact-pills" role="group" aria-label="Filter decoration categories">
@@ -241,8 +231,8 @@
                         <button type="button" class="filter-pill" data-filter-category="Signage">Signage</button>
                     </div>
                     <div class="search-field compact-search">
-                        <span class="search-icon" aria-hidden="true">⌕</span>
-                        <input type="search" placeholder="Find balloon arch, lights..." aria-label="Search decoration items" data-filter-search="true">
+                        <span class="search-icon" aria-hidden="true">🔍</span>
+                        <input type="search" placeholder="Find balloon arch, lights…" aria-label="Search decoration items" data-filter-search="true" />
                     </div>
                 </div>
 
@@ -251,54 +241,36 @@
                              th:each="item : ${items}"
                              th:attr="data-catalog-item-id=${item.id},
                                       data-category=${item.category},
-                                      data-name=${item.itemName}">
-                        <div class="catalog-item-main">
-                            <div class="catalog-swatch" th:classappend="${' swatch-' + #strings.toLowerCase(item.category)}">
-                                <svg th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon') or #strings.equalsIgnoreCase(item.category, 'Backdrop')}" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-                                    <path d="M9.5 3.5C6.8 3.5 5 5.6 5 8.3C5 10.9 6.9 13.1 9.5 13.5C12.1 13.1 14 10.9 14 8.3C14 5.6 12.2 3.5 9.5 3.5Z" fill="currentColor" opacity="0.9"/>
-                                    <path d="M15.5 6.5C13.6 6.5 12.2 8 12.2 9.9C12.2 11.7 13.7 13.3 15.5 13.6C17.3 13.3 18.8 11.7 18.8 9.9C18.8 8 17.4 6.5 15.5 6.5Z" fill="currentColor" opacity="0.6"/>
-                                    <path d="M9.5 13.5V20.5M15.5 13.6V19.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                                </svg>
-                                <svg th:if="${#strings.equalsIgnoreCase(item.category, 'Lighting')}" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-                                    <path d="M12 3V5M5.6 5.6L7 7M18.4 5.6L17 7M12 7.5C9.5 7.5 7.5 9.5 7.5 12C7.5 13.6 8.3 15 9.6 15.8V18H14.4V15.8C15.7 15 16.5 13.6 16.5 12C16.5 9.5 14.5 7.5 12 7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M10 20.5H14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                                </svg>
-                                <svg th:if="${#strings.equalsIgnoreCase(item.category, 'Flowers')}" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
-                                    <circle cx="12" cy="6.8" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="16.9" cy="10.4" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="15" cy="16.2" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="9" cy="16.2" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                    <circle cx="7.1" cy="10.4" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                                </svg>
-                                <svg th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon') and !#strings.equalsIgnoreCase(item.category, 'Backdrop') and !#strings.equalsIgnoreCase(item.category, 'Lighting') and !#strings.equalsIgnoreCase(item.category, 'Flowers')}" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-                                    <rect x="4.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
-                                    <path d="M8.5 15.5L6.5 20M15.5 15.5L17.5 20M8 9.5H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                                </svg>
-                            </div>
-                            <div class="catalog-copy">
-                                <div class="catalog-title-row">
-                                    <strong th:text="${item.itemName}">Balloon arch</strong>
-                                    <span class="in-plan-badge" data-in-plan-badge="true" hidden>In plan</span>
-                                </div>
-                                <small th:text="${item.category + ' · ' + item.availableQuantity + ' available'}">Backdrop</small>
-                                <p class="catalog-desc" th:text="${item.description != null and !#strings.isEmpty(item.description) ? item.description : 'Curated decoration option for your event.'}">Description</p>
-                            </div>
+                                      data-name=${item.itemName},
+                                      data-keywords=${item.description}">
+                        <div class="catalog-thumb">
+                            <img th:src="@{${#strings.containsIgnoreCase(item.itemName, 'balloon') ? '/images/decorations/balloon-arch.jpg'
+                                          : (#strings.containsIgnoreCase(item.itemName, 'flower') ? '/images/decorations/fresh-flower-bunches.jpg'
+                                          : (#strings.containsIgnoreCase(item.itemName, 'fairy') ? '/images/decorations/fairy-light-strings.jpg'
+                                          : ((#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')) ? '/images/decorations/led-number-lights.jpg'
+                                          : ((#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')) ? '/images/decorations/welcome-board.jpg'
+                                          : '/images/decorations/balloon-arch.jpg'))))}}"
+                                 th:alt="${item.itemName}" loading="lazy" />
                         </div>
-                        <div class="catalog-item-footer">
-                            <b class="catalog-price" th:text="${'₹ ' + #numbers.formatDecimal(item.price, 1, 2)}">₹ 1,800.00</b>
-                            <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations(id=${event.id})}" class="add-item-form">
-                                <input type="hidden" name="itemId" th:value="${item.id}">
-                                <div class="qty-stepper">
-                                    <button type="button" class="qty-btn" data-qty-dec="true" aria-label="Decrease quantity">−</button>
-                                    <label class="sr-only" th:for="${'qty-' + item.id}">Quantity</label>
-                                    <input type="number" min="1" th:max="${item.availableQuantity}" value="1" name="quantity" th:id="${'qty-' + item.id}">
-                                    <button type="button" class="qty-btn" data-qty-inc="true" aria-label="Increase quantity">+</button>
-                                </div>
-                                <button type="submit" class="add-button" aria-label="Add item to event">+ Add</button>
-                            </form>
-                            <span class="locked-note" th:if="${event.status.name() != 'DRAFT'}">Plan locked</span>
+                        <div class="catalog-copy">
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                <strong th:text="${item.itemName}">Balloon Arch</strong>
+                                <span class="in-plan-badge" data-in-plan-badge="true" hidden>In plan</span>
+                            </div>
+                            <small th:text="${item.category + ' · ' + item.availableQuantity + ' available'}">Backdrop · 8 available</small>
+                            <b style="color:#e11d48; font-weight:800;" th:text="${'₹ ' + #numbers.formatDecimal(item.price, 1, 2)}">₹ 1,800.00</b>
                         </div>
+                        <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations(id=${event.id})}" class="add-item-form">
+                            <input type="hidden" name="itemId" th:value="${item.id}">
+                            <div class="qty-stepper">
+                                <button type="button" class="qty-btn" data-qty-dec="true" aria-label="Decrease quantity">−</button>
+                                <label class="sr-only" th:for="${'qty-' + item.id}">Quantity</label>
+                                <input type="number" min="1" th:max="${item.availableQuantity}" value="1" name="quantity" th:id="${'qty-' + item.id}">
+                                <button type="button" class="qty-btn" data-qty-inc="true" aria-label="Increase quantity">+</button>
+                            </div>
+                            <button type="submit" class="add-button" title="Add item" aria-label="Add item">+</button>
+                        </form>
+                        <span th:if="${event.status.name() != 'DRAFT'}" class="hero-pill-badge" style="padding:2px 8px; font-size:10px;">Locked</span>
                     </article>
                 </div>
 
@@ -306,14 +278,16 @@
                     No decoration items match that filter.
                 </div>
 
-                <a class="text-link aside-link" th:href="@{/decorations}">View full catalogue →</a>
+                <div style="margin-top:20px; text-align:center;">
+                    <a class="see-all-link" th:href="@{/decorations}">View Full Decor Catalogue ➔</a>
+                </div>
             </aside>
         </section>
     </main>
-    <footer class="site-footer">
-        <span>Event Planner</span>
-        <span>One detail at a time.</span>
-    </footer>
 </div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
+
 </body>
 </html>

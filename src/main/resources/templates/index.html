@@ -3,158 +3,414 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Overview | Event Planner</title>
+    <title>EventPlaner | India's #1 Celebration &amp; Event Decoration Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
 <div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
     <main>
-        <section class="hero">
-            <div class="hero-copy">
-                <p class="eyebrow">YOUR CELEBRATION, ONE SIMPLE PLAN</p>
-                <h1>Make the day feel<br><em>like yours.</em></h1>
-                <p class="hero-text">Plan an occasion, pick a theme, and layer balloon arches, lighting, and florals into one clear celebration brief.</p>
-                <div class="hero-actions">
-                    <a class="button button-cta" th:href="@{/events/new}">Plan an event <span aria-hidden="true">→</span></a>
-                    <a class="button button-glass" th:href="@{/decorations}">Explore balloon &amp; decor</a>
-                </div>
-            </div>
-            <div class="hero-art" aria-label="Celebration balloon arch and decorations illustration" role="img">
-                <div class="hero-glow"></div>
-                <div class="sparkle sparkle-1">✦</div>
-                <div class="sparkle sparkle-2">✦</div>
-                <div class="sparkle sparkle-3">✿</div>
-                <div class="sun"></div>
-                <div class="balloon balloon-one"></div>
-                <div class="balloon balloon-two"></div>
-                <div class="balloon balloon-three"></div>
-                <div class="balloon balloon-four"></div>
-                <div class="arch"></div>
-                <div class="table"></div>
-                <div class="flower flower-one">✿</div>
-                <div class="flower flower-two">✿</div>
-                <span class="art-note">Balloons, lights &amp; florals.<br>Planned in one place.</span>
-            </div>
-        </section>
+        <div class="auth-toast" th:if="${authNotice}" role="status" aria-live="polite">
+            <span th:text="${'✨ ' + authNotice}">Welcome back!</span>
+        </div>
 
-        <section class="stats-grid" aria-label="Planner summary">
-            <a class="stat-card stat-coral" th:href="@{/events}">
-                <span class="stat-icon coral" aria-hidden="true">✦</span>
-                <div class="stat-body">
-                    <span class="stat-label">Planned events</span>
-                    <strong th:text="${eventCount}">0</strong>
-                    <small class="stat-meta">View schedule →</small>
+        <!-- ── HERO ──────────────────────────────────── -->
+        <section class="party-hero">
+            <div class="hero-left">
+                <div class="hero-pill-badge">
+                    <span class="star-icon">⭐</span>
+                    <span>India's Most Loved Event Platform · 50,000+ Celebrations</span>
                 </div>
-            </a>
-            <a class="stat-card stat-green" th:href="@{/bookings}">
-                <span class="stat-icon green" aria-hidden="true">◷</span>
-                <div class="stat-body">
-                    <span class="stat-label">Booking requests</span>
-                    <strong th:text="${bookingCount}">0</strong>
-                    <small class="stat-meta">Track confirmations →</small>
-                </div>
-            </a>
-            <a class="stat-card stat-amber" th:href="@{/bookings}">
-                <span class="stat-icon yellow" aria-hidden="true">◎</span>
-                <div class="stat-body">
-                    <span class="stat-label">Pending review</span>
-                    <strong th:text="${pendingBookingCount}">0</strong>
-                    <small class="stat-meta">Awaiting confirmation →</small>
-                </div>
-            </a>
-            <a class="stat-card stat-indigo" th:href="@{/decorations}">
-                <span class="stat-icon blue" aria-hidden="true">◈</span>
-                <div class="stat-body">
-                    <span class="stat-label">Themes &amp; decor</span>
-                    <strong><span th:text="${themeCount}">0</span> <small>themes</small> · <span th:text="${itemCount}">0</span> <small>items</small></strong>
-                    <small class="stat-meta">Browse catalogue →</small>
-                </div>
-            </a>
-        </section>
 
-        <section class="section-block">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">KEEP IT MOVING</p>
-                    <h2>Upcoming events</h2>
-                </div>
-                <a class="text-link" th:href="@{/events}">See all events <span aria-hidden="true">→</span></a>
-            </div>
+                <h1 class="hero-heading">
+                    Celebrate Life's Best Moments with <span class="highlight">Stunning Decor</span>
+                </h1>
 
-            <div class="empty-state" th:if="${#lists.isEmpty(upcomingEvents)}">
-                <div class="empty-icon">✳</div>
-                <h3>Your next celebration starts here</h3>
-                <p>Create an event brief, then choose a theme and balloon or floral decorations that fit.</p>
-                <a class="button button-cta" th:href="@{/events/new}">Create your first event</a>
-            </div>
+                <p class="hero-subheading">
+                    From magical kids' birthdays and romantic candlelight cabanas to festive milestones — book verified stylists, handcrafted themes &amp; artists in minutes.
+                </p>
 
-            <div class="event-card-grid" th:unless="${#lists.isEmpty(upcomingEvents)}">
-                <a class="dynamic-event-card"
-                   th:each="event : ${upcomingEvents}"
-                   th:href="@{/events/{id}(id=${event.id})}"
-                   th:attr="data-occasion=${#strings.toLowerCase(event.eventType)}">
-                    <div class="event-card-accent"></div>
-                    <div class="event-card-top">
-                        <span class="occasion-chip" th:text="${event.eventType}">Birthday</span>
-                        <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                <!-- Quick booking strip -->
+                <form method="get" th:action="@{/events/new}" class="hero-booking-box">
+                    <div class="booking-box-field">
+                        <label for="quickOccasion">Occasion</label>
+                        <select id="quickOccasion" name="eventType">
+                            <option value="Birthday">🎂 Birthday Celebration</option>
+                            <option value="Anniversary">💍 Romantic Anniversary</option>
+                            <option value="Baby Shower">👶 Baby Shower / Naming</option>
+                            <option value="Housewarming">🏡 Housewarming &amp; Puja</option>
+                            <option value="Corporate Celebration">🏢 Corporate Event</option>
+                        </select>
                     </div>
-                    <div class="event-card-head">
-                        <span class="date-tile">
-                            <strong th:text="${#temporals.format(event.eventDate, 'dd')}">20</strong>
-                            <small th:text="${#temporals.format(event.eventDate, 'MMM')}">NOV</small>
-                        </span>
-                        <div class="event-card-titles">
-                            <h3 th:text="${event.eventName}">Celebration</h3>
-                            <p class="event-venue" th:text="${event.venue}">Pune</p>
+                    <div class="booking-box-divider"></div>
+                    <div class="booking-box-field">
+                        <label for="quickDate">Event Date</label>
+                        <input id="quickDate" type="date" name="eventDate"
+                               th:value="${#temporals.format(#temporals.createNow(),'yyyy-MM-dd')}" />
+                    </div>
+                    <div class="booking-box-divider"></div>
+                    <div class="booking-box-field">
+                        <label for="quickCity">City</label>
+                        <select id="quickCity" name="venue">
+                            <option value="Pune">📍 Pune (All Areas)</option>
+                            <option value="Mumbai">📍 Mumbai</option>
+                            <option value="Bengaluru">📍 Bengaluru</option>
+                            <option value="Delhi NCR">📍 Delhi NCR</option>
+                            <option value="Hyderabad">📍 Hyderabad</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="button button-gold">
+                        <span>Explore</span><span>➔</span>
+                    </button>
+                </form>
+
+                <div style="display:flex;gap:20px;font-size:13px;font-weight:600;color:#64748b;flex-wrap:wrap;">
+                    <span>⚡ <strong>Same-day setup</strong> available</span>
+                    <span>🛡️ <strong>100% On-time</strong> guarantee</span>
+                    <span>💳 <strong>Zero</strong> advance fee</span>
+                </div>
+            </div>
+
+            <!-- Hero image -->
+            <div class="hero-visual">
+                <div class="visual-backdrop">
+                    <img th:src="@{/images/decorations/balloon-arch.jpg}"
+                         alt="EventPlaner celebration balloons and decor"
+                         class="visual-image" />
+
+                    <div class="floating-guarantee-card">
+                        <div class="floating-icon green">✓</div>
+                        <div>
+                            <strong style="font-size:12px;display:block;color:#0f172a;">100% On-Time Setup</strong>
+                            <small style="font-size:11px;color:#64748b;">Verified local decorators</small>
                         </div>
                     </div>
-                    <div class="event-meta-chips">
-                        <span class="meta-chip" th:text="${event.guestCount + ' guests'}">24 guests</span>
-                        <span class="meta-chip" th:text="${'₹ ' + #numbers.formatDecimal(event.budget, 1, 0)}">₹ 10000</span>
-                        <span class="meta-chip countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
+
+                    <div class="floating-rating-card">
+                        <div class="floating-icon gold">★</div>
+                        <div>
+                            <strong style="font-size:12px;display:block;color:#0f172a;">4.9 / 5 Rating</strong>
+                            <small style="font-size:11px;color:#64748b;">15k+ Customer Reviews</small>
+                        </div>
                     </div>
-                    <div class="event-card-footer">
-                        <span class="theme-tag" th:classappend="${event.theme == null ? ' is-unassigned' : ''}"
-                              th:text="${event.theme != null ? 'Theme: ' + event.theme.themeName : 'Theme to choose'}">Birthday Spark</span>
-                        <span class="card-action-link" th:text="${event.status.name() == 'DRAFT' ? 'Plan decor →' : 'Open plan →'}">Open plan →</span>
-                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 4 PILLARS ─────────────────────────────── -->
+        <section class="trust-pillars">
+            <div class="pillar-card">
+                <div class="pillar-icon rose">🎈</div>
+                <div class="pillar-info">
+                    <strong>Vibrant Handcrafted Themes</strong>
+                    <small>Over 100+ bespoke balloon arches, neon backdrops and floral setups.</small>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon amber">⚡</div>
+                <div class="pillar-info">
+                    <strong>Express 2-Hour Setup</strong>
+                    <small>Planning at the last minute? Our expert decorators arrive on time, every time.</small>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon emerald">🛡️</div>
+                <div class="pillar-info">
+                    <strong>Verified Stylists &amp; Artists</strong>
+                    <small>Trained, background-checked professionals with premium quality props.</small>
+                </div>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon sky">💰</div>
+                <div class="pillar-info">
+                    <strong>Transparent Pricing</strong>
+                    <small>Fixed upfront costs with zero hidden charges and instant booking confirmation.</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── GALLERY STRIP ──────────────────────────── -->
+        <section class="gallery-strip">
+            <img th:src="@{/images/decorations/balloon-arch.jpg}" alt="Organic balloon arch setup" loading="lazy" />
+            <img th:src="@{/images/decorations/fresh-flower-bunches.jpg}" alt="Fresh flower table bunches" loading="lazy" />
+            <img th:src="@{/images/decorations/fairy-light-strings.jpg}" alt="Warm fairy light strings canopy" loading="lazy" />
+            <img th:src="@{/images/decorations/led-number-lights.jpg}" alt="LED milestone number lights" loading="lazy" />
+            <img th:src="@{/images/decorations/welcome-board.jpg}" alt="Personalized welcome board" loading="lazy" />
+        </section>
+
+        <!-- ── OCCASION CATEGORIES ───────────────────── -->
+        <section class="category-section">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">EXPLORE CELEBRATIONS</span>
+                    <h2>What are you celebrating?</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/themes}">View all themes ➔</a>
+            </div>
+
+            <div class="category-scroll">
+                <a class="category-pill active" th:href="@{/themes}">
+                    <div class="category-pill-icon">🎈</div>
+                    <span>Balloon Decor</span>
+                </a>
+                <a class="category-pill" th:href="@{/themes}">
+                    <div class="category-pill-icon">🎂</div>
+                    <span>Kids Birthday</span>
+                </a>
+                <a class="category-pill" th:href="@{/themes}">
+                    <div class="category-pill-icon">💍</div>
+                    <span>Anniversary Cabana</span>
+                </a>
+                <a class="category-pill" th:href="@{/themes}">
+                    <div class="category-pill-icon">👶</div>
+                    <span>Baby Shower</span>
+                </a>
+                <a class="category-pill" th:href="@{/decorations}">
+                    <div class="category-pill-icon">🌸</div>
+                    <span>Floral Styling</span>
+                </a>
+                <a class="category-pill" th:href="@{/decorations}">
+                    <div class="category-pill-icon">💡</div>
+                    <span>Neon Lighting</span>
+                </a>
+                <a class="category-pill" th:href="@{/events/new}">
+                    <div class="category-pill-icon">🏢</div>
+                    <span>Corporate Events</span>
                 </a>
             </div>
         </section>
 
-        <section class="quick-links">
-            <a class="quick-card quick-themes" th:href="@{/themes}">
-                <span class="quick-icon" aria-hidden="true">✳</span>
-                <span>
-                    <strong>Browse celebration themes</strong>
-                    <small th:text="${themeCount + ' curated styles to start with'}">Start with the feeling</small>
-                </span>
-                <b>→</b>
-            </a>
-            <a class="quick-card quick-decor" th:href="@{/decorations}">
-                <span class="quick-icon green" aria-hidden="true">✿</span>
-                <span>
-                    <strong>Balloon &amp; decor catalogue</strong>
-                    <small th:text="${itemCount + ' balloon, lighting & floral options'}">Items to choose from</small>
-                </span>
-                <b>→</b>
-            </a>
-            <a class="quick-card quick-bookings" th:href="@{/bookings}">
-                <span class="quick-icon blue" aria-hidden="true">◷</span>
-                <span>
-                    <strong>Review booking requests</strong>
-                    <small th:text="${pendingBookingCount + ' pending · ' + bookingCount + ' total'}">Follow each request</small>
-                </span>
-                <b>→</b>
-            </a>
+        <!-- ── DASHBOARD STATS ────────────────────────── -->
+        <section class="stats-grid" aria-label="Planner summary">
+            <article class="stat-card">
+                <span class="stat-icon coral">✦</span>
+                <div>
+                    <span class="stat-label">Planned Events</span>
+                    <strong th:text="${eventCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon green">◷</span>
+                <div>
+                    <span class="stat-label">Booking Requests</span>
+                    <strong th:text="${bookingCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon yellow">◎</span>
+                <div>
+                    <span class="stat-label">Pending Confirmation</span>
+                    <strong th:text="${pendingBookingCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon blue">⌂</span>
+                <div>
+                    <span class="stat-label">Curated Packages</span>
+                    <strong><span th:text="${themeCount}">3</span> <small style="font-size:14px;font-weight:600;">Themes</small></strong>
+                </div>
+            </article>
+        </section>
+
+        <!-- ── FEATURED THEMES ────────────────────────── -->
+        <section class="section-block">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">SIGNATURE PACKAGES</span>
+                    <h2>Trending Celebration Themes</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/themes}">Explore all themes ➔</a>
+            </div>
+
+            <div class="card-grid">
+                <!-- Theme 1 -->
+                <article class="theme-card">
+                    <div class="card-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=700&q=80"
+                             alt="Birthday Spark Package" loading="lazy" />
+                        <span class="badge-tag">Bestseller</span>
+                        <div class="rating-badge"><span>★</span> 4.9 (420)</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-meta-line">
+                            <span class="card-category-pill">Kids &amp; Adults Birthday</span>
+                            <span class="card-setup-time">⏱ 90 mins setup</span>
+                        </div>
+                        <h3 class="card-title">Birthday Spark</h3>
+                        <p class="card-description">Vibrant organic balloon arch with cheerful chrome accents, LED number lights, and customized celebration banner.</p>
+                        <div class="card-footer-row">
+                            <div class="price-box">
+                                <small>Starting from</small>
+                                <div>
+                                    <span class="price-current">₹ 2,500</span>
+                                    <span class="price-original">₹ 3,500</span>
+                                </div>
+                            </div>
+                            <a class="button button-small" th:href="@{/events/new(themeId=1)}">+ Book Theme</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Theme 2 -->
+                <article class="theme-card">
+                    <div class="card-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1478146059778-26028b07395a?auto=format&fit=crop&w=700&q=80"
+                             alt="Elegant Anniversary Setup" loading="lazy" />
+                        <span class="badge-tag" style="background:linear-gradient(135deg,#f59e0b,#d97706);">Trending</span>
+                        <div class="rating-badge"><span>★</span> 5.0 (290)</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-meta-line">
+                            <span class="card-category-pill">Anniversary &amp; Date</span>
+                            <span class="card-setup-time">⏱ 120 mins setup</span>
+                        </div>
+                        <h3 class="card-title">Elegant Anniversary</h3>
+                        <p class="card-description">Romantic candlelight cabana setup with soft cascading florals, warm fairy string lights, and personalized photos.</p>
+                        <div class="card-footer-row">
+                            <div class="price-box">
+                                <small>Starting from</small>
+                                <div>
+                                    <span class="price-current">₹ 3,800</span>
+                                    <span class="price-original">₹ 4,800</span>
+                                </div>
+                            </div>
+                            <a class="button button-small" th:href="@{/events/new(themeId=2)}">+ Book Theme</a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Theme 3 -->
+                <article class="theme-card">
+                    <div class="card-image-wrap">
+                        <img src="https://images.unsplash.com/photo-1533294455009-a77b7557d2d1?auto=format&fit=crop&w=700&q=80"
+                             alt="Pastel Baby Shower Setup" loading="lazy" />
+                        <span class="badge-tag" style="background:linear-gradient(135deg,#10b981,#059669);">New</span>
+                        <div class="rating-badge"><span>★</span> 4.8 (185)</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-meta-line">
+                            <span class="card-category-pill">Baby Shower / Naming</span>
+                            <span class="card-setup-time">⏱ 90 mins setup</span>
+                        </div>
+                        <h3 class="card-title">Pastel Welcome</h3>
+                        <p class="card-description">Gentle pastel clouds with balloon rings, welcome entrance standee, and seasonal floral clusters for your little one.</p>
+                        <div class="card-footer-row">
+                            <div class="price-box">
+                                <small>Starting from</small>
+                                <div>
+                                    <span class="price-current">₹ 3,200</span>
+                                    <span class="price-original">₹ 4,200</span>
+                                </div>
+                            </div>
+                            <a class="button button-small" th:href="@{/events/new(themeId=3)}">+ Book Theme</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ── UPCOMING CELEBRATIONS ──────────────────── -->
+        <section class="section-block">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">YOUR SCHEDULE</span>
+                    <h2>Upcoming Celebrations</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/events}">View all events ➔</a>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(upcomingEvents)}">
+                <div class="empty-icon">🎈</div>
+                <h3>Ready to plan your next milestone?</h3>
+                <p>Create an event brief, customize your decor items, and let our verified stylists handle the magic.</p>
+                <a class="button" th:href="@{/events/new}">+ Plan Your First Celebration</a>
+            </div>
+
+            <div class="event-list" th:unless="${#lists.isEmpty(upcomingEvents)}">
+                <a class="event-row" th:each="event : ${upcomingEvents}" th:href="@{/events/{id}(id=${event.id})}">
+                    <span class="date-tile">
+                        <strong th:text="${#temporals.format(event.eventDate,'dd')}">20</strong>
+                        <small th:text="${#temporals.format(event.eventDate,'MMM')}">NOV</small>
+                    </span>
+                    <span class="event-row-main">
+                        <strong th:text="${event.eventName}">Celebration</strong>
+                        <small>
+                            <span th:text="${event.eventType}">Birthday</span>
+                            · <span th:text="${event.venue}">Pune</span>
+                            · <span th:text="${event.guestCount + ' guests'}">50 guests</span>
+                        </small>
+                    </span>
+                    <span class="event-row-theme" th:text="${event.theme != null ? '🎨 ' + event.theme.themeName : 'Custom Decor'}">Birthday Spark</span>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
+                        <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                    </div>
+                    <span style="font-size:18px;color:#e11d48;" aria-hidden="true">➔</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- ── CUSTOMER REVIEWS ───────────────────────── -->
+        <section class="section-block">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">REAL EXPERIENCES</span>
+                    <h2>What EventPlaner Customers Say</h2>
+                </div>
+                <div style="font-weight:700;color:#f59e0b;display:flex;align-items:center;gap:4px;font-size:14px;">
+                    <span>★ 4.9 out of 5 · 15,200+ reviews</span>
+                </div>
+            </div>
+
+            <div class="review-grid">
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"EventPlaner created the most stunning balloon arch for my son's 5th birthday. The decorators arrived 30 minutes early, were very polite, and the setup was even better than the photos!"</p>
+                    <div class="review-author">
+                        <div class="author-avatar">P</div>
+                        <div class="author-info">
+                            <strong>Priya Sharma</strong>
+                            <small>Koregaon Park, Pune · 🎂 5th Birthday</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"Booked the romantic cabana anniversary package on just 4 hours notice. Absolutely mind-blowing execution! The fairy lights, photo strings, and flowers made our evening magical."</p>
+                    <div class="review-author">
+                        <div class="author-avatar">R</div>
+                        <div class="author-info">
+                            <strong>Rohit &amp; Sneha K.</strong>
+                            <small>Bandra West, Mumbai · 💍 1st Anniversary</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"Super smooth experience! Transparent pricing, no sudden extra charges, and the pastel backdrop for our baby shower was a huge hit with all our guests. Highly recommended!"</p>
+                    <div class="review-author">
+                        <div class="author-avatar">A</div>
+                        <div class="author-info">
+                            <strong>Ananya Deshmukh</strong>
+                            <small>Indiranagar, Bengaluru · 👶 Baby Shower</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
-    <footer class="site-footer">
-        <span>Event Planner</span>
-        <span>A colorful space to plan meaningful moments.</span>
-    </footer>
 </div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
 </body>
 </html>

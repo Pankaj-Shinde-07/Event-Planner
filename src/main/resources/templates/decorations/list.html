@@ -3,116 +3,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Decorations | Event Planner</title>
+    <title>Decoration Items Catalogue | EventPlaner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
-<div th:replace="~{fragments/layout :: topbar}"></div>
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
 <div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
     <main>
-        <section class="page-banner">
-            <div class="page-banner-copy">
-                <p class="eyebrow">SMALL DETAILS, BIG FEELING</p>
-                <h1>Balloon &amp; decoration catalogue</h1>
-                <p>Explore balloon arches, glowing LED numbers, fairy lights, fresh florals, and welcome signage ready for your event plan.</p>
+        <!-- Page heading -->
+        <section class="page-heading">
+            <div>
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <a th:href="@{/}">Home</a>
+                    <span>›</span>
+                    <span>Decorations</span>
+                </nav>
+                <p class="hero-pill-badge">✨ CUSTOMIZE YOUR SETUP</p>
+                <h1>Decoration Items &amp; Add-Ons</h1>
+                <p style="color:#64748b;font-size:15px;margin-top:8px;max-width:540px;">
+                    Browse individual balloons, neon signs, florals, and lighting props. Add them to your event draft for an exact real-time quote.
+                </p>
             </div>
-            <div class="page-banner-actions">
-                <a class="button button-cta" th:href="@{/events/new}">+ Plan an event</a>
+            <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+                <a class="button button-gold" th:href="@{/events}">Select an Event ➔</a>
+                <a class="button button-outline button-small" th:href="@{/themes}">← Browse Themes</a>
             </div>
         </section>
 
+        <!-- Category filters & search -->
         <section data-catalogue-filter="true">
             <div class="explorer-bar panel">
                 <div class="filter-pills" role="group" aria-label="Filter decorations by category">
-                    <button type="button" class="filter-pill is-active" data-filter-category="ALL">All items</button>
-                    <button type="button" class="filter-pill" data-filter-category="balloon">Balloons &amp; Backdrop</button>
-                    <button type="button" class="filter-pill" data-filter-category="Lighting">Lighting</button>
-                    <button type="button" class="filter-pill" data-filter-category="Flowers">Flowers</button>
-                    <button type="button" class="filter-pill" data-filter-category="Signage">Signage</button>
+                    <button type="button" class="filter-pill is-active" data-filter-category="ALL">All Items</button>
+                    <button type="button" class="filter-pill" data-filter-category="balloon">🎈 Backdrops &amp; Arches</button>
+                    <button type="button" class="filter-pill" data-filter-category="Lighting">💡 Lighting &amp; Neons</button>
+                    <button type="button" class="filter-pill" data-filter-category="Flowers">🌸 Fresh Florals</button>
+                    <button type="button" class="filter-pill" data-filter-category="Signage">🪧 Custom Signages</button>
                 </div>
                 <div class="explorer-right">
                     <div class="search-field">
-                        <span class="search-icon" aria-hidden="true">⌕</span>
-                        <input type="search" placeholder="Search balloon arch, lights, flowers..." aria-label="Search decorations" data-filter-search="true">
+                        <span class="search-icon" aria-hidden="true">🔍</span>
+                        <input type="search" placeholder="Search balloon arch, lights, flowers…" aria-label="Search decorations" data-filter-search="true" />
                     </div>
                 </div>
             </div>
 
-            <section class="card-grid item-grid">
+            <!-- Items grid -->
+            <section class="card-grid" style="margin-bottom:40px;">
                 <article class="catalog-card"
                          th:each="item,stat : ${items}"
-                         th:attr="data-category=${item.category},data-name=${item.itemName}">
-                    <div class="catalog-card-art" th:classappend="${' art-cat-' + #strings.toLowerCase(item.category)}">
-                        <small class="art-category-pill" th:text="${item.category}">Backdrop</small>
-                        <span class="stock-pill" th:text="${item.availableQuantity + ' in stock'}">8 in stock</span>
+                         th:attr="data-category=${item.category}, data-name=${item.itemName}, data-keywords=${item.description}">
+                <div class="card-image-wrap">
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon')}"
+                         th:src="@{/images/decorations/balloon-arch.jpg}"
+                         th:alt="${item.itemName}" loading="lazy" />
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'flower')}"
+                         th:src="@{/images/decorations/fresh-flower-bunches.jpg}"
+                         th:alt="${item.itemName}" loading="lazy" />
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'fairy')}"
+                         th:src="@{/images/decorations/fairy-light-strings.jpg}"
+                         th:alt="${item.itemName}" loading="lazy" />
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')}"
+                         th:src="@{/images/decorations/led-number-lights.jpg}"
+                         th:alt="${item.itemName}" loading="lazy" />
+                    <img th:if="${#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')}"
+                         th:src="@{/images/decorations/welcome-board.jpg}"
+                         th:alt="${item.itemName}" loading="lazy" />
+                    <img th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'flower')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'fairy')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'led')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'number')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'welcome')
+                                 and !#strings.containsIgnoreCase(item.itemName, 'board')}"
+                         th:src="@{${item.category == 'Lighting' ? '/images/decorations/fairy-light-strings.jpg'
+                                    : (item.category == 'Flowers' ? '/images/decorations/fresh-flower-bunches.jpg'
+                                    : (item.category == 'Signage' ? '/images/decorations/welcome-board.jpg'
+                                    : '/images/decorations/balloon-arch.jpg'))}}"
+                         th:alt="${item.itemName}" loading="lazy" />
 
-                        <!-- Balloon / Backdrop Illustration -->
-                        <svg th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon') or #strings.equalsIgnoreCase(item.category, 'Backdrop')}" class="decor-svg" viewBox="0 0 180 110" fill="none" aria-hidden="true">
-                            <path d="M35 96C35 45 145 45 145 96" stroke="rgba(255,255,255,0.85)" stroke-width="10" stroke-linecap="round"/>
-                            <circle cx="48" cy="70" r="14" fill="#F97316"/>
-                            <circle cx="66" cy="52" r="16" fill="#E11D48"/>
-                            <circle cx="90" cy="45" r="17" fill="#FBBF24"/>
-                            <circle cx="115" cy="52" r="15" fill="#EC4899"/>
-                            <circle cx="133" cy="70" r="14" fill="#8B5CF6"/>
-                            <circle cx="88" cy="41" r="4" fill="rgba(255,255,255,0.6)"/>
-                            <circle cx="64" cy="48" r="3.5" fill="rgba(255,255,255,0.55)"/>
-                        </svg>
+                    <span class="badge-tag" th:text="${item.category}">Backdrop</span>
+                    <div class="rating-badge"><span>★</span> 4.9</div>
+                </div>
 
-                        <!-- Lighting Illustration -->
-                        <svg th:if="${#strings.equalsIgnoreCase(item.category, 'Lighting')}" class="decor-svg" viewBox="0 0 180 110" fill="none" aria-hidden="true">
-                            <path d="M20 35Q90 62 160 35" stroke="#92400E" stroke-width="2" fill="none"/>
-                            <circle cx="45" cy="44" r="6" fill="#FDE047"/>
-                            <circle cx="75" cy="49" r="7" fill="#FBBF24"/>
-                            <circle cx="105" cy="49" r="7" fill="#FDE047"/>
-                            <circle cx="135" cy="44" r="6" fill="#FBBF24"/>
-                            <circle cx="75" cy="49" r="14" fill="rgba(251,191,36,0.28)"/>
-                            <circle cx="105" cy="49" r="14" fill="rgba(253,224,71,0.28)"/>
-                            <path d="M90 68V74M72 75L76 79M108 75L104 79" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-
-                        <!-- Flowers Illustration -->
-                        <svg th:if="${#strings.equalsIgnoreCase(item.category, 'Flowers')}" class="decor-svg" viewBox="0 0 180 110" fill="none" aria-hidden="true">
-                            <path d="M90 92V56M90 80L72 64M90 80L108 64" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
-                            <circle cx="90" cy="48" r="14" fill="#FB7185"/>
-                            <circle cx="72" cy="58" r="12" fill="#F472B6"/>
-                            <circle cx="108" cy="58" r="12" fill="#FDA4AF"/>
-                            <circle cx="90" cy="48" r="5" fill="#FDE047"/>
-                            <circle cx="72" cy="58" r="4" fill="#FEF08A"/>
-                            <circle cx="108" cy="58" r="4" fill="#FEF08A"/>
-                        </svg>
-
-                        <!-- Signage / Default Illustration -->
-                        <svg th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon') and !#strings.equalsIgnoreCase(item.category, 'Backdrop') and !#strings.equalsIgnoreCase(item.category, 'Lighting') and !#strings.equalsIgnoreCase(item.category, 'Flowers')}" class="decor-svg" viewBox="0 0 180 110" fill="none" aria-hidden="true">
-                            <path d="M74 86L66 100M106 86L114 100" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
-                            <rect x="50" y="26" width="80" height="60" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5"/>
-                            <path d="M68 48H112M75 60H105" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-                            <circle cx="58" cy="34" r="5" fill="#F472B6"/>
-                            <circle cx="122" cy="34" r="5" fill="#34D399"/>
-                        </svg>
+                <div class="card-content">
+                    <div class="card-meta-line">
+                        <span class="card-category-pill" th:text="${item.category}">Category</span>
+                        <span style="font-size:12px;font-weight:700;color:#059669;" th:text="${'✓ ' + item.availableQuantity + ' in stock'}">8 in stock</span>
                     </div>
-                    <div class="catalog-card-body">
-                        <h2 th:text="${item.itemName}">Balloon arch</h2>
-                        <p th:text="${item.description != null and !#strings.isEmpty(item.description) ? item.description : 'Curated decoration item available for draft event plans.'}">Description</p>
-                        <div class="catalog-card-footer">
-                            <strong th:text="${'₹ ' + #numbers.formatDecimal(item.price, 1, 2)}">₹ 1,800</strong>
-                            <a class="text-link" th:href="@{/events}">Add to an event →</a>
+
+                    <h2 class="card-title" th:text="${item.itemName}">Balloon Arch</h2>
+                    <p class="card-description" th:text="${item.description}">A colourful balloon arch for the main photo backdrop area.</p>
+
+                    <div class="card-footer-row">
+                        <div class="price-box">
+                            <small>Price per unit</small>
+                            <div>
+                                <span class="price-current" th:text="${'₹ ' + #numbers.formatDecimal(item.price,1,2)}">₹ 1,800.00</span>
+                            </div>
                         </div>
+                        <a class="button button-small" th:href="@{/events}">+ Add to Event</a>
                     </div>
-                </article>
-            </section>
-
-            <div class="empty-state compact" data-filter-empty="true" hidden>
-                <div class="empty-icon">⌕</div>
-                <h3>No matching decorations</h3>
-                <p>Try another category or clear your search term.</p>
-            </div>
+                </div>
+            </article>
         </section>
+
+        <div class="empty-inline" data-filter-empty="true" hidden style="margin-bottom:40px;">
+            No decoration items match that filter. Try clearing the search or choosing <strong>All Items</strong>.
+        </div>
+        </section>
+
+        <!-- Flow hint -->
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:60px;flex-wrap:wrap;">
+            <div>
+                <strong style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#0f172a;">Want to add items to a specific event?</strong>
+                <p style="color:#64748b;font-size:13px;margin-top:4px;">Open your event plan → click "Add Decorations" in the side panel.</p>
+            </div>
+            <a class="button button-gold" th:href="@{/events}">Go to My Events ➔</a>
+        </div>
     </main>
-    <footer class="site-footer">
-        <span>Event Planner</span>
-        <span th:text="${#lists.size(items) + ' curated items'}">Demo catalogue</span>
-    </footer>
 </div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
 </body>
 </html>

@@ -55,8 +55,14 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public Event create(EventForm form) {
-        User owner = userRepository.findFirstByOrderByIdAsc()
-                .orElseThrow(() -> new IllegalStateException("The demo customer has not been initialized."));
+        return create(form, null);
+    }
+
+    @Override
+    public Event create(EventForm form, Long userId) {
+        User owner = (userId != null ? userRepository.findById(userId) : userRepository.findFirstByOrderByIdAsc())
+                .orElseGet(() -> userRepository.findFirstByOrderByIdAsc()
+                        .orElseThrow(() -> new IllegalStateException("The demo customer has not been initialized.")));
         Event event = new Event();
         event.setUser(owner);
         applyForm(event, form);

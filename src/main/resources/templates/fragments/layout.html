@@ -1,60 +1,144 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="topbar" class="site-header">
-    <div class="topbar">
+
+<!-- TOP ANNOUNCEMENT BAR -->
+<div th:fragment="announcement" class="announcement-bar">
+    <div>
+        <span>🎉 Flat ₹500 OFF on your first celebration decor! Use Code: </span>
+        <span class="badge-code">CELEBRATE500</span>
+        <span> · ⚡ Same-Day Setup in Pune, Mumbai, Bengaluru</span>
+    </div>
+    <div class="support-phone" style="display:flex;align-items:center;gap:6px;opacity:.95;">
+        <span>📞 Concierge: +91 87883 64740</span>
+    </div>
+</div>
+
+<!-- STICKY NAVBAR -->
+<header th:fragment="topbar" class="topbar" id="mainTopbar">
+    <div class="brand-wrapper">
         <a class="brand" th:href="@{/}">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-                    <path d="M16 4C11.6 4 8.5 7.4 8.5 11.7C8.5 15.6 11.5 19 15.1 19.6L14 21.8H18L16.9 19.6C20.5 19 23.5 15.6 23.5 11.7C23.5 7.4 20.4 4 16 4Z" fill="url(#brandBalloonGrad)"/>
-                    <path d="M16 21.8C16 24.4 14.5 26 15.5 28.2" stroke="#FFD7A8" stroke-width="1.6" stroke-linecap="round"/>
-                    <path d="M13 8.5C12.2 9.4 11.8 10.6 11.9 12" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" stroke-linecap="round"/>
-                    <circle cx="25.5" cy="6.5" r="1.5" fill="#FDE68A"/>
-                    <circle cx="6.5" cy="9" r="1.2" fill="#F9A8D4"/>
-                    <defs>
-                        <linearGradient id="brandBalloonGrad" x1="8.5" y1="4" x2="23.5" y2="20" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#FF8A65"/>
-                            <stop offset="1" stop-color="#F59E0B"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </span>
-            <span class="brand-text">
-                <strong>Event Planner</strong>
-                <small>Make room for the moment</small>
-            </span>
+            <div class="brand-logo-icon">🎈</div>
+            <div class="brand-text">
+                <span class="brand-name">Event<span>Planer</span></span>
+                <span class="brand-tagline">Celebrate Every Moment</span>
+            </div>
         </a>
-
-        <nav id="main-nav" class="main-nav" aria-label="Main navigation">
-            <a th:href="@{/}" data-route="/">
-                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 9.5L10 3.5L17 9.5V16.5C17 17.05 16.55 17.5 16 17.5H12.5V12.5H7.5V17.5H4C3.45 17.5 3 17.05 3 16.5V9.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                <span>Overview</span>
-            </a>
-            <a th:href="@{/events}" data-route="/events">
-                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 2.5V5.5M13.5 2.5V5.5M3 8.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                <span>Events</span>
-            </a>
-            <a th:href="@{/themes}" data-route="/themes">
-                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L12.1 7.1L17 7.8L13.5 11.3L14.3 16.2L10 13.9L5.7 16.2L6.5 11.3L3 7.8L7.9 7.1L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                <span>Themes</span>
-            </a>
-            <a th:href="@{/decorations}" data-route="/decorations">
-                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5C7 2.5 4.8 4.8 4.8 7.8C4.8 10.6 7.1 13 9.4 13.5L8.6 15H11.4L10.6 13.5C12.9 13 15.2 10.6 15.2 7.8C15.2 4.8 13 2.5 10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 15V18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                <span>Decorations</span>
-            </a>
-            <a th:href="@{/bookings}" data-route="/bookings">
-                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 5.5H15.5C16.3 5.5 17 6.2 17 7V15C17 15.8 16.3 16.5 15.5 16.5H4.5C3.7 16.5 3 15.8 3 15V7C3 6.2 3.7 5.5 4.5 5.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 11L9.3 12.8L13 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Bookings</span>
-            </a>
-        </nav>
-
-        <div class="topbar-actions">
-            <a class="button button-cta button-small" th:href="@{/events/new}">+ New event</a>
-            <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">
-                <span></span><span></span><span></span>
+        <div class="city-dropdown" data-city-dropdown>
+            <button type="button" class="city-picker" aria-haspopup="listbox" aria-expanded="false" title="Select celebration city">
+                <span>📍</span><span data-city-label>Pune</span><small class="city-caret">▾</small>
             </button>
+            <div class="city-menu" role="listbox" aria-label="Select celebration city" hidden>
+                <button type="button" class="city-option is-selected" data-city-option="Pune" role="option" aria-selected="true">
+                    <span>📍 Pune &amp; PCMC</span><small>HQ</small>
+                </button>
+                <button type="button" class="city-option" data-city-option="Mumbai" role="option" aria-selected="false">
+                    <span>📍 Mumbai &amp; Navi Mumbai</span><small>2-hr setup</small>
+                </button>
+                <button type="button" class="city-option" data-city-option="Bengaluru" role="option" aria-selected="false">
+                    <span>📍 Bengaluru</span><small>Same-day</small>
+                </button>
+                <button type="button" class="city-option" data-city-option="Delhi NCR" role="option" aria-selected="false">
+                    <span>📍 Delhi NCR &amp; Gurugram</span><small>Same-day</small>
+                </button>
+                <button type="button" class="city-option" data-city-option="Hyderabad" role="option" aria-selected="false">
+                    <span>📍 Hyderabad</span><small>Express</small>
+                </button>
+            </div>
         </div>
     </div>
+
+    <!-- Search -->
+    <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search themes, balloon arches, cabana…" />
+    </div>
+
+    <!-- Nav links — active class added via JS on page load -->
+    <nav class="main-nav" aria-label="Main navigation">
+        <a th:href="@{/}"            data-path="/"            >🏠 Home</a>
+        <a th:href="@{/themes}"      data-path="/themes"      >🎨 Themes</a>
+        <a th:href="@{/decorations}" data-path="/decorations" >✨ Decor</a>
+        <a th:href="@{/events}"      data-path="/events"      >📋 My Events</a>
+        <a th:href="@{/bookings}"    data-path="/bookings"    >📦 Bookings</a>
+        <a th:href="@{/contact}"     data-path="/contact"     >📞 Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+        <th:block th:if="${currentUser == null}">
+            <a class="nav-auth-link" th:href="@{/login}">Log In</a>
+            <a class="button button-outline button-small" th:href="@{/signup}">Sign Up</a>
+        </th:block>
+        <th:block th:if="${currentUser != null}">
+            <span class="auth-user-pill" th:title="${currentUser.email}">
+                <span>👤</span>
+                <span th:text="${#strings.arraySplit(currentUser.fullName, ' ')[0]}">User</span>
+            </span>
+            <form method="post" th:action="@{/logout}" style="margin:0;">
+                <button type="submit" class="nav-auth-link nav-logout-btn">Log Out</button>
+            </form>
+        </th:block>
+        <a class="button button-small" th:href="@{/events/new}">
+            <span>✨</span><span>Plan Event</span>
+        </a>
+    </div>
 </header>
+
+<!-- FOOTER -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="page-shell">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <h3>Event<span>Planer</span></h3>
+                <p>India's favorite celebration platform. We make birthdays, anniversaries, and milestones unforgettable with handcrafted balloon decor, floral setups, and verified stylists.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Popular Occasions</h4>
+                <ul>
+                    <li><a th:href="@{/themes}">Kids Birthday Decors</a></li>
+                    <li><a th:href="@{/themes}">Romantic Candlelight &amp; Cabanas</a></li>
+                    <li><a th:href="@{/themes}">Baby Shower &amp; Naming Ceremony</a></li>
+                    <li><a th:href="@{/themes}">Haldi &amp; Traditional Celebrations</a></li>
+                    <li><a th:href="@{/events/new}">Corporate Celebrations</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Cities Served</h4>
+                <ul>
+                    <li><a th:href="@{/contact(city='Pune')}">Pune &amp; PCMC</a></li>
+                    <li><a th:href="@{/contact(city='Mumbai')}">Mumbai &amp; Navi Mumbai</a></li>
+                    <li><a th:href="@{/contact(city='Bengaluru')}">Bengaluru</a></li>
+                    <li><a th:href="@{/contact(city='Delhi NCR')}">Delhi NCR &amp; Gurgaon</a></li>
+                    <li><a th:href="@{/contact(city='Hyderabad')}">Hyderabad</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>EventPlaner Promise</h4>
+                <ul>
+                    <li><a th:href="@{/themes}">🛡️ 100% On-Time Guarantee</a></li>
+                    <li><a th:href="@{/decorations}">✨ Verified Stylists &amp; Decorators</a></li>
+                    <li><a th:href="@{/events/new}">💰 Zero Hidden Charges</a></li>
+                    <li><a th:href="@{/contact}">📞 24/7 Celebration Concierge</a></li>
+                    <li><a th:href="@{/bookings}">Track My Booking</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© 2026 EventPlaner. All rights reserved. Handcrafted with love for your special days.</div>
+            <div class="payment-badges">
+                <span class="payment-pill">UPI</span>
+                <span class="payment-pill">Visa / Mastercard</span>
+                <span class="payment-pill">Net Banking</span>
+                <span class="payment-pill">100% Safe &amp; Secure</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Shared interactive app script -->
+<th:block th:fragment="navScript">
+    <script th:src="@{/js/app.js}" defer></script>
+</th:block>
+
 </body>
 </html>

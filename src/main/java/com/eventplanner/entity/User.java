@@ -31,6 +31,9 @@ public class User {
     @Column(length = 20)
     private String phone;
 
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private UserRole role = UserRole.CUSTOMER;
@@ -48,6 +51,7 @@ public class User {
         this.role = role;
     }
 
+    //alternative @creationTimestamp
     @PrePersist
     void onCreate() {
         createdAt = LocalDateTime.now();
@@ -60,6 +64,8 @@ public class User {
     public void setEmail(String email) { this.email = email; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public UserRole getRole() { return role; }
     public void setRole(UserRole role) { this.role = role; }
     public LocalDateTime getCreatedAt() { return createdAt; }
