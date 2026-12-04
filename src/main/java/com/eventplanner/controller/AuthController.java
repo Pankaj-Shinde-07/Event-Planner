@@ -1,5 +1,6 @@
 package com.eventplanner.controller;
 
+import com.eventplanner.dto.ForgotPasswordForm;
 import com.eventplanner.dto.LoginForm;
 import com.eventplanner.dto.SignupForm;
 import com.eventplanner.entity.User;
@@ -106,6 +107,36 @@ public class AuthController {
         session.invalidate();
         redirectAttributes.addFlashAttribute("authNotice", "You have been signed out.");
         return "redirect:/";
+    }
+
+    @GetMapping("/forgot-password")
+    public String forgotPasswordPage(Model model) {
+        if (!model.containsAttribute("forgotPasswordForm")) {
+            model.addAttribute("forgotPasswordForm", new ForgotPasswordForm());
+        }
+        return "auth/forgot-password";
+    }
+
+    @PostMapping("/forgot-password")
+    public String resetPassword(@Valid @ModelAttribute("forgotPasswordForm") ForgotPasswordForm form,
+                                BindingResult bindingResult,
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
+        if (form.getNewPassword() != null && form.getConfirmPassword() != null
+                && !form.getNewPassword().equals(form.getConfirmPassword())) {
+            bindingResult.rejectValue("confirmPassword", "password.mismatch", "Passwords do not match.");
+        }
+        if (bindingResult.hasErrors()) {
+            return "auth/forgot-password";
+        }
+        try {
+            authService.resetPassword(form);
+            redirectAttributes.addFlashAttribute("authSuccess", "Password updated successfully! Sign in with your new password.");
+            return "redirect:/login";
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("authError", ex.getMessage());
+            return "auth/forgot-password";
+        }
     }
 
     private String firstNameOf(String fullName) {

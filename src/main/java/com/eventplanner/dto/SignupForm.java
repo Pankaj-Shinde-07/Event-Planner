@@ -20,7 +20,9 @@ public class SignupForm {
     private String phone;
 
     @NotBlank(message = "Please create a password.")
-    @Size(min = 6, max = 100, message = "Password must be at least 6 characters.")
+    @Size(min = 8, max = 100, message = "Password must be at least 8 characters.")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,100}$",
+             message = "Password must include uppercase, lowercase, a number, and a special symbol.")
     private String password;
 
     @NotBlank(message = "Please confirm your password.")

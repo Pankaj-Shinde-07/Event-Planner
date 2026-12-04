@@ -1,11 +1,15 @@
 package com.eventplanner.controller;
 
+import com.eventplanner.entity.User;
 import com.eventplanner.entity.enums.BookingStatus;
+import com.eventplanner.entity.enums.UserRole;
+import com.eventplanner.repository.UserRepository;
 import com.eventplanner.service.BookingService;
 import com.eventplanner.service.DecorationItemService;
 import com.eventplanner.service.EventService;
 import com.eventplanner.service.ReviewService;
 import com.eventplanner.service.ThemeService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,19 +24,27 @@ public class HomeController {
     private final ThemeService themeService;
     private final DecorationItemService decorationItemService;
     private final ReviewService reviewService;
+    private final UserRepository userRepository;
 
     public HomeController(EventService eventService, BookingService bookingService,
                           ThemeService themeService, DecorationItemService decorationItemService,
-                          ReviewService reviewService) {
+                          ReviewService reviewService, UserRepository userRepository) {
         this.eventService = eventService;
         this.bookingService = bookingService;
         this.themeService = themeService;
         this.decorationItemService = decorationItemService;
         this.reviewService = reviewService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/")
-    public String dashboard(Model model) {
+    public String dashboard(HttpSession session, Model model) {
+        if (session.getAttribute(AuthController.SESSION_USER_ID) instanceof Long uid) {
+            User user = userRepository.findById(uid).orElse(null);
+            if (user != null && user.getRole() == UserRole.ADMIN) {
+                return "redirect:/admin/dashboard";
+            }
+        }
         var events = eventService.findAll();
         var bookings = bookingService.findAll();
         var upcomingEvents = events.stream()

@@ -3685,6 +3685,28 @@ body.sidebar-collapsed .mobile-only-brand {
   .booking-timeline { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* ── Dynamic Password Checklist ─────────────────────── */
+.password-checklist {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: #fff9fa;
+  border: 1px solid #ffe4e6;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.password-checklist li.is-valid {
+  color: #047857;
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .password-checklist { grid-template-columns: 1fr; }
+}
+
 /* ── Smooth scroll ──────────────────────────────────── */
 html { scroll-behavior: smooth; }
 
@@ -5211,4 +5233,12 @@ body.gala-night .decor-stage-25d {
 }
 .auth-switch a {
   color: #9F7A38;
+}
+.password-checklist {
+  background: rgba(243, 237, 228, 0.72);
+  border: 1px solid rgba(197, 160, 89, 0.30);
+  color: #57534E;
+}
+.password-checklist li.is-valid {
+  color: #2F6F5E;
 }

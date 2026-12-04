@@ -62,9 +62,9 @@
             </article>
         </section>
 
-        <section class="panel glass-panel" style="margin-bottom:32px;">
-            <div style="padding:18px 22px;border-bottom:1px solid #f1f5f9;">
-                <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;">All Bookings &amp; Decorator Allocation</h2>
+        <section class="panel glass-panel" id="allocations" style="margin-bottom:32px;">
+            <div style="padding:18px 22px;border-bottom:1px solid rgba(197, 160, 89, 0.22);">
+                <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;">Booking Allocations &amp; Status Control</h2>
             </div>
 
             <div class="empty-state" th:if="${#lists.isEmpty(allBookings)}">
@@ -121,8 +121,39 @@
             </div>
         </section>
 
-        <section class="panel">
-            <div style="padding:18px 22px;border-bottom:1px solid #f1f5f9;">
+        <section class="panel glass-panel" id="decorators" style="margin-bottom:32px;">
+            <div style="padding:18px 22px;border-bottom:1px solid rgba(197, 160, 89, 0.22);">
+                <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;">Stylist &amp; Decorator Roster</h2>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Decorator Name</th>
+                            <th>City</th>
+                            <th>Specialty</th>
+                            <th>Contact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="d : ${decorators}">
+                            <td th:text="${'#' + d.id}">#1</td>
+                            <td><strong th:text="${d.fullName}">Aarav Stylists</strong></td>
+                            <td th:text="${d.city != null ? d.city : 'All Cities'}">Pune</td>
+                            <td th:text="${d.specialty != null ? d.specialty : 'General Decor'}">Birthday</td>
+                            <td>
+                                <span th:text="${d.email}">email</span>
+                                <small class="table-subtitle" th:text="${d.phone}">phone</small>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel glass-panel" id="inquiries">
+            <div style="padding:18px 22px;border-bottom:1px solid rgba(197, 160, 89, 0.22);">
                 <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;">Recent Contact Inquiries</h2>
             </div>
             <div class="empty-state compact" th:if="${#lists.isEmpty(inquiries)}">
