@@ -1,19 +1,60 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="topbar" class="topbar">
-    <a class="brand" th:href="@{/}">
-        <span class="brand-mark">E</span>
-        <span>Event Planner<small>Make room for the moment</small></span>
-    </a>
-    <nav class="main-nav" aria-label="Main navigation">
-        <a th:href="@{/}">Overview</a>
-        <a th:href="@{/events}">Events</a>
-        <a th:href="@{/themes}">Themes</a>
-        <a th:href="@{/decorations}">Decorations</a>
-        <a th:href="@{/bookings}">Bookings</a>
-    </nav>
-    <a class="button button-small" th:href="@{/events/new}">+ New event</a>
+<header th:fragment="topbar" class="site-header">
+    <div class="topbar">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+                    <path d="M16 4C11.6 4 8.5 7.4 8.5 11.7C8.5 15.6 11.5 19 15.1 19.6L14 21.8H18L16.9 19.6C20.5 19 23.5 15.6 23.5 11.7C23.5 7.4 20.4 4 16 4Z" fill="url(#brandBalloonGrad)"/>
+                    <path d="M16 21.8C16 24.4 14.5 26 15.5 28.2" stroke="#FFD7A8" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M13 8.5C12.2 9.4 11.8 10.6 11.9 12" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="25.5" cy="6.5" r="1.5" fill="#FDE68A"/>
+                    <circle cx="6.5" cy="9" r="1.2" fill="#F9A8D4"/>
+                    <defs>
+                        <linearGradient id="brandBalloonGrad" x1="8.5" y1="4" x2="23.5" y2="20" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#FF8A65"/>
+                            <stop offset="1" stop-color="#F59E0B"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <strong>Event Planner</strong>
+                <small>Make room for the moment</small>
+            </span>
+        </a>
+
+        <nav id="main-nav" class="main-nav" aria-label="Main navigation">
+            <a th:href="@{/}" data-route="/">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 9.5L10 3.5L17 9.5V16.5C17 17.05 16.55 17.5 16 17.5H12.5V12.5H7.5V17.5H4C3.45 17.5 3 17.05 3 16.5V9.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                <span>Overview</span>
+            </a>
+            <a th:href="@{/events}" data-route="/events">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 2.5V5.5M13.5 2.5V5.5M3 8.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>Events</span>
+            </a>
+            <a th:href="@{/themes}" data-route="/themes">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5L12.1 7.1L17 7.8L13.5 11.3L14.3 16.2L10 13.9L5.7 16.2L6.5 11.3L3 7.8L7.9 7.1L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                <span>Themes</span>
+            </a>
+            <a th:href="@{/decorations}" data-route="/decorations">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5C7 2.5 4.8 4.8 4.8 7.8C4.8 10.6 7.1 13 9.4 13.5L8.6 15H11.4L10.6 13.5C12.9 13 15.2 10.6 15.2 7.8C15.2 4.8 13 2.5 10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 15V18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span>Decorations</span>
+            </a>
+            <a th:href="@{/bookings}" data-route="/bookings">
+                <svg class="nav-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 5.5H15.5C16.3 5.5 17 6.2 17 7V15C17 15.8 16.3 16.5 15.5 16.5H4.5C3.7 16.5 3 15.8 3 15V7C3 6.2 3.7 5.5 4.5 5.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 11L9.3 12.8L13 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Bookings</span>
+            </a>
+        </nav>
+
+        <div class="topbar-actions">
+            <a class="button button-cta button-small" th:href="@{/events/new}">+ New event</a>
+            <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
 </header>
 </body>
 </html>

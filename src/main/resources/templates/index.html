@@ -5,60 +5,156 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Overview | Event Planner</title>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
 <div class="page-shell">
-    <div th:replace="~{fragments/layout :: topbar}"></div>
     <main>
         <section class="hero">
             <div class="hero-copy">
                 <p class="eyebrow">YOUR CELEBRATION, ONE SIMPLE PLAN</p>
                 <h1>Make the day feel<br><em>like yours.</em></h1>
-                <p class="hero-text">Plan an occasion, choose a look, and bring the details together without losing sight of the fun.</p>
-                <a class="button" th:href="@{/events/new}">Plan an event <span aria-hidden="true">→</span></a>
+                <p class="hero-text">Plan an occasion, pick a theme, and layer balloon arches, lighting, and florals into one clear celebration brief.</p>
+                <div class="hero-actions">
+                    <a class="button button-cta" th:href="@{/events/new}">Plan an event <span aria-hidden="true">→</span></a>
+                    <a class="button button-glass" th:href="@{/decorations}">Explore balloon &amp; decor</a>
+                </div>
             </div>
-            <div class="hero-art" aria-label="Celebration decorations illustration" role="img">
-                <div class="sun"></div><div class="balloon balloon-one"></div><div class="balloon balloon-two"></div>
-                <div class="arch"></div><div class="table"></div><div class="flower flower-one">✿</div><div class="flower flower-two">✿</div>
-                <span class="art-note">A little planning.<br>A lot to celebrate.</span>
+            <div class="hero-art" aria-label="Celebration balloon arch and decorations illustration" role="img">
+                <div class="hero-glow"></div>
+                <div class="sparkle sparkle-1">✦</div>
+                <div class="sparkle sparkle-2">✦</div>
+                <div class="sparkle sparkle-3">✿</div>
+                <div class="sun"></div>
+                <div class="balloon balloon-one"></div>
+                <div class="balloon balloon-two"></div>
+                <div class="balloon balloon-three"></div>
+                <div class="balloon balloon-four"></div>
+                <div class="arch"></div>
+                <div class="table"></div>
+                <div class="flower flower-one">✿</div>
+                <div class="flower flower-two">✿</div>
+                <span class="art-note">Balloons, lights &amp; florals.<br>Planned in one place.</span>
             </div>
         </section>
 
         <section class="stats-grid" aria-label="Planner summary">
-            <article class="stat-card"><span class="stat-icon coral">✦</span><div><span class="stat-label">Planned events</span><strong th:text="${eventCount}">0</strong></div></article>
-            <article class="stat-card"><span class="stat-icon green">◷</span><div><span class="stat-label">Booking requests</span><strong th:text="${bookingCount}">0</strong></div></article>
-            <article class="stat-card"><span class="stat-icon yellow">◎</span><div><span class="stat-label">Pending review</span><strong th:text="${pendingBookingCount}">0</strong></div></article>
-            <article class="stat-card"><span class="stat-icon blue">⌂</span><div><span class="stat-label">Ready to explore</span><strong><span th:text="${themeCount}">0</span> <small>themes</small></strong></div></article>
+            <a class="stat-card stat-coral" th:href="@{/events}">
+                <span class="stat-icon coral" aria-hidden="true">✦</span>
+                <div class="stat-body">
+                    <span class="stat-label">Planned events</span>
+                    <strong th:text="${eventCount}">0</strong>
+                    <small class="stat-meta">View schedule →</small>
+                </div>
+            </a>
+            <a class="stat-card stat-green" th:href="@{/bookings}">
+                <span class="stat-icon green" aria-hidden="true">◷</span>
+                <div class="stat-body">
+                    <span class="stat-label">Booking requests</span>
+                    <strong th:text="${bookingCount}">0</strong>
+                    <small class="stat-meta">Track confirmations →</small>
+                </div>
+            </a>
+            <a class="stat-card stat-amber" th:href="@{/bookings}">
+                <span class="stat-icon yellow" aria-hidden="true">◎</span>
+                <div class="stat-body">
+                    <span class="stat-label">Pending review</span>
+                    <strong th:text="${pendingBookingCount}">0</strong>
+                    <small class="stat-meta">Awaiting confirmation →</small>
+                </div>
+            </a>
+            <a class="stat-card stat-indigo" th:href="@{/decorations}">
+                <span class="stat-icon blue" aria-hidden="true">◈</span>
+                <div class="stat-body">
+                    <span class="stat-label">Themes &amp; decor</span>
+                    <strong><span th:text="${themeCount}">0</span> <small>themes</small> · <span th:text="${itemCount}">0</span> <small>items</small></strong>
+                    <small class="stat-meta">Browse catalogue →</small>
+                </div>
+            </a>
         </section>
 
         <section class="section-block">
             <div class="section-heading">
-                <div><p class="eyebrow">KEEP IT MOVING</p><h2>Upcoming events</h2></div>
+                <div>
+                    <p class="eyebrow">KEEP IT MOVING</p>
+                    <h2>Upcoming events</h2>
+                </div>
                 <a class="text-link" th:href="@{/events}">See all events <span aria-hidden="true">→</span></a>
             </div>
+
             <div class="empty-state" th:if="${#lists.isEmpty(upcomingEvents)}">
-                <div class="empty-icon">✳</div><h3>Your next celebration starts here</h3>
-                <p>Create an event brief, then choose a theme and decorations that fit.</p>
-                <a class="button button-outline" th:href="@{/events/new}">Create your first event</a>
+                <div class="empty-icon">✳</div>
+                <h3>Your next celebration starts here</h3>
+                <p>Create an event brief, then choose a theme and balloon or floral decorations that fit.</p>
+                <a class="button button-cta" th:href="@{/events/new}">Create your first event</a>
             </div>
-            <div class="event-list" th:unless="${#lists.isEmpty(upcomingEvents)}">
-                <a class="event-row" th:each="event : ${upcomingEvents}" th:href="@{/events/{id}(id=${event.id})}">
-                    <span class="date-tile"><strong th:text="${#temporals.format(event.eventDate, 'dd')}">20</strong><small th:text="${#temporals.format(event.eventDate, 'MMM')}">NOV</small></span>
-                    <span class="event-row-main"><strong th:text="${event.eventName}">Celebration</strong><small><span th:text="${event.eventType}">Birthday</span> · <span th:text="${event.venue}">Pune</span></small></span>
-                    <span class="event-row-theme" th:text="${event.theme != null ? event.theme.themeName : 'Theme to choose'}">Birthday Spark</span>
-                    <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
-                    <span class="row-arrow" aria-hidden="true">→</span>
+
+            <div class="event-card-grid" th:unless="${#lists.isEmpty(upcomingEvents)}">
+                <a class="dynamic-event-card"
+                   th:each="event : ${upcomingEvents}"
+                   th:href="@{/events/{id}(id=${event.id})}"
+                   th:attr="data-occasion=${#strings.toLowerCase(event.eventType)}">
+                    <div class="event-card-accent"></div>
+                    <div class="event-card-top">
+                        <span class="occasion-chip" th:text="${event.eventType}">Birthday</span>
+                        <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                    </div>
+                    <div class="event-card-head">
+                        <span class="date-tile">
+                            <strong th:text="${#temporals.format(event.eventDate, 'dd')}">20</strong>
+                            <small th:text="${#temporals.format(event.eventDate, 'MMM')}">NOV</small>
+                        </span>
+                        <div class="event-card-titles">
+                            <h3 th:text="${event.eventName}">Celebration</h3>
+                            <p class="event-venue" th:text="${event.venue}">Pune</p>
+                        </div>
+                    </div>
+                    <div class="event-meta-chips">
+                        <span class="meta-chip" th:text="${event.guestCount + ' guests'}">24 guests</span>
+                        <span class="meta-chip" th:text="${'₹ ' + #numbers.formatDecimal(event.budget, 1, 0)}">₹ 10000</span>
+                        <span class="meta-chip countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
+                    </div>
+                    <div class="event-card-footer">
+                        <span class="theme-tag" th:classappend="${event.theme == null ? ' is-unassigned' : ''}"
+                              th:text="${event.theme != null ? 'Theme: ' + event.theme.themeName : 'Theme to choose'}">Birthday Spark</span>
+                        <span class="card-action-link" th:text="${event.status.name() == 'DRAFT' ? 'Plan decor →' : 'Open plan →'}">Open plan →</span>
+                    </div>
                 </a>
             </div>
         </section>
 
         <section class="quick-links">
-            <a class="quick-card" th:href="@{/themes}"><span class="quick-icon">✳</span><span><strong>Browse themes</strong><small>Start with the feeling</small></span><b>→</b></a>
-            <a class="quick-card" th:href="@{/decorations}"><span class="quick-icon green">✿</span><span><strong>Explore decorations</strong><small th:text="${itemCount + ' items to choose from'}">Items to choose from</small></span><b>→</b></a>
-            <a class="quick-card" th:href="@{/bookings}"><span class="quick-icon blue">◷</span><span><strong>Review booking requests</strong><small>Follow each request</small></span><b>→</b></a>
+            <a class="quick-card quick-themes" th:href="@{/themes}">
+                <span class="quick-icon" aria-hidden="true">✳</span>
+                <span>
+                    <strong>Browse celebration themes</strong>
+                    <small th:text="${themeCount + ' curated styles to start with'}">Start with the feeling</small>
+                </span>
+                <b>→</b>
+            </a>
+            <a class="quick-card quick-decor" th:href="@{/decorations}">
+                <span class="quick-icon green" aria-hidden="true">✿</span>
+                <span>
+                    <strong>Balloon &amp; decor catalogue</strong>
+                    <small th:text="${itemCount + ' balloon, lighting & floral options'}">Items to choose from</small>
+                </span>
+                <b>→</b>
+            </a>
+            <a class="quick-card quick-bookings" th:href="@{/bookings}">
+                <span class="quick-icon blue" aria-hidden="true">◷</span>
+                <span>
+                    <strong>Review booking requests</strong>
+                    <small th:text="${pendingBookingCount + ' pending · ' + bookingCount + ' total'}">Follow each request</small>
+                </span>
+                <b>→</b>
+            </a>
         </section>
     </main>
-    <footer class="site-footer"><span>Event Planner</span><span>A simple space to plan meaningful moments.</span></footer>
+    <footer class="site-footer">
+        <span>Event Planner</span>
+        <span>A colorful space to plan meaningful moments.</span>
+    </footer>
 </div>
 </body>
 </html>

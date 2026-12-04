@@ -1,21 +1,120 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${pageTitle} + ' | Event Planner'">Create event</title><link rel="stylesheet" th:href="@{/css/styles.css}"></head>
-<body><div class="page-shell">
-    <div th:replace="~{fragments/layout :: topbar}"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | Event Planner'">Create event</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: topbar}"></div>
+<div class="page-shell">
     <main>
-        <section class="page-heading narrow-heading"><div><p class="eyebrow">START WITH THE DETAILS</p><h1 th:text="${pageTitle}">Create an event</h1><p>We’ll keep the occasion details together while you plan the look.</p></div></section>
+        <section class="page-banner narrow-banner">
+            <div class="page-banner-copy">
+                <a class="banner-back" th:href="${event != null ? '/events/' + event.id : '/events'}">← Back</a>
+                <p class="eyebrow">START WITH THE DETAILS</p>
+                <h1 th:text="${pageTitle}">Create an event</h1>
+                <p>Set the occasion details and pick a starting theme. Next, you’ll customize balloon arches, lighting, and floral decor.</p>
+            </div>
+        </section>
+
+        <ol class="planning-steps narrow-heading" aria-label="Event planning steps">
+            <li class="step-item is-current">
+                <span class="step-num">1</span>
+                <span><strong>Event Brief &amp; Theme</strong><small>Date, venue &amp; style</small></span>
+            </li>
+            <li class="step-item">
+                <span class="step-num">2</span>
+                <span><strong>Balloon &amp; Decor Plan</strong><small>Arches, lights &amp; florals</small></span>
+            </li>
+            <li class="step-item">
+                <span class="step-num">3</span>
+                <span><strong>Booking Request</strong><small>Review &amp; send</small></span>
+            </li>
+        </ol>
+
         <section class="panel form-panel">
             <form method="post" th:action="@{${formAction}}" th:object="${eventForm}" class="form-grid">
-                <div class="field full"><label for="eventName">Event name</label><input id="eventName" type="text" th:field="*{eventName}" placeholder="e.g. Mum's 60th birthday"><small class="field-error" th:errors="*{eventName}"></small></div>
-                <div class="field"><label for="eventType">Occasion</label><select id="eventType" th:field="*{eventType}"><option value="">Choose an occasion</option><option>Birthday</option><option>Anniversary</option><option>Baby Shower</option><option>Naming Ceremony</option><option>Housewarming</option><option>Other Celebration</option></select><small class="field-error" th:errors="*{eventType}"></small></div>
-                <div class="field"><label for="eventDate">Event date</label><input id="eventDate" type="date" th:field="*{eventDate}"><small class="field-error" th:errors="*{eventDate}"></small></div>
-                <div class="field full"><label for="venue">Venue or location</label><input id="venue" type="text" th:field="*{venue}" placeholder="Area, venue or address"><small class="field-error" th:errors="*{venue}"></small></div>
-                <div class="field"><label for="guestCount">Expected guests</label><input id="guestCount" type="number" min="1" th:field="*{guestCount}"><small class="field-error" th:errors="*{guestCount}"></small></div>
-                <div class="field"><label for="budget">Budget (INR)</label><div class="input-prefix"><span>₹</span><input id="budget" type="number" step="0.01" min="0" th:field="*{budget}"></div><small class="field-error" th:errors="*{budget}"></small></div>
-                <div class="field full"><label for="themeId">Starting theme <span class="label-optional">Optional</span></label><select id="themeId" th:field="*{themeId}"><option value="">I’ll choose later</option><option th:each="theme : ${themes}" th:value="${theme.id}" th:text="${theme.themeName}">Birthday Spark</option></select></div>
-                <div class="form-actions full"><a class="button button-quiet" th:href="${event != null ? '/events/' + event.id : '/events'}">Cancel</a><button class="button" type="submit">Save event</button></div>
+                <div class="field full">
+                    <label for="eventName">Event name</label>
+                    <input id="eventName" type="text" th:field="*{eventName}" placeholder="e.g. Mum's 60th birthday">
+                    <small class="field-error" th:errors="*{eventName}"></small>
+                </div>
+                <div class="field">
+                    <label for="eventType">Occasion</label>
+                    <select id="eventType" th:field="*{eventType}">
+                        <option value="">Choose an occasion</option>
+                        <option value="Birthday">Birthday</option>
+                        <option value="Anniversary">Anniversary</option>
+                        <option value="Baby Shower">Baby Shower</option>
+                        <option value="Naming Ceremony">Naming Ceremony</option>
+                        <option value="Housewarming">Housewarming</option>
+                        <option value="Other Celebration">Other Celebration</option>
+                    </select>
+                    <small class="field-error" th:errors="*{eventType}"></small>
+                </div>
+                <div class="field">
+                    <label for="eventDate">Event date</label>
+                    <input id="eventDate" type="date" th:field="*{eventDate}">
+                    <small class="field-error" th:errors="*{eventDate}"></small>
+                </div>
+                <div class="field full">
+                    <label for="venue">Venue or location</label>
+                    <input id="venue" type="text" th:field="*{venue}" placeholder="Area, venue or address">
+                    <small class="field-error" th:errors="*{venue}"></small>
+                </div>
+                <div class="field">
+                    <label for="guestCount">Expected guests</label>
+                    <input id="guestCount" type="number" min="1" th:field="*{guestCount}">
+                    <small class="field-error" th:errors="*{guestCount}"></small>
+                </div>
+                <div class="field">
+                    <label for="budget">Budget (INR)</label>
+                    <div class="input-prefix">
+                        <span>₹</span>
+                        <input id="budget" type="number" step="0.01" min="0" th:field="*{budget}">
+                    </div>
+                    <small class="field-error" th:errors="*{budget}"></small>
+                </div>
+
+                <div class="field full">
+                    <label for="themeId">Starting theme <span class="label-optional">Optional · pick a mood</span></label>
+                    <div class="theme-picker-grid" th:if="${not #lists.isEmpty(themes)}">
+                        <button type="button" class="theme-pick-card" data-theme-id="" aria-pressed="false">
+                            <span class="pick-badge">Flexible</span>
+                            <strong>I’ll choose later</strong>
+                            <small>Start with a blank canvas and pick decorations first.</small>
+                        </button>
+                        <button type="button"
+                                class="theme-pick-card"
+                                th:each="theme,stat : ${themes}"
+                                th:classappend="${' pick-tone-' + (stat.index % 3)}"
+                                th:attr="data-theme-id=${theme.id}"
+                                aria-pressed="false">
+                            <span class="pick-badge" th:text="${'From ₹ ' + #numbers.formatDecimal(theme.basePrice, 1, 0)}">From ₹ 2,500</span>
+                            <strong th:text="${theme.themeName}">Birthday Spark</strong>
+                            <small th:text="${theme.description}">Bright balloons and cheerful colours.</small>
+                        </button>
+                    </div>
+                    <select id="themeId" th:field="*{themeId}" class="theme-select-sync">
+                        <option value="">I’ll choose later</option>
+                        <option th:each="theme : ${themes}" th:value="${theme.id}" th:text="${theme.themeName}">Birthday Spark</option>
+                    </select>
+                </div>
+
+                <div class="form-actions full">
+                    <a class="button button-quiet" th:href="${event != null ? '/events/' + event.id : '/events'}">Cancel</a>
+                    <button class="button button-cta" type="submit">Save &amp; plan decorations →</button>
+                </div>
             </form>
         </section>
     </main>
-</div></body></html>
+    <footer class="site-footer">
+        <span>Event Planner</span>
+        <span>Your brief stays editable until a booking is requested.</span>
+    </footer>
+</div>
+</body>
+</html>
