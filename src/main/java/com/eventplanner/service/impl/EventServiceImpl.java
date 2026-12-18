@@ -48,6 +48,12 @@ public class EventServiceImpl implements EventService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Event> findForUser(Long userId) {
+        return eventRepository.findByUserIdForList(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Event findWithDetails(Long id) {
         return eventRepository.findWithDetailsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("That event could not be found."));
@@ -60,9 +66,11 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public Event create(EventForm form, Long userId) {
-        User owner = (userId != null ? userRepository.findById(userId) : userRepository.findFirstByOrderByIdAsc())
-                .orElseGet(() -> userRepository.findFirstByOrderByIdAsc()
-                        .orElseThrow(() -> new IllegalStateException("The demo customer has not been initialized.")));
+        if (userId == null) {
+            throw new IllegalStateException("Please sign in to create an event.");
+        }
+        User owner = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("Your account could not be found. Please sign in again."));
         Event event = new Event();
         event.setUser(owner);
         applyForm(event, form);

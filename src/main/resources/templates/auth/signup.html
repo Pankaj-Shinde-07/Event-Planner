@@ -10,11 +10,11 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body>
+<body th:classappend="${currentUser == null ? 'guest-landing' : ''}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 
-<div class="page-shell">
+<div class="page-shell auth-page-shell">
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
     <main class="auth-shell">
@@ -77,7 +77,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="phone">Phone <span style="font-weight:400;color:#94a3b8;">(Optional)</span></label>
+                            <label for="phone">Phone <span style="font-weight:400;color:var(--text-light);">(Optional)</span></label>
                             <input id="phone" type="tel" th:field="*{phone}" placeholder="+91 98765 43210" autocomplete="tel" />
                             <small class="field-error" th:errors="*{phone}"></small>
                         </div>

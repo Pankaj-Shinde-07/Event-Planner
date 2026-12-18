@@ -13,6 +13,12 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("select b from Booking b join fetch b.event e left join fetch e.theme left join fetch e.user left join fetch b.assignedDecorator order by b.bookingDate desc")
     List<Booking> findAllForList();
 
+    @Query("select b from Booking b join fetch b.event e left join fetch e.theme left join fetch e.user left join fetch b.assignedDecorator where e.user.id = :userId order by b.bookingDate desc")
+    List<Booking> findByUserIdForList(@Param("userId") Long userId);
+
+    @Query("select b from Booking b join fetch b.event e left join fetch e.user where b.id = :id")
+    Optional<Booking> findWithEventAndUserById(@Param("id") Long id);
+
     @Query("select b from Booking b join fetch b.event e left join fetch e.theme left join fetch e.user left join fetch b.assignedDecorator where b.assignedDecorator.id = :decoratorId order by b.bookingDate desc")
     List<Booking> findByDecoratorIdForList(@Param("decoratorId") Long decoratorId);
 

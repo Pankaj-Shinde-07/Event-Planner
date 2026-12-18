@@ -20,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AuthController {
 
     public static final String SESSION_USER_ID = "loggedInUserId";
+    public static final String SESSION_REDIRECT_AFTER_LOGIN = "redirectAfterLogin";
 
     private final AuthService authService;
 
@@ -52,12 +53,15 @@ public class AuthController {
             session.setAttribute(SESSION_USER_ID, user.getId());
             redirectAttributes.addFlashAttribute("authNotice", "Welcome back, " + firstNameOf(user.getFullName()) + "!");
             if (user.getRole() == UserRole.ADMIN) {
+                session.removeAttribute(SESSION_REDIRECT_AFTER_LOGIN);
                 return "redirect:/admin/dashboard";
             }
             if (user.getRole() == UserRole.DECORATOR) {
+                session.removeAttribute(SESSION_REDIRECT_AFTER_LOGIN);
                 return "redirect:/decorator/dashboard";
             }
-            return "redirect:/";
+            String redirectTarget = consumeSafeRedirect(session);
+            return redirectTarget != null ? "redirect:" + redirectTarget : "redirect:/";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("authError", ex.getMessage());
             return "auth/login";
@@ -93,9 +97,11 @@ public class AuthController {
             session.setAttribute(SESSION_USER_ID, user.getId());
             redirectAttributes.addFlashAttribute("authNotice", "Account created! Welcome to EventPlaner, " + firstNameOf(user.getFullName()) + ".");
             if (user.getRole() == UserRole.DECORATOR) {
+                session.removeAttribute(SESSION_REDIRECT_AFTER_LOGIN);
                 return "redirect:/decorator/dashboard";
             }
-            return "redirect:/";
+            String redirectTarget = consumeSafeRedirect(session);
+            return redirectTarget != null ? "redirect:" + redirectTarget : "redirect:/";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("authError", ex.getMessage());
             return "auth/signup";
@@ -137,6 +143,16 @@ public class AuthController {
             model.addAttribute("authError", ex.getMessage());
             return "auth/forgot-password";
         }
+    }
+
+    private String consumeSafeRedirect(HttpSession session) {
+        Object raw = session.getAttribute(SESSION_REDIRECT_AFTER_LOGIN);
+        session.removeAttribute(SESSION_REDIRECT_AFTER_LOGIN);
+        if (raw instanceof String path && path.startsWith("/") && !path.startsWith("//")
+                && !path.startsWith("/login") && !path.startsWith("/signup")) {
+            return path;
+        }
+        return null;
     }
 
     private String firstNameOf(String fullName) {

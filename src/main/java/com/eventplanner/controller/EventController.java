@@ -1,12 +1,17 @@
 package com.eventplanner.controller;
 
 import com.eventplanner.dto.EventForm;
+import com.eventplanner.entity.Event;
+import com.eventplanner.entity.User;
 import com.eventplanner.entity.enums.PaymentPlan;
+import com.eventplanner.entity.enums.UserRole;
+import com.eventplanner.repository.UserRepository;
 import com.eventplanner.service.BookingService;
 import com.eventplanner.service.DecorationItemService;
 import com.eventplanner.service.EventService;
 import com.eventplanner.service.ReviewService;
 import com.eventplanner.service.ThemeService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -32,20 +37,29 @@ public class EventController {
     private final DecorationItemService decorationItemService;
     private final BookingService bookingService;
     private final ReviewService reviewService;
+    private final UserRepository userRepository;
 
     public EventController(EventService eventService, ThemeService themeService,
                            DecorationItemService decorationItemService, BookingService bookingService,
-                           ReviewService reviewService) {
+                           ReviewService reviewService, UserRepository userRepository) {
         this.eventService = eventService;
         this.themeService = themeService;
         this.decorationItemService = decorationItemService;
         this.bookingService = bookingService;
         this.reviewService = reviewService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("events", eventService.findAll());
+    public String list(HttpSession session, HttpServletRequest request,
+                       RedirectAttributes redirectAttributes, Model model) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            return redirectToLogin(session, request, redirectAttributes);
+        }
+        model.addAttribute("events", user.getRole() == UserRole.ADMIN
+                ? eventService.findAll()
+                : eventService.findForUser(user.getId()));
         return "events/list";
     }
 
@@ -54,7 +68,11 @@ public class EventController {
                              @RequestParam(required = false) String eventType,
                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate eventDate,
                              @RequestParam(required = false) String venue,
-                             Model model) {
+                             HttpSession session, HttpServletRequest request,
+                             RedirectAttributes redirectAttributes, Model model) {
+        if (resolveSessionUser(session) == null) {
+            return redirectToLogin(session, request, redirectAttributes);
+        }
         EventForm eventForm = new EventForm();
         eventForm.setThemeId(themeId);
         if (eventType != null && !eventType.isBlank()) {
@@ -75,21 +93,35 @@ public class EventController {
 
     @PostMapping
     public String create(@Valid @ModelAttribute("eventForm") EventForm eventForm,
-                         BindingResult bindingResult, HttpSession session, Model model) {
+                         BindingResult bindingResult, HttpSession session,
+                         RedirectAttributes redirectAttributes, Model model) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("authInfo", "Please sign in or create an account to plan an event.");
+            return "redirect:/login";
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Create an event");
             model.addAttribute("formAction", "/events");
             addThemes(model);
             return "events/form";
         }
-        Long userId = session.getAttribute(AuthController.SESSION_USER_ID) instanceof Long id ? id : null;
-        var event = eventService.create(eventForm, userId);
+        var event = eventService.create(eventForm, user.getId());
         return "redirect:/events/" + event.getId();
     }
 
     @GetMapping("/{id}")
-    public String details(@PathVariable Long id, Model model) {
-        model.addAttribute("event", eventService.findWithDetails(id));
+    public String details(@PathVariable Long id, HttpSession session, HttpServletRequest request,
+                          RedirectAttributes redirectAttributes, Model model) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            return redirectToLogin(session, request, redirectAttributes);
+        }
+        Event event = eventService.findWithDetails(id);
+        if (!canAccessEvent(event, user)) {
+            return "redirect:/events";
+        }
+        model.addAttribute("event", event);
         model.addAttribute("items", decorationItemService.findActiveItems());
         model.addAttribute("avgRatingByItem", reviewService.getAverageRatings("DECORATION"));
         model.addAttribute("reviewsByItem", reviewService.getReviewsGroupedByTarget("DECORATION"));
@@ -97,8 +129,16 @@ public class EventController {
     }
 
     @GetMapping("/{id}/edit")
-    public String editForm(@PathVariable Long id, Model model) {
+    public String editForm(@PathVariable Long id, HttpSession session, HttpServletRequest request,
+                           RedirectAttributes redirectAttributes, Model model) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            return redirectToLogin(session, request, redirectAttributes);
+        }
         var event = eventService.findWithDetails(id);
+        if (!canAccessEvent(event, user)) {
+            return "redirect:/events";
+        }
         model.addAttribute("eventForm", EventForm.from(event));
         model.addAttribute("pageTitle", "Edit event");
         model.addAttribute("formAction", "/events/" + id + "/edit");
@@ -109,11 +149,21 @@ public class EventController {
 
     @PostMapping("/{id}/edit")
     public String update(@PathVariable Long id, @Valid @ModelAttribute("eventForm") EventForm eventForm,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, HttpSession session,
+                         RedirectAttributes redirectAttributes, Model model) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("authInfo", "Please sign in to update an event.");
+            return "redirect:/login";
+        }
+        Event existing = eventService.findWithDetails(id);
+        if (!canAccessEvent(existing, user)) {
+            return "redirect:/events";
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Edit event");
             model.addAttribute("formAction", "/events/" + id + "/edit");
-            model.addAttribute("event", eventService.findWithDetails(id));
+            model.addAttribute("event", existing);
             addThemes(model);
             return "events/form";
         }
@@ -123,13 +173,31 @@ public class EventController {
 
     @PostMapping("/{id}/decorations")
     public String addDecoration(@PathVariable Long id, @RequestParam Long itemId,
-                                @RequestParam(defaultValue = "1") int quantity) {
+                                @RequestParam(defaultValue = "1") int quantity,
+                                HttpSession session, RedirectAttributes redirectAttributes) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("authInfo", "Please sign in to customize decorations.");
+            return "redirect:/login";
+        }
+        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+            return "redirect:/events";
+        }
         eventService.addDecoration(id, itemId, quantity);
         return "redirect:/events/" + id;
     }
 
     @PostMapping("/{id}/decorations/{decorationId}/remove")
-    public String removeDecoration(@PathVariable Long id, @PathVariable Long decorationId) {
+    public String removeDecoration(@PathVariable Long id, @PathVariable Long decorationId,
+                                   HttpSession session, RedirectAttributes redirectAttributes) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("authInfo", "Please sign in to modify decorations.");
+            return "redirect:/login";
+        }
+        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+            return "redirect:/events";
+        }
         eventService.removeDecoration(id, decorationId);
         return "redirect:/events/" + id;
     }
@@ -137,7 +205,16 @@ public class EventController {
     @PostMapping("/{id}/booking")
     public String requestBooking(@PathVariable Long id,
                                  @RequestParam(defaultValue = "BEFORE_EVENT") PaymentPlan paymentPlan,
+                                 HttpSession session,
                                  RedirectAttributes redirectAttributes) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("authInfo", "Please sign in or create an account to confirm your booking.");
+            return "redirect:/login";
+        }
+        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+            return "redirect:/events";
+        }
         try {
             bookingService.requestBooking(id, paymentPlan);
             return "redirect:/bookings";
@@ -148,9 +225,48 @@ public class EventController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id) {
+    public String delete(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
+        User user = resolveSessionUser(session);
+        if (user == null) {
+            redirectAttributes.addFlashAttribute("authInfo", "Please sign in to delete an event draft.");
+            return "redirect:/login";
+        }
+        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+            return "redirect:/events";
+        }
         eventService.delete(id);
         return "redirect:/events";
+    }
+
+    private User resolveSessionUser(HttpSession session) {
+        Object uid = session.getAttribute(AuthController.SESSION_USER_ID);
+        if (uid instanceof Long id) {
+            return userRepository.findById(id).orElse(null);
+        }
+        return null;
+    }
+
+    private boolean canAccessEvent(Event event, User user) {
+        if (user.getRole() == UserRole.ADMIN) {
+            return true;
+        }
+        if (user.getRole() == UserRole.DECORATOR && event.getBooking() != null
+                && event.getBooking().getAssignedDecorator() != null
+                && event.getBooking().getAssignedDecorator().getId().equals(user.getId())) {
+            return true;
+        }
+        return event.getUser() != null && event.getUser().getId().equals(user.getId());
+    }
+
+    private String redirectToLogin(HttpSession session, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        String target = request.getRequestURI();
+        String query = request.getQueryString();
+        if (query != null && !query.isBlank()) {
+            target = target + "?" + query;
+        }
+        session.setAttribute(AuthController.SESSION_REDIRECT_AFTER_LOGIN, target);
+        redirectAttributes.addFlashAttribute("authInfo", "Please sign in or create an account to plan events and make bookings.");
+        return "redirect:/login";
     }
 
     private void addThemes(Model model) {

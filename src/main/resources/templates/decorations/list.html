@@ -10,7 +10,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body th:attr="data-authenticated=${currentUser != null}">
+<body th:attr="data-authenticated=${currentUser != null}" th:classappend="${currentUser == null ? 'guest-landing' : ''}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 

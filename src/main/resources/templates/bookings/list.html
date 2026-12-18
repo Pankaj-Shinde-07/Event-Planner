@@ -63,7 +63,7 @@
                             <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;margin-top:6px;">
                                 <a th:href="@{/events/{id}(id=${booking.event.id})}" th:text="${booking.event.eventName}">Birthday Gala</a>
                             </h2>
-                            <p style="font-size:13px;color:#64748b;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <p style="font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                                 <span th:text="${'📍 ' + booking.event.venue}">Pune</span>
                                 <span>·</span>
                                 <span th:text="${#temporals.format(booking.event.eventDate, 'dd MMM yyyy')}">25 Nov 2026</span>

@@ -13,6 +13,9 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     @Query("select e from Event e left join fetch e.user left join fetch e.theme left join fetch e.booking order by e.eventDate asc")
     List<Event> findAllForList();
 
+    @Query("select e from Event e left join fetch e.user left join fetch e.theme left join fetch e.booking where e.user.id = :userId order by e.eventDate asc")
+    List<Event> findByUserIdForList(@Param("userId") Long userId);
+
     @Query("select distinct e from Event e left join fetch e.user left join fetch e.theme " +
             "left join fetch e.decorations d left join fetch d.item left join fetch e.booking where e.id = :id")
     Optional<Event> findWithDetailsById(@Param("id") Long id);

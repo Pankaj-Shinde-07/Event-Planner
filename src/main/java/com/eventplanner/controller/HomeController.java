@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 public class HomeController {
@@ -39,14 +40,29 @@ public class HomeController {
 
     @GetMapping("/")
     public String dashboard(HttpSession session, Model model) {
+        User current = null;
         if (session.getAttribute(AuthController.SESSION_USER_ID) instanceof Long uid) {
-            User user = userRepository.findById(uid).orElse(null);
-            if (user != null && user.getRole() == UserRole.ADMIN) {
+            current = userRepository.findById(uid).orElse(null);
+            if (current != null && current.getRole() == UserRole.ADMIN) {
                 return "redirect:/admin/dashboard";
             }
         }
-        var events = eventService.findAll();
-        var bookings = bookingService.findAll();
+
+        model.addAttribute("themeCount", themeService.findActiveThemes().size());
+        model.addAttribute("itemCount", decorationItemService.findActiveItems().size());
+        model.addAttribute("reviewsByTheme", reviewService.getReviewsGroupedByTarget("THEME"));
+        model.addAttribute("avgRatingByTheme", reviewService.getAverageRatings("THEME"));
+
+        if (current == null) {
+            model.addAttribute("eventCount", 0);
+            model.addAttribute("bookingCount", 0);
+            model.addAttribute("pendingBookingCount", 0);
+            model.addAttribute("upcomingEvents", List.of());
+            return "index";
+        }
+
+        var events = eventService.findForUser(current.getId());
+        var bookings = bookingService.findForUser(current.getId());
         var upcomingEvents = events.stream()
                 .filter(event -> !event.getEventDate().isBefore(LocalDate.now()))
                 .limit(4)
@@ -59,11 +75,7 @@ public class HomeController {
         model.addAttribute("bookingCount", bookings.size());
         model.addAttribute("pendingBookingCount", bookings.stream()
                 .filter(booking -> booking.getBookingStatus() == BookingStatus.PENDING).count());
-        model.addAttribute("themeCount", themeService.findActiveThemes().size());
-        model.addAttribute("itemCount", decorationItemService.findActiveItems().size());
         model.addAttribute("upcomingEvents", upcomingEvents);
-        model.addAttribute("reviewsByTheme", reviewService.getReviewsGroupedByTarget("THEME"));
-        model.addAttribute("avgRatingByTheme", reviewService.getAverageRatings("THEME"));
         return "index";
     }
 }

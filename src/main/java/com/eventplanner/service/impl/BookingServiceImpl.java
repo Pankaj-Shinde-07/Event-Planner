@@ -57,8 +57,21 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Booking> findForUser(Long userId) {
+        return bookingRepository.findByUserIdForList(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Booking> findForDecorator(Long decoratorId) {
         return bookingRepository.findByDecoratorIdForList(decoratorId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Booking findById(Long bookingId) {
+        return bookingRepository.findWithEventAndUserById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
     }
 
     @Override
@@ -116,10 +129,12 @@ public class BookingServiceImpl implements BookingService {
         if (venue == null || venue.trim().length() < 2) {
             throw new IllegalArgumentException("Please enter your venue or city.");
         }
+        if (userId == null) {
+            throw new IllegalStateException("Please sign in to make a booking.");
+        }
         int guests = Math.max(1, Math.min(5000, guestCount));
-        User owner = (userId != null ? userRepository.findById(userId) : userRepository.findFirstByOrderByIdAsc())
-                .orElseGet(() -> userRepository.findFirstByOrderByIdAsc()
-                        .orElseThrow(() -> new IllegalStateException("Customer account not initialized.")));
+        User owner = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalStateException("Your account could not be found. Please sign in again."));
 
         Event event = new Event();
         event.setUser(owner);

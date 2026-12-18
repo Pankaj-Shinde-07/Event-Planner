@@ -10,7 +10,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body th:attr="data-authenticated=${currentUser != null}">
+<body th:attr="data-authenticated=${currentUser != null}" th:classappend="${currentUser == null ? 'guest-landing' : ''}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 
@@ -44,8 +44,19 @@
                     From architectural floral installations and candlelight cabanas to curated milestone soirées — reserve master stylists and bespoke environments tailored to your venue.
                 </p>
 
-                <!-- Quick booking strip (Frosted Glassmorphism) -->
-                <form method="get" th:action="@{/events/new}" class="hero-booking-box glass-panel">
+                <!-- Guest Landing CTAs (Before Login) -->
+                <div class="landing-cta-cluster" th:if="${currentUser == null}">
+                    <a class="button button-large button-gold" th:href="@{/signup}">
+                        <span>✦ Start Planning Free</span><span>→</span>
+                    </a>
+                    <a class="button button-outline button-large" th:href="@{/login}">
+                        <span>Sign In</span>
+                    </a>
+                    <a class="see-all-link" th:href="@{/themes}" style="padding-left:6px;">Browse Collections →</a>
+                </div>
+
+                <!-- Authenticated Quick Booking Strip (Signed-in Customers) -->
+                <form method="get" th:action="@{/events/new}" class="hero-booking-box glass-panel" th:if="${currentUser != null}">
                     <div class="booking-box-field">
                         <label for="quickOccasion">Occasion</label>
                         <select id="quickOccasion" name="eventType">
@@ -140,6 +151,34 @@
                     <strong>Transparent Atelier Proposals</strong>
                     <small>Clear, itemized estimates with real-time budget tracking inside your planning studio.</small>
                 </div>
+            </div>
+        </section>
+
+        <!-- ── HOW IT WORKS (LANDING JOURNEY FOR GUESTS) ─ -->
+        <section class="section-block landing-how-it-works" th:if="${currentUser == null}">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">THE ATELIER EXPERIENCE</span>
+                    <h2>How EventPlaner Works</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/signup}">Create your account →</a>
+            </div>
+            <div class="landing-steps-grid">
+                <article class="landing-step-card glass-panel">
+                    <span class="landing-step-num">01</span>
+                    <h3>Create Your Account</h3>
+                    <p>Sign up in seconds as a Host or Stylist to unlock private moodboards, custom event briefs, and instant exact-setup reservations.</p>
+                </article>
+                <article class="landing-step-card glass-panel">
+                    <span class="landing-step-num">02</span>
+                    <h3>Stage Your Celebration</h3>
+                    <p>Pick a curated theme or layer floral arches, marquee lighting, and signage inside our 2.5D planning studio with live budget tracking.</p>
+                </article>
+                <article class="landing-step-card glass-panel">
+                    <span class="landing-step-num">03</span>
+                    <h3>Live Stylist Dispatch</h3>
+                    <p>Choose Before-Event or Post-Event (+7%) settlement and follow your dedicated decorator live from confirmation to setup completion.</p>
+                </article>
             </div>
         </section>
 
@@ -472,6 +511,17 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- ── LANDING FINAL CALL-TO-ACTION (GUESTS ONLY) ─ -->
+        <section class="editorial-cta-band glass-panel" th:if="${currentUser == null}" style="margin-top:44px;">
+            <p class="hero-pill-badge" style="justify-content:center;margin-bottom:12px;">✦ BEGIN YOUR CELEBRATION</p>
+            <h2>Ready to Design an Unforgettable Evening?</h2>
+            <p>Create your free EventPlaner account to customize decor in the 2.5D studio, lock pricing, and track your assigned stylist live.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a class="button button-large button-gold" th:href="@{/signup}">✦ Create Free Account</a>
+                <a class="button button-outline button-large" th:href="@{/login}">Sign In</a>
             </div>
         </section>
     </main>

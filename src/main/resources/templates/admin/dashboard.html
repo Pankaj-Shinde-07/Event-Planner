@@ -106,7 +106,7 @@
                             </td>
                             <td>
                                 <form method="post" th:action="@{/admin/bookings/{id}/assign(id=${b.id})}" style="display:flex;gap:6px;align-items:center;">
-                                    <select name="decoratorId" style="padding:5px 8px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;">
+                                    <select name="decoratorId" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;">
                                         <option th:each="d : ${decorators}"
                                                 th:value="${d.id}"
                                                 th:selected="${b.assignedDecorator != null and b.assignedDecorator.id == d.id}"

@@ -722,6 +722,25 @@
                 });
             }
         });
+        // Auth gate modal for unauthenticated booking attempts
+        var authGateModal = document.querySelector('[data-auth-gate-modal]');
+        if (authGateModal) {
+            if (authGateModal.parentElement !== document.body) {
+                document.body.appendChild(authGateModal);
+            }
+            var authGateClose = authGateModal.querySelector('[data-auth-gate-close]');
+            var authGateItem = authGateModal.querySelector('[data-auth-gate-item]');
+            if (authGateClose) {
+                authGateClose.addEventListener('click', function () { authGateModal.hidden = true; });
+            }
+            authGateModal.addEventListener('click', function (e) {
+                if (e.target === authGateModal) authGateModal.hidden = true;
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') authGateModal.hidden = true;
+            });
+        }
+
         // Direct exact-package booking modal (no customization needed)
         var qbModal = document.querySelector('[data-quick-book-modal]');
         if (qbModal) {
@@ -747,9 +766,20 @@
             document.querySelectorAll('[data-quick-book]').forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
                     e.preventDefault();
+                    var isSignedIn = Boolean(document.querySelector('.header-user-chip'))
+                        || document.body.getAttribute('data-authenticated') === 'true';
+                    var name = btn.getAttribute('data-qb-name') || 'Celebration Package';
+                    if (!isSignedIn) {
+                        if (authGateModal) {
+                            if (authGateItem) authGateItem.textContent = name;
+                            authGateModal.hidden = false;
+                        } else {
+                            window.location.href = '/login';
+                        }
+                        return;
+                    }
                     var type = btn.getAttribute('data-qb-type') || 'THEME';
                     var id = btn.getAttribute('data-qb-id') || '1';
-                    var name = btn.getAttribute('data-qb-name') || 'Celebration Package';
                     var base = parseFloat(btn.getAttribute('data-qb-price') || '2500');
                     var post = Math.round(base * 1.07 * 100) / 100;
 

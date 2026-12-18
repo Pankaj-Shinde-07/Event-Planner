@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface EventService {
     List<Event> findAll();
+    List<Event> findForUser(Long userId);
     Event findWithDetails(Long id);
     Event create(EventForm form);
     Event create(EventForm form, Long userId);

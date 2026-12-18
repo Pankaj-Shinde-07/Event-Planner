@@ -10,11 +10,11 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body>
+<body th:classappend="${currentUser == null ? 'guest-landing' : ''}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 
-<div class="page-shell">
+<div class="page-shell auth-page-shell">
     <div th:replace="~{fragments/layout :: topbar}"></div>
 
     <main class="auth-shell">
@@ -44,6 +44,9 @@
                 <h1>Sign In to EventPlaner</h1>
                 <p class="auth-subtitle">Enter your registered email and password to continue.</p>
 
+                <div class="auth-toast" th:if="${authInfo}" th:text="${'✦ ' + authInfo}" role="status" style="margin-bottom:16px;">
+                    Please sign in to continue.
+                </div>
                 <div class="auth-toast" th:if="${authSuccess}" th:text="${'✨ ' + authSuccess}" role="status" style="margin-bottom:16px;">
                     Password updated!
                 </div>

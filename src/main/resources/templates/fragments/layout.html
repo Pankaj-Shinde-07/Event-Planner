@@ -2,22 +2,31 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- TOP UTILITY HEADER (Pankaj's Exact Structure · Luxury Atelier Styling) -->
-<header th:fragment="announcement" class="top-utility-header" id="mainHeader">
+<!-- TOP UTILITY HEADER (Public Landing Navbar for Guests · App Utility Header when Signed In) -->
+<header th:fragment="announcement" class="top-utility-header" th:classappend="${currentUser == null ? ' public-landing-header' : ''}" id="mainHeader">
     <div class="top-utility-left">
-        <button type="button" class="sidebar-toggle light" data-sidebar-toggle aria-label="Toggle navigation menu" aria-expanded="true">☰</button>
-        <a class="brand mobile-only-brand" th:href="@{/}">
-            <div class="brand-logo-icon" style="width:36px;height:36px;padding:4px;">
+        <button type="button" class="sidebar-toggle light" th:classappend="${currentUser == null ? ' guest-mobile-only' : ''}" data-sidebar-toggle aria-label="Toggle navigation menu" aria-expanded="true">☰</button>
+        <a class="brand" th:classappend="${currentUser != null ? ' mobile-only-brand' : ''}" th:href="@{/}">
+            <div class="brand-logo-icon" style="width:38px;height:38px;padding:4px;">
                 <img th:src="@{/images/logo-mark.svg}" alt="EventPlaner logo" class="brand-logo-img" />
             </div>
             <div class="brand-text">
-                <span class="brand-name" style="font-size:20px;">Event<span>Planer</span></span>
+                <span class="brand-name" style="font-size:21px;">Event<span>Planer</span></span>
                 <span class="brand-tagline" style="font-size:8.5px;">Atelier · Celebrate Life</span>
             </div>
         </a>
     </div>
 
-    <div class="top-search-pill nav-search luxury-search-pill" th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}">
+    <!-- Public Landing Nav (Guests only) -->
+    <nav class="main-nav public-landing-nav" th:if="${currentUser == null}" aria-label="Landing navigation">
+        <a th:href="@{/}"            data-path="/">Home</a>
+        <a th:href="@{/themes}"      data-path="/themes">Collections</a>
+        <a th:href="@{/decorations}" data-path="/decorations">Decor Catalogue</a>
+        <a th:href="@{/contact}"     data-path="/contact">Concierge</a>
+    </nav>
+
+    <!-- App Search / Admin Title (Signed-in Users) -->
+    <div class="top-search-pill nav-search luxury-search-pill" th:if="${currentUser != null and currentUser.role.name() != 'ADMIN'}">
         <input type="text"
                id="animatedSearchInput"
                placeholder="Search for: candlelight cabana"
@@ -34,7 +43,7 @@
     </div>
 
     <div class="top-utility-actions">
-        <a class="header-icon-btn" th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}" th:href="@{/bookings}" title="My Bookings &amp; Reservations" aria-label="Bookings">
+        <a class="header-icon-btn" th:if="${currentUser != null and currentUser.role.name() != 'ADMIN'}" th:href="@{/bookings}" title="My Bookings &amp; Reservations" aria-label="Bookings">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="20" r="1.5"></circle>
                 <circle cx="18" cy="20" r="1.5"></circle>
@@ -42,18 +51,12 @@
             </svg>
         </a>
 
-        <a class="header-icon-btn" th:if="${currentUser == null}" th:href="@{/login}" title="Log In / Sign Up" aria-label="Log In">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-        </a>
         <a class="header-user-chip" th:if="${currentUser != null}" th:href="@{/events}" th:title="${currentUser.fullName}">
             <span class="header-user-dot" th:text="${#strings.substring(currentUser.fullName, 0, 1)}">U</span>
             <span class="hide-sm" th:text="${#strings.arraySplit(currentUser.fullName, ' ')[0]}">User</span>
         </a>
 
-        <!-- Location Modal Trigger (Preserves Pankaj's Full-Page City Modal) -->
+        <!-- Location Modal Trigger -->
         <div class="city-dropdown" data-city-dropdown>
             <button type="button" class="city-picker header-location-btn" aria-haspopup="dialog" aria-expanded="false" title="Select your city">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -154,11 +157,17 @@
                 </div>
             </div>
         </div>
+
+        <!-- Auth Buttons for Guests in Public Landing Header -->
+        <a class="button button-outline button-small hide-sm" th:if="${currentUser == null}" th:href="@{/login}">Sign In</a>
+        <a class="button button-small" th:if="${currentUser == null}" th:href="@{/signup}">
+            <span class="btn-gold-dot" aria-hidden="true">✦</span><span>Get Started</span>
+        </a>
     </div>
 </header>
 
-<!-- LEFT SIDEBAR NAVIGATION (Restored Side Header with Luxury Styling) -->
-<aside th:fragment="topbar" class="app-sidebar luxury-sidebar" id="mainSidebar" aria-label="Sidebar navigation">
+<!-- LEFT SIDEBAR NAVIGATION (App Workspace when Signed In; Mobile Drawer for Guests) -->
+<aside th:fragment="topbar" class="app-sidebar luxury-sidebar" th:classappend="${currentUser == null ? ' guest-mobile-drawer' : ''}" id="mainSidebar" aria-label="Sidebar navigation">
     <div class="sidebar-backdrop" data-sidebar-close hidden></div>
     <div class="sidebar-inner">
         <div class="sidebar-brand-row">
@@ -174,8 +183,11 @@
             <button type="button" class="sidebar-close-btn" data-sidebar-close aria-label="Close menu">×</button>
         </div>
 
-        <a class="button sidebar-cta" th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}" th:href="@{/events/new}">
+        <a class="button sidebar-cta" th:if="${currentUser != null and currentUser.role.name() != 'ADMIN'}" th:href="@{/events/new}">
             <span class="btn-gold-dot" aria-hidden="true">✦</span><span>Plan New Event</span>
+        </a>
+        <a class="button sidebar-cta" th:if="${currentUser == null}" th:href="@{/signup}">
+            <span class="btn-gold-dot" aria-hidden="true">✦</span><span>Get Started Free</span>
         </a>
 
         <!-- Admin-only sidebar navigation -->
@@ -189,8 +201,8 @@
             </nav>
         </th:block>
 
-        <!-- Customer / Decorator sidebar navigation -->
-        <th:block th:if="${currentUser == null or currentUser.role.name() != 'ADMIN'}">
+        <!-- Customer / Decorator sidebar navigation (Signed-in) -->
+        <th:block th:if="${currentUser != null and currentUser.role.name() != 'ADMIN'}">
             <div class="sidebar-section-label">ATELIER NAVIGATION</div>
             <nav class="main-nav" aria-label="Main navigation">
                 <a th:href="@{/}"            data-path="/"            ><span class="nav-glyph">⌂</span> Home</a>
@@ -199,8 +211,19 @@
                 <a th:href="@{/events}"      data-path="/events"      ><span class="nav-glyph">◈</span> My Events</a>
                 <a th:href="@{/bookings}"    data-path="/bookings"    ><span class="nav-glyph">◷</span> Bookings</a>
                 <a th:href="@{/contact}"     data-path="/contact"     ><span class="nav-glyph">✆</span> Contact Concierge</a>
-                <a th:if="${currentUser != null and currentUser.role.name() == 'DECORATOR'}"
+                <a th:if="${currentUser.role.name() == 'DECORATOR'}"
                    th:href="@{/decorator/dashboard}" data-path="/decorator"><span class="nav-glyph">❖</span> Decorator Desk</a>
+            </nav>
+        </th:block>
+
+        <!-- Mobile-only Guest nav -->
+        <th:block th:if="${currentUser == null}">
+            <div class="sidebar-section-label">EXPLORE</div>
+            <nav class="main-nav" aria-label="Guest navigation">
+                <a th:href="@{/}"            data-path="/"            ><span class="nav-glyph">⌂</span> Home</a>
+                <a th:href="@{/themes}"      data-path="/themes"      ><span class="nav-glyph">✦</span> Collections</a>
+                <a th:href="@{/decorations}" data-path="/decorations" ><span class="nav-glyph">✧</span> Decor Catalogue</a>
+                <a th:href="@{/contact}"     data-path="/contact"     ><span class="nav-glyph">✆</span> Concierge</a>
             </nav>
         </th:block>
 
@@ -342,6 +365,26 @@
                     <span>→</span>
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- SIGN-IN REQUIRED AUTH GATE MODAL (Shown when unauthenticated guest clicks Book Exact) -->
+    <div class="city-modal-overlay" data-auth-gate-modal role="dialog" aria-modal="true" aria-labelledby="authGateTitle" hidden>
+        <div class="city-modal-sheet glass-panel" style="max-width:460px;padding:34px 32px;text-align:center;">
+            <button type="button" class="city-modal-close" data-auth-gate-close aria-label="Close sign in prompt">✕</button>
+            <span class="hero-pill-badge" style="margin-bottom:12px;">✦ MEMBER RESERVATION</span>
+            <h2 id="authGateTitle" class="qb-modal-title" style="margin-bottom:8px;">Sign In to Reserve Your Setup</h2>
+            <p class="qb-modal-sub" style="margin-bottom:22px;">
+                To reserve <strong data-auth-gate-item>this curated celebration</strong>, customize decor, and track your assigned stylist live, please sign in or create a free EventPlaner account.
+            </p>
+            <div style="display:grid;gap:10px;">
+                <a class="button button-large button-gold" th:href="@{/login}">
+                    <span>Sign In to Continue</span><span>→</span>
+                </a>
+                <a class="button button-outline button-large" th:href="@{/signup}">
+                    <span>Create Free Account</span>
+                </a>
+            </div>
         </div>
     </div>
 </footer>

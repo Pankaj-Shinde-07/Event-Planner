@@ -100,14 +100,14 @@
                 <div class="field">
                     <label for="budget">Estimated Budget (INR)</label>
                     <div style="position:relative;">
-                        <span style="position:absolute;left:14px;top:12px;color:#94a3b8;font-weight:700;">₹</span>
+                        <span style="position:absolute;left:14px;top:12px;color:var(--text-light);font-weight:700;">₹</span>
                         <input id="budget" type="number" step="0.01" min="0" th:field="*{budget}" style="padding-left:32px;" />
                     </div>
                     <small class="field-error" th:errors="*{budget}"></small>
                 </div>
 
                 <div class="field full">
-                    <label for="themeId">Signature Theme <span style="font-weight:400;color:#94a3b8;">(Optional · pick a mood)</span></label>
+                    <label for="themeId">Signature Theme <span style="font-weight:400;color:var(--text-light);">(Optional · pick a mood)</span></label>
                     <div class="theme-picker-grid" th:if="${not #lists.isEmpty(themes)}">
                         <button type="button" class="theme-pick-card" data-theme-id="" aria-pressed="false">
                             <span class="pick-badge">Flexible</span>
@@ -132,7 +132,7 @@
                     </select>
                 </div>
 
-                <div class="field full" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:18px;border-top:1px solid #f1f5f9;">
+                <div class="field full" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:18px;border-top:1px solid var(--border-light);">
                     <a class="see-all-link" th:href="@{/themes}">← Browse themes first</a>
                     <div style="display:flex;gap:12px;">
                         <a class="button button-quiet" th:if="${event != null}" th:href="@{/events/{id}(id=${event.id})}">Cancel</a>

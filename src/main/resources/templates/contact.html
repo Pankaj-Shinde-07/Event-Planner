@@ -10,7 +10,7 @@
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body>
+<body th:classappend="${currentUser == null ? 'guest-landing' : ''}">
 
 <div th:replace="~{fragments/layout :: announcement}"></div>
 
@@ -138,7 +138,7 @@
                     </div>
 
                     <div class="field">
-                        <label for="eventDate">Tentative Event Date <span style="font-weight:400;color:#94a3b8;">(Optional)</span></label>
+                        <label for="eventDate">Tentative Event Date <span style="font-weight:400;color:var(--text-light);">(Optional)</span></label>
                         <input id="eventDate" type="date" th:field="*{eventDate}" />
                         <small class="field-error" th:errors="*{eventDate}"></small>
                     </div>
@@ -266,7 +266,7 @@
                             <span id="studioHours">🕒 Open Daily · 9:00 AM – 9:00 PM</span>
                             <button type="button" class="mini-action" id="useStudioCityBtn">Use this city</button>
                         </div>
-                        <small id="studioCoverage" style="display:block;margin-top:8px;font-size:11px;color:#64748b;">
+                        <small id="studioCoverage" style="display:block;margin-top:8px;font-size:11px;color:var(--text-muted);">
                             ✓ Covers Pune, PCMC, Baner, Kharadi &amp; Hinjewadi
                         </small>
                     </div>
