@@ -67,33 +67,38 @@
                          th:each="item,stat : ${items}"
                          th:attr="data-category=${item.category}, data-name=${item.itemName}, data-keywords=${item.description}">
                     <div class="card-image-wrap">
-                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon')}"
-                             th:src="@{/images/decorations/balloon-arch.jpg}"
+                        <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                             th:src="${item.imageUrl}"
                              th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
-                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'flower')}"
-                             th:src="@{/images/decorations/fresh-flower-bunches.jpg}"
-                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
-                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'fairy')}"
-                             th:src="@{/images/decorations/fairy-light-strings.jpg}"
-                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
-                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')}"
-                             th:src="@{/images/decorations/led-number-lights.jpg}"
-                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
-                        <img th:if="${#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')}"
-                             th:src="@{/images/decorations/welcome-board.jpg}"
-                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
-                        <img th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon')
-                                     and !#strings.containsIgnoreCase(item.itemName, 'flower')
-                                     and !#strings.containsIgnoreCase(item.itemName, 'fairy')
-                                     and !#strings.containsIgnoreCase(item.itemName, 'led')
-                                     and !#strings.containsIgnoreCase(item.itemName, 'number')
-                                     and !#strings.containsIgnoreCase(item.itemName, 'welcome')
-                                     and !#strings.containsIgnoreCase(item.itemName, 'board')}"
-                             th:src="@{${item.category == 'Lighting' ? '/images/decorations/fairy-light-strings.jpg'
-                                        : (item.category == 'Flowers' ? '/images/decorations/fresh-flower-bunches.jpg'
-                                        : (item.category == 'Signage' ? '/images/decorations/welcome-board.jpg'
-                                        : '/images/decorations/balloon-arch.jpg'))}}"
-                             th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                        <th:block th:if="${item.imageUrl == null or #strings.isEmpty(item.imageUrl)}">
+                            <img th:if="${#strings.containsIgnoreCase(item.itemName, 'balloon')}"
+                                 th:src="@{/images/decorations/balloon-arch.jpg}"
+                                 th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                            <img th:if="${#strings.containsIgnoreCase(item.itemName, 'flower')}"
+                                 th:src="@{/images/decorations/fresh-flower-bunches.jpg}"
+                                 th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                            <img th:if="${#strings.containsIgnoreCase(item.itemName, 'fairy')}"
+                                 th:src="@{/images/decorations/fairy-light-strings.jpg}"
+                                 th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                            <img th:if="${#strings.containsIgnoreCase(item.itemName, 'led') or #strings.containsIgnoreCase(item.itemName, 'number')}"
+                                 th:src="@{/images/decorations/led-number-lights.jpg}"
+                                 th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                            <img th:if="${#strings.containsIgnoreCase(item.itemName, 'welcome') or #strings.containsIgnoreCase(item.itemName, 'board')}"
+                                 th:src="@{/images/decorations/welcome-board.jpg}"
+                                 th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                            <img th:if="${!#strings.containsIgnoreCase(item.itemName, 'balloon')
+                                         and !#strings.containsIgnoreCase(item.itemName, 'flower')
+                                         and !#strings.containsIgnoreCase(item.itemName, 'fairy')
+                                         and !#strings.containsIgnoreCase(item.itemName, 'led')
+                                         and !#strings.containsIgnoreCase(item.itemName, 'number')
+                                         and !#strings.containsIgnoreCase(item.itemName, 'welcome')
+                                         and !#strings.containsIgnoreCase(item.itemName, 'board')}"
+                                 th:src="@{${item.category == 'Lighting' ? '/images/decorations/fairy-light-strings.jpg'
+                                            : (item.category == 'Flowers' ? '/images/decorations/fresh-flower-bunches.jpg'
+                                            : (item.category == 'Signage' ? '/images/decorations/welcome-board.jpg'
+                                            : '/images/decorations/balloon-arch.jpg'))}}"
+                                 th:alt="${item.itemName}" loading="lazy" data-parallax-img="0.06" />
+                        </th:block>
 
                         <span class="badge-tag" th:text="${item.category}">Backdrop</span>
                         <button type="button" class="wishlist-btn" th:attr="data-wishlist-key=${'item-' + item.id}" aria-pressed="false" title="Save item">♡</button>

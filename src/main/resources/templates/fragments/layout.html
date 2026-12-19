@@ -27,9 +27,13 @@
 
     <!-- App Search / Admin Title (Signed-in Users) -->
     <div class="top-search-pill nav-search luxury-search-pill" th:if="${currentUser != null and currentUser.role.name() != 'ADMIN'}">
+        <span class="search-ghost" data-search-ghost aria-hidden="true">
+            <span class="search-ghost-static">Search for:</span>
+            <span class="search-ghost-dynamic" data-search-dynamic>kids birthday</span>
+        </span>
         <input type="text"
                id="animatedSearchInput"
-               placeholder="Search for: candlelight cabana"
+               placeholder=" "
                aria-label="Search celebrations, themes, and decorations" />
         <button type="button" class="top-search-btn" data-search-submit aria-label="Search">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

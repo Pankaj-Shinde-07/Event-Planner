@@ -64,15 +64,23 @@
             <section class="card-grid" style="margin-bottom:44px;">
                 <article class="theme-card glass-panel"
                          th:each="theme,stat : ${themes}"
-                         th:attr="data-name=${theme.themeName}, data-keywords=${theme.themeName + ' ' + (theme.description != null ? theme.description : '')}">
+                         th:attr="data-category=${#strings.containsIgnoreCase(theme.themeName,'birthday') ? 'birthday' : (#strings.containsIgnoreCase(theme.themeName,'anniversary') or #strings.containsIgnoreCase(theme.themeName,'room') ? 'anniversary' : (#strings.containsIgnoreCase(theme.themeName,'haldi') or #strings.containsIgnoreCase(theme.themeName,'sangeet') or #strings.containsIgnoreCase(theme.themeName,'wedding') ? 'haldi' : 'baby'))},
+                                  data-name=${theme.themeName},
+                                  data-keywords=${theme.themeName + ' ' + (theme.description != null ? theme.description : '')}">
                     <div class="card-image-wrap">
-                        <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'birthday')}"
+                        <img th:if="${theme.imageUrl != null and !#strings.isEmpty(theme.imageUrl)}"
+                             th:src="${theme.imageUrl}"
+                             th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${(theme.imageUrl == null or #strings.isEmpty(theme.imageUrl)) and #strings.containsIgnoreCase(theme.themeName, 'birthday')}"
                              th:src="@{/images/themes/birthday-spark.jpg}"
                              th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
-                        <img th:if="${#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
+                        <img th:if="${(theme.imageUrl == null or #strings.isEmpty(theme.imageUrl)) and (#strings.containsIgnoreCase(theme.themeName, 'anniversary') or #strings.containsIgnoreCase(theme.themeName, 'room'))}"
                              th:src="@{/images/themes/elegant-anniversary.jpg}"
                              th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
-                        <img th:if="${!#strings.containsIgnoreCase(theme.themeName, 'birthday') and !#strings.containsIgnoreCase(theme.themeName, 'anniversary')}"
+                        <img th:if="${(theme.imageUrl == null or #strings.isEmpty(theme.imageUrl)) and (#strings.containsIgnoreCase(theme.themeName, 'haldi') or #strings.containsIgnoreCase(theme.themeName, 'sangeet') or #strings.containsIgnoreCase(theme.themeName, 'wedding'))}"
+                             src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80"
+                             th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
+                        <img th:if="${(theme.imageUrl == null or #strings.isEmpty(theme.imageUrl)) and !#strings.containsIgnoreCase(theme.themeName, 'birthday') and !#strings.containsIgnoreCase(theme.themeName, 'anniversary') and !#strings.containsIgnoreCase(theme.themeName, 'room') and !#strings.containsIgnoreCase(theme.themeName, 'haldi') and !#strings.containsIgnoreCase(theme.themeName, 'sangeet') and !#strings.containsIgnoreCase(theme.themeName, 'wedding')}"
                              th:src="@{/images/themes/pastel-welcome.jpg}"
                              th:alt="${theme.themeName}" loading="lazy" data-parallax-img="0.06" />
 

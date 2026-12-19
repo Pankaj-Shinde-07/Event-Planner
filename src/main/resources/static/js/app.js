@@ -98,30 +98,60 @@
                 searchBtn.addEventListener('click', triggerNavSearch);
             }
 
-            // Animated placeholder: static "Search for: " + phrase swap every 1.8s
+            // Static "Search for:" + smooth typing animation only on the dynamic keyword part
+            var searchGhost = document.querySelector('[data-search-ghost]');
+            var searchDynamic = document.querySelector('[data-search-dynamic]');
             var terms = [
-                'candlelight cabana',
-                'sculpted floral arch',
-                'milestone birthday',
+                'kids birthday',
+                'wedding planning',
+                'surprise party',
                 'naming ceremony',
-                'evening fairy lights',
-                'bespoke signage'
+                'magic show',
+                'candlelight cabana'
             ];
             var termIdx = 0;
-            var prefix = 'Search for: ';
-            navSearchInput.setAttribute('placeholder', prefix + terms[0]);
+            var charIdx = terms[0].length;
+            var deleting = false;
+            var pauseTicks = 16;
 
-            setInterval(function () {
-                if (document.activeElement === navSearchInput || navSearchInput.value.length > 0) {
-                    return;
-                }
-                termIdx = (termIdx + 1) % terms.length;
-                navSearchInput.classList.add('is-swapping');
-                setTimeout(function () {
-                    navSearchInput.setAttribute('placeholder', prefix + terms[termIdx]);
-                    navSearchInput.classList.remove('is-swapping');
-                }, 200);
-            }, 1800);
+            function syncGhostVisibility() {
+                if (!searchGhost) return;
+                searchGhost.hidden = navSearchInput.value.length > 0;
+            }
+            navSearchInput.addEventListener('input', syncGhostVisibility);
+            syncGhostVisibility();
+
+            if (searchDynamic) {
+                searchDynamic.textContent = terms[0];
+                setInterval(function () {
+                    if (navSearchInput.value.length > 0) {
+                        return;
+                    }
+                    if (pauseTicks > 0) {
+                        pauseTicks--;
+                        return;
+                    }
+                    var current = terms[termIdx];
+                    if (!deleting) {
+                        if (charIdx < current.length) {
+                            charIdx++;
+                            searchDynamic.textContent = current.slice(0, charIdx);
+                        } else {
+                            deleting = true;
+                            pauseTicks = 18;
+                        }
+                    } else {
+                        if (charIdx > 0) {
+                            charIdx--;
+                            searchDynamic.textContent = current.slice(0, charIdx);
+                        } else {
+                            deleting = false;
+                            termIdx = (termIdx + 1) % terms.length;
+                            pauseTicks = 2;
+                        }
+                    }
+                }, 70);
+            }
         }
 
         // Sticky luxury header elevation on scroll
@@ -409,8 +439,7 @@
 
                 var matchesCat = activeCategory === 'ALL'
                     || cat === targetCat
-                    || (targetCat === 'balloon' && (name.indexOf('balloon') !== -1 || cat === 'backdrop'))
-                    || haystack.indexOf(targetCat) !== -1;
+                    || (targetCat === 'balloon' && cat === 'backdrop');
 
                 var matchesQuery = !query || haystack.indexOf(query) !== -1;
                 var show = matchesCat && matchesQuery;
@@ -423,17 +452,26 @@
             }
         }
 
+        function selectCategory(catVal) {
+            activeCategory = catVal || 'ALL';
+            filterBtns.forEach(function (b) {
+                var isCurrent = (b.getAttribute('data-filter-category') || '').toLowerCase() === activeCategory.toLowerCase();
+                b.classList.toggle('is-active', isCurrent);
+                b.classList.toggle('active', isCurrent);
+            });
+            applyFilter();
+        }
+
         filterBtns.forEach(function (btn) {
             btn.addEventListener('click', function () {
-                activeCategory = btn.getAttribute('data-filter-category') || 'ALL';
-                filterBtns.forEach(function (b) {
-                    var isCurrent = b === btn;
-                    b.classList.toggle('is-active', isCurrent);
-                    b.classList.toggle('active', isCurrent);
-                });
-                applyFilter();
+                selectCategory(btn.getAttribute('data-filter-category') || 'ALL');
             });
         });
+
+        var urlCat = new URLSearchParams(window.location.search).get('category');
+        if (urlCat) {
+            selectCategory(urlCat);
+        }
 
         if (searchInput) {
             searchInput.addEventListener('input', applyFilter);
