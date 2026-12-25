@@ -4,6 +4,15 @@
 
 <!-- TOP UTILITY HEADER (Public Landing Navbar for Guests · App Utility Header when Signed In) -->
 <header th:fragment="announcement" class="top-utility-header" th:classappend="${currentUser == null ? ' public-landing-header' : ''}" id="mainHeader">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('eventplaner_lighting') === 'night') {
+                    document.body.classList.add('gala-night');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <div class="top-utility-left">
         <button type="button" class="sidebar-toggle light" th:classappend="${currentUser == null ? ' guest-mobile-only' : ''}" data-sidebar-toggle aria-label="Toggle navigation menu" aria-expanded="true">☰</button>
         <a class="brand" th:classappend="${currentUser != null ? ' mobile-only-brand' : ''}" th:href="@{/}">
@@ -47,6 +56,23 @@
     </div>
 
     <div class="top-utility-actions">
+        <button type="button" class="header-icon-btn theme-icon-toggle" data-theme-toggle aria-label="Toggle dark mode" aria-pressed="false" title="Candlelight Gala">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <line x1="12" y1="2.5" x2="12" y2="5"></line>
+                <line x1="12" y1="19" x2="12" y2="21.5"></line>
+                <line x1="4.9" y1="4.9" x2="6.7" y2="6.7"></line>
+                <line x1="17.3" y1="17.3" x2="19.1" y2="19.1"></line>
+                <line x1="2.5" y1="12" x2="5" y2="12"></line>
+                <line x1="19" y1="12" x2="21.5" y2="12"></line>
+                <line x1="4.9" y1="19.1" x2="6.7" y2="17.3"></line>
+                <line x1="17.3" y1="6.7" x2="19.1" y2="4.9"></line>
+            </svg>
+        </button>
+
         <a class="header-icon-btn" th:if="${currentUser != null and currentUser.role.name() != 'ADMIN'}" th:href="@{/bookings}" title="My Bookings &amp; Reservations" aria-label="Bookings">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="20" r="1.5"></circle>
@@ -265,6 +291,28 @@
                     <h3>Event<span>Planer</span></h3>
                 </div>
                 <p>India's luxury celebration studio. We craft bespoke milestones, candlelight soirées, and couture floral &amp; balloon installations with dedicated on-site stylists.</p>
+                <div class="footer-social-row" aria-label="Social links">
+                    <a class="footer-social-link" th:href="@{/contact}" aria-label="Instagram" title="Instagram">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"></circle>
+                        </svg>
+                    </a>
+                    <a class="footer-social-link" th:href="@{/contact}" aria-label="Pinterest" title="Pinterest">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9.5"></circle>
+                            <path d="M9.5 19l1.5-6"></path>
+                            <path d="M10.2 13.5c-1-1.2-.8-3.8 1.2-4.8 2-1 4.2.2 4.1 2.4-.1 2.3-1.7 3.7-3.3 3.2"></path>
+                        </svg>
+                    </a>
+                    <a class="footer-social-link" th:href="@{/contact}" aria-label="Email Concierge" title="Email Concierge">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <polyline points="3 7 12 13 21 7"></polyline>
+                        </svg>
+                    </a>
+                </div>
             </div>
             <div class="footer-col">
                 <h4>Curated Occasions</h4>

@@ -984,12 +984,18 @@
     }
 
     function initLightingToggle() {
+        var iconToggles = document.querySelectorAll('[data-theme-toggle]');
         var buttons = document.querySelectorAll('[data-lighting-toggle]');
-        if (!buttons.length) return;
 
         function applyMode(mode, persist) {
             var isNight = mode === 'night';
             document.body.classList.toggle('gala-night', isNight);
+            iconToggles.forEach(function (btn) {
+                btn.classList.toggle('is-night', isNight);
+                btn.setAttribute('aria-pressed', String(isNight));
+                btn.setAttribute('title', isNight ? 'Switch to Daylight' : 'Switch to Candlelight Gala');
+                btn.setAttribute('aria-label', isNight ? 'Switch to light theme' : 'Switch to dark theme');
+            });
             buttons.forEach(function (btn) {
                 var active = btn.getAttribute('data-lighting-toggle') === mode;
                 btn.classList.toggle('is-active', active);
@@ -1004,14 +1010,23 @@
             }
         }
 
+        var initialMode = document.body.classList.contains('gala-night') ? 'night' : 'day';
         try {
             var savedMode = localStorage.getItem('eventplaner_lighting');
             if (savedMode === 'night' || savedMode === 'day') {
-                applyMode(savedMode, false);
+                initialMode = savedMode;
             }
         } catch (err) {
             // Ignore storage restrictions
         }
+        applyMode(initialMode, false);
+
+        iconToggles.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var next = document.body.classList.contains('gala-night') ? 'day' : 'night';
+                applyMode(next, true);
+            });
+        });
 
         buttons.forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -1049,6 +1064,25 @@
         update();
     }
 
+    function initScrollReveal() {
+        var targets = document.querySelectorAll('.reveal-on-scroll');
+        if (!targets.length) return;
+        if (!('IntersectionObserver' in window) ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            targets.forEach(function (el) { el.classList.add('is-visible'); });
+            return;
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        targets.forEach(function (el) { observer.observe(el); });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initNavbar();
         initAuthControls();
@@ -1064,5 +1098,6 @@
         initLuxuryBokehCanvas();
         initLightingToggle();
         initScrollParallax();
+        initScrollReveal();
     });
 })();

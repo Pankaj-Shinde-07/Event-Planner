@@ -35,14 +35,6 @@
                 </p>
             </div>
             <div class="detail-actions">
-                <div class="lighting-toggle-group" role="group" aria-label="Studio lighting atmosphere">
-                    <button type="button" class="lighting-toggle-btn is-active" data-lighting-toggle="day" aria-pressed="true">
-                        <span>☀</span><span>Daylight Garden</span>
-                    </button>
-                    <button type="button" class="lighting-toggle-btn" data-lighting-toggle="night" aria-pressed="false">
-                        <span>☾</span><span>Candlelight Gala</span>
-                    </button>
-                </div>
                 <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
                 <a class="button button-outline button-small" th:if="${event.booking == null}" th:href="@{/events/{id}/edit(id=${event.id})}">Edit Details</a>
                 <form th:if="${event.booking == null}" method="post" th:action="@{/events/{id}/delete(id=${event.id})}" onsubmit="return confirm('Delete this event draft?')">
