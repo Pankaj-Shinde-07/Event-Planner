@@ -6589,3 +6589,230 @@ body.gala-night .payment-pill {
 body.gala-night .ambient-glow-amber {
   background: radial-gradient(circle, rgba(184, 91, 111, 0.16) 0%, transparent 72%);
 }
+
+/* 13. City Modal — Translucent Landmark Photo Cards & Scrollable Grid (No Emojis / No View All) */
+.city-modal-sheet {
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 32px 26px;
+}
+.city-modal-head {
+  text-align: center;
+  margin-bottom: 18px;
+  flex-shrink: 0;
+}
+.city-modal-head .city-modal-title {
+  margin-bottom: 4px;
+}
+.city-modal-sub {
+  font-size: 12.5px;
+  color: #7C5563;
+  letter-spacing: 0.02em;
+}
+body.gala-night .city-modal-sub {
+  color: #B9AC9C;
+}
+.city-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  overflow-y: auto;
+  max-height: min(60vh, 510px);
+  padding: 4px 6px 6px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 91, 111, 0.45) transparent;
+}
+.city-cards-grid::-webkit-scrollbar {
+  width: 6px;
+}
+.city-cards-grid::-webkit-scrollbar-thumb {
+  background: rgba(184, 91, 111, 0.45);
+  border-radius: 9999px;
+}
+
+.city-tile-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 98px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--city-border, rgba(197, 160, 89, 0.34));
+  background: var(--city-base, #FFFCF9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+}
+.city-tile-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  z-index: 0;
+  filter: saturate(1.1) contrast(1.03);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+}
+.city-tile-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--city-scrim, linear-gradient(155deg, rgba(255, 250, 245, 0.72) 0%, rgba(246, 236, 226, 0.76) 100%));
+  transition: background 0.3s ease;
+}
+.city-tile-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.city-tile-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--city-ink, #4A2B36);
+  text-shadow: 0 1px 8px rgba(255, 252, 249, 0.85);
+}
+.city-tile-landmark {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--city-sub, #6E4E59);
+  opacity: 0.92;
+}
+
+/* Color accents across city tiles */
+.city-tile-card.tone-rose {
+  --city-ink: #A33852;
+  --city-sub: #7A3E4E;
+  --city-border: rgba(184, 91, 111, 0.38);
+  --city-scrim: linear-gradient(155deg, rgba(255, 241, 243, 0.72) 0%, rgba(252, 224, 229, 0.76) 100%);
+}
+.city-tile-card.tone-ocean {
+  --city-ink: #1F547D;
+  --city-sub: #355B7A;
+  --city-border: rgba(53, 91, 122, 0.34);
+  --city-scrim: linear-gradient(155deg, rgba(240, 248, 255, 0.72) 0%, rgba(224, 238, 249, 0.76) 100%);
+}
+.city-tile-card.tone-emerald {
+  --city-ink: #1F6351;
+  --city-sub: #2E6153;
+  --city-border: rgba(47, 111, 94, 0.34);
+  --city-scrim: linear-gradient(155deg, rgba(239, 250, 246, 0.72) 0%, rgba(221, 241, 233, 0.76) 100%);
+}
+.city-tile-card.tone-amber {
+  --city-ink: #9A5519;
+  --city-sub: #754E2A;
+  --city-border: rgba(178, 106, 43, 0.36);
+  --city-scrim: linear-gradient(155deg, rgba(255, 248, 238, 0.72) 0%, rgba(251, 234, 212, 0.76) 100%);
+}
+.city-tile-card.tone-plum {
+  --city-ink: #5E347A;
+  --city-sub: #5B406E;
+  --city-border: rgba(107, 63, 160, 0.34);
+  --city-scrim: linear-gradient(155deg, rgba(248, 242, 254, 0.72) 0%, rgba(235, 223, 247, 0.76) 100%);
+}
+.city-tile-card.tone-coral {
+  --city-ink: #A8414C;
+  --city-sub: #784249;
+  --city-border: rgba(184, 77, 86, 0.36);
+  --city-scrim: linear-gradient(155deg, rgba(255, 243, 241, 0.72) 0%, rgba(252, 227, 222, 0.76) 100%);
+}
+
+.city-tile-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--city-ink, #B85B6F);
+  box-shadow: 0 12px 24px -10px rgba(74, 43, 54, 0.24);
+}
+.city-tile-card:hover .city-tile-bg {
+  transform: scale(1.07);
+  opacity: 0.46;
+}
+.city-tile-card:hover::before {
+  opacity: 0.90;
+}
+
+body:not(.gala-night) .city-tile-card.is-selected,
+body.gala-night .city-tile-card.is-selected,
+.city-tile-card.is-selected {
+  border: 2px solid #C5A059;
+  background: #361F28;
+  box-shadow: 0 14px 28px -10px rgba(74, 43, 54, 0.45), 0 0 0 3px rgba(197, 160, 89, 0.26);
+}
+.city-tile-card.is-selected .city-tile-bg {
+  opacity: 0.56;
+  transform: scale(1.04);
+}
+.city-tile-card.is-selected::before {
+  background: linear-gradient(155deg, rgba(74, 34, 48, 0.72) 0%, rgba(124, 52, 72, 0.66) 100%);
+}
+.city-tile-card.is-selected .city-tile-name {
+  color: #FFF7EE;
+  text-shadow: 0 2px 10px rgba(20, 10, 14, 0.65);
+}
+.city-tile-card.is-selected .city-tile-landmark {
+  color: #F2D6B3;
+}
+
+/* Night mode support for landmark city tiles */
+body.gala-night .city-tile-card {
+  background: #1B1613;
+  border-color: rgba(197, 160, 89, 0.30);
+}
+body.gala-night .city-tile-bg {
+  opacity: 0.42;
+}
+body.gala-night .city-tile-card::before {
+  background: linear-gradient(155deg, rgba(22, 18, 15, 0.72) 0%, rgba(34, 26, 22, 0.68) 100%);
+}
+body.gala-night .city-tile-card.tone-rose .city-tile-name   { color: #F7B3C2; }
+body.gala-night .city-tile-card.tone-ocean .city-tile-name  { color: #A6D4FA; }
+body.gala-night .city-tile-card.tone-emerald .city-tile-name{ color: #9EE2CC; }
+body.gala-night .city-tile-card.tone-amber .city-tile-name  { color: #F7CC8F; }
+body.gala-night .city-tile-card.tone-plum .city-tile-name   { color: #D9BEF7; }
+body.gala-night .city-tile-card.tone-coral .city-tile-name  { color: #F9B8B2; }
+body.gala-night .city-tile-name {
+  text-shadow: 0 2px 10px rgba(10, 8, 6, 0.85);
+}
+body.gala-night .city-tile-landmark {
+  color: #D2C8BA;
+}
+body.gala-night .city-tile-card:hover {
+  border-color: #DFC081;
+}
+body.gala-night .city-tile-card:hover .city-tile-bg {
+  opacity: 0.54;
+}
+
+@media (max-width: 900px) {
+  .city-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .city-modal-sheet {
+    padding: 22px 16px 18px;
+  }
+  .city-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-height: 64vh;
+  }
+  .city-tile-card {
+    min-height: 84px;
+    padding: 12px 10px;
+  }
+  .city-tile-name {
+    font-size: 17px;
+  }
+}

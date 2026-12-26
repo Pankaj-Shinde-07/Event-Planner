@@ -171,8 +171,6 @@
                 document.body.appendChild(cityModal);
             }
             var cityClose = cityModal ? cityModal.querySelector('[data-city-close]') : null;
-            var viewAllBtn = cityModal ? cityModal.querySelector('[data-view-all-cities]') : null;
-            var extraGrid = cityModal ? cityModal.querySelector('[data-city-extra]') : null;
             var cityLabel = cityDropdown.querySelector('[data-city-label]');
             var cityOptions = cityModal ? cityModal.querySelectorAll('[data-city-option]') : document.querySelectorAll('[data-city-option]');
             var quickCity = document.getElementById('quickCity');
@@ -244,14 +242,6 @@
                         closeModal();
                     });
                 });
-
-                if (viewAllBtn && extraGrid) {
-                    viewAllBtn.addEventListener('click', function () {
-                        var showing = !extraGrid.hidden;
-                        extraGrid.hidden = showing;
-                        viewAllBtn.textContent = showing ? 'View All Cities ↓' : 'Show Fewer Cities ↑';
-                    });
-                }
 
                 document.addEventListener('keydown', function (e) {
                     if (e.key === 'Escape') {

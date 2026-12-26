@@ -97,92 +97,156 @@
                 <small class="city-caret">▾</small>
             </button>
 
-            <!-- SELECT YOUR CITY Modal -->
+            <!-- SELECT YOUR CITY Modal (Scrollable Grid · Landmark Translucent Photos · No Emojis / No View All) -->
             <div class="city-modal-overlay" data-city-modal role="dialog" aria-modal="true" aria-labelledby="cityModalTitle" hidden>
                 <div class="city-modal-sheet glass-panel">
                     <button type="button" class="city-modal-close" data-city-close aria-label="Close city selector">✕</button>
-                    <h2 id="cityModalTitle" class="city-modal-title">SELECT YOUR CITY</h2>
+                    <div class="city-modal-head">
+                        <h2 id="cityModalTitle" class="city-modal-title">SELECT YOUR CITY</h2>
+                        <p class="city-modal-sub">Scroll to pick your celebration studio location</p>
+                    </div>
 
                     <div class="city-cards-grid">
-                        <button type="button" class="city-tile-card" data-city-option="Bangalore">
-                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
-                            <span>Bangalore</span>
+                        <button type="button" class="city-tile-card tone-emerald" data-city-option="Bangalore">
+                            <img class="city-tile-bg" th:src="@{/images/cities/bangalore.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Bangalore</span>
+                                <small class="city-tile-landmark">Vidhana Soudha</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Mumbai">
-                            <span class="city-tile-icon" aria-hidden="true">⛩️</span>
-                            <span>Mumbai</span>
+                        <button type="button" class="city-tile-card tone-ocean" data-city-option="Mumbai">
+                            <img class="city-tile-bg" th:src="@{/images/cities/mumbai.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Mumbai</span>
+                                <small class="city-tile-landmark">Gateway of India</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Chennai">
-                            <span class="city-tile-icon" aria-hidden="true">🕌</span>
-                            <span>Chennai</span>
+                        <button type="button" class="city-tile-card tone-coral" data-city-option="Chennai">
+                            <img class="city-tile-bg" th:src="@{/images/cities/chennai.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Chennai</span>
+                                <small class="city-tile-landmark">Chennai Central</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Hyderabad">
-                            <span class="city-tile-icon" aria-hidden="true">🏰</span>
-                            <span>Hyderabad</span>
+                        <button type="button" class="city-tile-card tone-amber" data-city-option="Hyderabad">
+                            <img class="city-tile-bg" th:src="@{/images/cities/hyderabad.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Hyderabad</span>
+                                <small class="city-tile-landmark">Charminar</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Delhi">
-                            <span class="city-tile-icon" aria-hidden="true">🗼</span>
-                            <span>Delhi</span>
+                        <button type="button" class="city-tile-card tone-rose" data-city-option="Delhi">
+                            <img class="city-tile-bg" th:src="@{/images/cities/delhi.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Delhi</span>
+                                <small class="city-tile-landmark">India Gate</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Ahmedabad">
-                            <span class="city-tile-icon" aria-hidden="true">🕌</span>
-                            <span>Ahmedabad</span>
+                        <button type="button" class="city-tile-card tone-plum" data-city-option="Ahmedabad">
+                            <img class="city-tile-bg" th:src="@{/images/cities/ahmedabad.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Ahmedabad</span>
+                                <small class="city-tile-landmark">Adalaj Stepwell</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Faridabad">
-                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
-                            <span>Faridabad</span>
+                        <button type="button" class="city-tile-card tone-amber" data-city-option="Faridabad">
+                            <img class="city-tile-bg" th:src="@{/images/cities/faridabad.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Faridabad</span>
+                                <small class="city-tile-landmark">Surajkund</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Ghaziabad">
-                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
-                            <span>Ghaziabad</span>
+                        <button type="button" class="city-tile-card tone-ocean" data-city-option="Ghaziabad">
+                            <img class="city-tile-bg" th:src="@{/images/cities/ghaziabad.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Ghaziabad</span>
+                                <small class="city-tile-landmark">Indirapuram</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Gurgaon">
-                            <span class="city-tile-icon" aria-hidden="true">🏙️</span>
-                            <span>Gurgaon</span>
+                        <button type="button" class="city-tile-card tone-plum" data-city-option="Gurgaon">
+                            <img class="city-tile-bg" th:src="@{/images/cities/gurgaon.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Gurgaon</span>
+                                <small class="city-tile-landmark">DLF Cyber City</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Jaipur">
-                            <span class="city-tile-icon" aria-hidden="true">🏰</span>
-                            <span>Jaipur</span>
+                        <button type="button" class="city-tile-card tone-rose" data-city-option="Jaipur">
+                            <img class="city-tile-bg" th:src="@{/images/cities/jaipur.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Jaipur</span>
+                                <small class="city-tile-landmark">Hawa Mahal</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Kolkata">
-                            <span class="city-tile-icon" aria-hidden="true">🏛️</span>
-                            <span>Kolkata</span>
+                        <button type="button" class="city-tile-card tone-emerald" data-city-option="Kolkata">
+                            <img class="city-tile-bg" th:src="@{/images/cities/kolkata.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Kolkata</span>
+                                <small class="city-tile-landmark">Victoria Memorial</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Lucknow">
-                            <span class="city-tile-icon" aria-hidden="true">🕌</span>
-                            <span>Lucknow</span>
+                        <button type="button" class="city-tile-card tone-coral" data-city-option="Lucknow">
+                            <img class="city-tile-bg" th:src="@{/images/cities/lucknow.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Lucknow</span>
+                                <small class="city-tile-landmark">Rumi Darwaza</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Mangalore">
-                            <span class="city-tile-icon" aria-hidden="true">🌴</span>
-                            <span>Mangalore</span>
+                        <button type="button" class="city-tile-card tone-ocean" data-city-option="Mangalore">
+                            <img class="city-tile-bg" th:src="@{/images/cities/mangalore.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Mangalore</span>
+                                <small class="city-tile-landmark">Coastal Skyline</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Mysore">
-                            <span class="city-tile-icon" aria-hidden="true">🏯</span>
-                            <span>Mysore</span>
+                        <button type="button" class="city-tile-card tone-amber" data-city-option="Mysore">
+                            <img class="city-tile-bg" th:src="@{/images/cities/mysore.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Mysore</span>
+                                <small class="city-tile-landmark">Mysore Palace</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Noida">
-                            <span class="city-tile-icon" aria-hidden="true">🌉</span>
-                            <span>Noida</span>
+                        <button type="button" class="city-tile-card tone-emerald" data-city-option="Noida">
+                            <img class="city-tile-bg" th:src="@{/images/cities/noida.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Noida</span>
+                                <small class="city-tile-landmark">Prerna Sthal</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card is-selected" data-city-option="Pune">
-                            <span class="city-tile-icon" aria-hidden="true">🏰</span>
-                            <span>Pune</span>
+                        <button type="button" class="city-tile-card tone-rose is-selected" data-city-option="Pune">
+                            <img class="city-tile-bg" th:src="@{/images/cities/pune.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Pune</span>
+                                <small class="city-tile-landmark">Shaniwar Wada</small>
+                            </span>
                         </button>
-                        <button type="button" class="city-tile-card" data-city-option="Thane">
-                            <span class="city-tile-icon" aria-hidden="true">🏙️</span>
-                            <span>Thane</span>
+                        <button type="button" class="city-tile-card tone-plum" data-city-option="Thane">
+                            <img class="city-tile-bg" th:src="@{/images/cities/thane.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Thane</span>
+                                <small class="city-tile-landmark">Hiranandani Skyline</small>
+                            </span>
                         </button>
-                    </div>
-
-                    <div class="city-extra-grid" data-city-extra hidden>
-                        <button type="button" class="city-tile-card" data-city-option="Nagpur"><span class="city-tile-icon">🍊</span><span>Nagpur</span></button>
-                        <button type="button" class="city-tile-card" data-city-option="Indore"><span class="city-tile-icon">🏛️</span><span>Indore</span></button>
-                        <button type="button" class="city-tile-card" data-city-option="Surat"><span class="city-tile-icon">💎</span><span>Surat</span></button>
-                        <button type="button" class="city-tile-card" data-city-option="Kochi"><span class="city-tile-icon">🌴</span><span>Kochi</span></button>
-                    </div>
-
-                    <div class="city-modal-footer">
-                        <button type="button" class="view-all-cities-btn" data-view-all-cities>View All Cities ↓</button>
+                        <button type="button" class="city-tile-card tone-coral" data-city-option="Nagpur">
+                            <img class="city-tile-bg" th:src="@{/images/cities/nagpur.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Nagpur</span>
+                                <small class="city-tile-landmark">Deekshabhoomi</small>
+                            </span>
+                        </button>
+                        <button type="button" class="city-tile-card tone-amber" data-city-option="Indore">
+                            <img class="city-tile-bg" th:src="@{/images/cities/indore.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Indore</span>
+                                <small class="city-tile-landmark">Rajwada Palace</small>
+                            </span>
+                        </button>
+                        <button type="button" class="city-tile-card tone-ocean" data-city-option="Surat">
+                            <img class="city-tile-bg" th:src="@{/images/cities/surat.jpg}" alt="" loading="lazy" />
+                            <span class="city-tile-content">
+                                <span class="city-tile-name">Surat</span>
+                                <small class="city-tile-landmark">Surat Castle</small>
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
