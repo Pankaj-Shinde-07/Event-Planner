@@ -3,86 +3,638 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Explore event styling collections, plan a celebration and coordinate your decorator with EventPlaner.">
-    <title>EventPlaner | Celebration Studio</title>
+    <title>EventPlaner | Couture Celebration &amp; Event Decoration Atelier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
-    <link rel="stylesheet" th:href="@{/css/studio.css}">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="studio-header">
-    <div class="studio-nav wrap">
-        <a class="studio-brand" th:href="@{/}">
-            <img th:src="@{/images/logo-mark.svg}" alt="" width="40" height="40">
-            <span>EventPlaner<small>Celebration studio</small></span>
-        </a>
-        <nav aria-label="Main navigation" class="studio-links">
-            <a th:href="@{/themes}">Collections</a>
-            <a th:href="@{/decorations}">Decor catalogue</a>
-            <a th:href="@{/contact}">Contact</a>
-            <a th:if="${currentUser != null and currentUser.role.name() == 'CUSTOMER'}" th:href="@{/events}">My events</a>
-            <a th:if="${currentUser != null and currentUser.role.name() == 'CUSTOMER'}" th:href="@{/bookings}">Bookings</a>
-            <a th:if="${currentUser != null and currentUser.role.name() == 'DECORATOR'}" th:href="@{/decorator/dashboard}">Workspace</a>
-            <a th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}" th:href="@{/admin/dashboard}">Console</a>
-        </nav>
-        <div class="studio-account">
-            <a th:if="${currentUser == null}" th:href="@{/login}">Sign in</a>
-            <a class="studio-button small" th:if="${currentUser == null}" th:href="@{/signup}">Create account</a>
-            <form th:if="${currentUser != null}" method="post" th:action="@{/logout}">
-                <input type="hidden" name="csrfToken" th:value="${csrfToken}">
-                <button class="studio-button small" type="submit">Sign out</button>
-            </form>
+<body th:attr="data-authenticated=${currentUser != null}" th:classappend="${currentUser == null ? 'guest-landing' : ''}">
+
+<div th:replace="~{fragments/layout :: announcement}"></div>
+
+<div class="page-shell">
+    <div th:replace="~{fragments/layout :: topbar}"></div>
+
+    <main class="atelier-main">
+        <div class="auth-toast" th:if="${authNotice}" role="status" aria-live="polite">
+            <span th:text="${'✦ ' + authNotice}">Welcome back!</span>
         </div>
-    </div>
-</header>
-<main id="main">
-    <section class="studio-hero wrap">
-        <div class="hero-copy">
-            <p class="eyebrow"><span class="accent-line"></span> Event styling studio</p>
-            <h1>Bring your celebration <em>to life.</em></h1>
-            <p class="hero-description">Discover curated setups, build a plan around your budget, and follow your booking from request to event day.</p>
-            <div class="hero-actions">
-                <a class="studio-button" th:href="@{/themes}">Explore collections <span aria-hidden="true">↗</span></a>
-                <a class="text-link" th:href="@{/events/new}">Start an event <span aria-hidden="true">→</span></a>
-            </div>
-            <p class="welcome" th:if="${authNotice}" role="status" th:text="${authNotice}"></p>
-        </div>
-        <figure class="hero-photo">
-            <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Floral celebration setup with warm decorative lighting" fetchpriority="high">
-            <figcaption><span>01 / Studio collection</span><strong>Elegant Anniversary</strong></figcaption>
-        </figure>
-    </section>
-    <section class="collection-section">
-        <div class="wrap">
-            <div class="section-heading">
-                <div><p class="eyebrow"><span class="accent-line"></span> Curated setups</p><h2>Explore the collection</h2></div>
-                <a class="text-link" th:href="@{/themes}">View all collections →</a>
-            </div>
-            <div class="collection-grid">
-                <article class="collection-card" th:each="theme : ${themes}">
-                    <a th:href="@{/themes}" class="card-image">
-                        <img th:src="${theme.imageUrl}" th:alt="${theme.themeName}" loading="lazy">
+
+        <div th:replace="~{fragments/layout :: pageCarousel}"></div>
+
+        <!-- ── HERO ──────────────────────────────────── -->
+        <section class="party-hero">
+            <svg class="hero-botanical hero-botanical-tl" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <path d="M16 148C26 98 62 56 128 24" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M44 102C34 86 38 68 54 62C58 78 54 94 44 102Z" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M72 72C66 54 74 38 92 34C92 50 84 64 72 72Z" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M58 92C76 92 94 84 104 68C86 68 68 76 58 92Z" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M36 126C54 122 72 112 80 96C64 98 46 110 36 126Z" stroke="currentColor" stroke-width="1.1"/>
+            </svg>
+            <svg class="hero-botanical hero-botanical-br" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <path d="M16 148C26 98 62 56 128 24" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M44 102C34 86 38 68 54 62C58 78 54 94 44 102Z" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M72 72C66 54 74 38 92 34C92 50 84 64 72 72Z" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M58 92C76 92 94 84 104 68C86 68 68 76 58 92Z" stroke="currentColor" stroke-width="1.1"/>
+            </svg>
+            <canvas class="bokeh-canvas" data-bokeh-canvas aria-hidden="true"></canvas>
+            <div class="ambient-glow ambient-glow-gold" aria-hidden="true"></div>
+            <div class="ambient-glow ambient-glow-amber" aria-hidden="true"></div>
+
+            <div class="hero-left">
+                <div class="hero-pill-badge">
+                    <span class="star-icon">✦</span>
+                    <span>Couture Event Styling · Bespoke Celebration Atelier</span>
+                </div>
+
+                <h1 class="hero-heading">
+                    Celebrate Life's Finest Moments with <span class="highlight">Timeless Decor</span>
+                </h1>
+
+                <p class="hero-subheading">
+                    From architectural floral installations and candlelight cabanas to curated milestone soirées — reserve master stylists and bespoke environments tailored to your venue.
+                </p>
+
+                <!-- Guest Landing CTAs (Before Login) -->
+                <div class="landing-cta-cluster" th:if="${currentUser == null}">
+                    <a class="button button-large button-gold" th:href="@{/signup}">
+                        <span>✦ Start Planning Free</span><span>→</span>
                     </a>
-                    <div class="card-body">
-                        <h3 th:text="${theme.themeName}">Collection name</h3>
-                        <p th:text="${theme.description}">Collection description</p>
-                        <span class="price" th:text="${'From ₹ ' + #numbers.formatDecimal(theme.basePrice, 1, 2)}">Price</span>
+                    <a class="button button-outline button-large" th:href="@{/login}">
+                        <span>Sign In</span>
+                    </a>
+                    <a class="see-all-link" th:href="@{/themes}" style="padding-left:6px;">Browse Collections →</a>
+                </div>
+
+                <!-- Authenticated Quick Booking Strip (Signed-in Customers) -->
+                <form method="get" th:action="@{/events/new}" class="hero-booking-box glass-panel" th:if="${currentUser != null}">
+                    <div class="booking-box-field">
+                        <label for="quickOccasion">Occasion</label>
+                        <select id="quickOccasion" name="eventType">
+                            <option value="Birthday">Birthday Soirée</option>
+                            <option value="Anniversary">Candlelight Anniversary</option>
+                            <option value="Baby Shower">Baby Shower &amp; Naming</option>
+                            <option value="Housewarming">Housewarming &amp; Puja</option>
+                            <option value="Corporate Celebration">Executive Gala</option>
+                        </select>
                     </div>
+                    <div class="booking-box-divider"></div>
+                    <div class="booking-box-field">
+                        <label for="quickDate">Event Date</label>
+                        <input id="quickDate" type="date" name="eventDate"
+                               th:value="${#temporals.format(#temporals.createNow(),'yyyy-MM-dd')}" />
+                    </div>
+                    <div class="booking-box-divider"></div>
+                    <div class="booking-box-field">
+                        <label for="quickCity">City</label>
+                        <select id="quickCity" name="venue">
+                            <option value="Pune">Pune (All Areas)</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="button button-gold">
+                        <span>Curate Brief</span><span>→</span>
+                    </button>
+                </form>
+
+                <div class="hero-assurance-row">
+                    <span>✦ Same-day atelier dispatch</span>
+                    <span>◈ Master in-house florists</span>
+                    <span>✧ Transparent styling proposals</span>
+                </div>
+            </div>
+
+            <!-- Hero image (organic arch boundary) -->
+            <div class="hero-visual">
+                <div class="visual-backdrop hero-arch-frame">
+                    <img th:src="@{/images/decorations/balloon-arch.jpg}"
+                         alt="EventPlaner luxury balloon and floral installation"
+                         class="visual-image" />
+
+                    <div class="floating-guarantee-card glass-panel">
+                        <div class="floating-icon green">✓</div>
+                        <div>
+                            <strong class="floating-title">Punctual Atelier Setup</strong>
+                            <small class="floating-sub">Dedicated senior stylists</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-rating-card glass-panel">
+                        <div class="floating-icon gold">✦</div>
+                        <div>
+                            <strong class="floating-title">Bespoke Collection</strong>
+                            <small class="floating-sub">Curated in Indian cities</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── SERVICES SECTION (Champagne Beige Band) ── -->
+        <section class="editorial-services-band reveal-on-scroll" aria-label="Our signature services">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">ATELIER DISCIPLINES</span>
+                    <h2>Signature Services</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/contact}">Book a consultation →</a>
+            </div>
+            <div class="services-grid-4">
+                <article class="service-card">
+                    <div class="service-icon-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+                            <line x1="16" y1="2.5" x2="16" y2="6"></line>
+                            <line x1="8" y1="2.5" x2="8" y2="6"></line>
+                            <line x1="3" y1="9.5" x2="21" y2="9.5"></line>
+                            <path d="M9 15l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                    <h3>Event Planning</h3>
+                    <p>End-to-end timelines, moodboards, budget tracking, and dedicated coordinators for serene celebrations.</p>
+                </article>
+                <article class="service-card">
+                    <div class="service-icon-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path>
+                            <path d="M5 20h14"></path>
+                        </svg>
+                    </div>
+                    <h3>Decoration</h3>
+                    <p>Sculptural floral arches, draped linen, candlelight cabanas, and bespoke signage styled in-house.</p>
+                </article>
+                <article class="service-card">
+                    <div class="service-icon-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 21V11a8 8 0 0 1 16 0v10"></path>
+                            <path d="M8 21v-8a4 4 0 0 1 8 0v8"></path>
+                            <line x1="2" y1="21" x2="22" y2="21"></line>
+                        </svg>
+                    </div>
+                    <h3>Venue Selection</h3>
+                    <p>Intimate heritage courtyards, terrace soirées, and boutique banquet spaces matched to your vision.</p>
+                </article>
+                <article class="service-card">
+                    <div class="service-icon-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 17h16"></path>
+                            <path d="M6 17a6 6 0 0 1 12 0"></path>
+                            <circle cx="12" cy="9" r="1"></circle>
+                            <path d="M3 20h18"></path>
+                        </svg>
+                    </div>
+                    <h3>Catering</h3>
+                    <p>Curated tasting menus, artisan dessert tables, and table-scaped dining experiences for your guests.</p>
                 </article>
             </div>
-            <p class="empty" th:if="${#lists.isEmpty(themes)}">Collections are being prepared. Please check back soon.</p>
-        </div>
-    </section>
-    <section class="process wrap">
-        <p class="eyebrow"><span class="accent-line"></span> How it works</p>
-        <h2>From idea to event day</h2>
-        <div class="process-grid">
-            <article><span>01</span><h3>Explore</h3><p>Browse themes and individual decoration pieces.</p></article>
-            <article><span>02</span><h3>Plan</h3><p>Set your event details and select decor in the planning studio.</p></article>
-            <article><span>03</span><h3>Track</h3><p>Request a booking and follow your assigned decorator’s progress.</p></article>
-        </div>
-    </section>
-</main>
-<footer class="studio-footer"><div class="wrap">EventPlaner <span>Celebration planning studio</span></div></footer>
+        </section>
+
+        <!-- ── 4 PILLARS ─────────────────────────────── -->
+        <section class="trust-pillars">
+            <div class="pillar-card glass-panel">
+                <div class="pillar-icon rose">✦</div>
+                <div class="pillar-info">
+                    <strong>Bespoke Architectural Themes</strong>
+                    <small>Handcrafted floral arches, warm drapery, and sculptural installations tailored to your space.</small>
+                </div>
+            </div>
+            <div class="pillar-card glass-panel">
+                <div class="pillar-icon amber">◷</div>
+                <div class="pillar-info">
+                    <strong>White-Glove Punctual Setup</strong>
+                    <small>Our styling crew arrives ahead of schedule so every candle and bloom is ready before guests arrive.</small>
+                </div>
+            </div>
+            <div class="pillar-card glass-panel">
+                <div class="pillar-icon emerald">◈</div>
+                <div class="pillar-info">
+                    <strong>Master Stylists &amp; Florists</strong>
+                    <small>Trained event designers working with archival linens, silk ribbons, and fresh seasonal botanicals.</small>
+                </div>
+            </div>
+            <div class="pillar-card glass-panel">
+                <div class="pillar-icon sky">✧</div>
+                <div class="pillar-info">
+                    <strong>Transparent Atelier Proposals</strong>
+                    <small>Clear, itemized estimates with real-time budget tracking inside your planning studio.</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── HOW IT WORKS (LANDING JOURNEY FOR GUESTS) ─ -->
+        <section class="section-block landing-how-it-works" th:if="${currentUser == null}">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">THE ATELIER EXPERIENCE</span>
+                    <h2>How EventPlaner Works</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/signup}">Create your account →</a>
+            </div>
+            <div class="landing-steps-grid">
+                <article class="landing-step-card glass-panel">
+                    <span class="landing-step-num">01</span>
+                    <h3>Create Your Account</h3>
+                    <p>Sign up in seconds as a Host or Stylist to unlock private moodboards, custom event briefs, and instant exact-setup reservations.</p>
+                </article>
+                <article class="landing-step-card glass-panel">
+                    <span class="landing-step-num">02</span>
+                    <h3>Stage Your Celebration</h3>
+                    <p>Pick a curated theme or layer floral arches, marquee lighting, and signage inside our 2.5D planning studio with live budget tracking.</p>
+                </article>
+                <article class="landing-step-card glass-panel">
+                    <span class="landing-step-num">03</span>
+                    <h3>Live Stylist Dispatch</h3>
+                    <p>Choose Before-Event or Post-Event (+7%) settlement and follow your dedicated decorator live from confirmation to setup completion.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ── EXPLORE OUR CATEGORIES ─────────────────── -->
+        <section class="category-section">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">CURATED DISCIPLINES</span>
+                    <h2>Explore our categories</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/themes}">View all →</a>
+            </div>
+
+            <div class="photo-category-grid">
+                <a class="photo-cat-card" th:href="@{/themes(category='birthday')}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Kids Birthday Services" loading="lazy" data-parallax-img="0.08" />
+                    </div>
+                    <span>Kids Birthday</span>
+                </a>
+                <a class="photo-cat-card" th:href="@{/decorations(category='balloon')}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/decorations/balloon-arch.jpg}" alt="Balloon Decorations" loading="lazy" data-parallax-img="0.08" />
+                    </div>
+                    <span>Balloon Decorations</span>
+                </a>
+                <a class="photo-cat-card" th:href="@{/themes(category='haldi')}">
+                    <div class="photo-cat-thumb">
+                        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=600&q=80" alt="Wedding &amp; Haldi Decoration" loading="lazy" data-parallax-img="0.08" />
+                    </div>
+                    <span>Wedding &amp; Haldi</span>
+                </a>
+                <a class="photo-cat-card" th:href="@{/themes(category='baby')}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Naming Ceremony &amp; Baby Shower" loading="lazy" data-parallax-img="0.08" />
+                    </div>
+                    <span>Naming Ceremony</span>
+                </a>
+                <a class="photo-cat-card" th:href="@{/themes(category='anniversary')}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Anniversary Decorations" loading="lazy" data-parallax-img="0.08" />
+                    </div>
+                    <span>Anniversary Decor</span>
+                </a>
+                <a class="photo-cat-card" th:href="@{/decorations(category='Lighting')}">
+                    <div class="photo-cat-thumb">
+                        <img th:src="@{/images/decorations/fairy-light-strings.jpg}" alt="Room Surprise Decoration" loading="lazy" data-parallax-img="0.08" />
+                    </div>
+                    <span>Room Decoration</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- ── SOCIAL PROOF (GUEST) / DASHBOARD STATS (SIGNED IN) ── -->
+        <section class="stats-grid" aria-label="Public highlights" th:if="${currentUser == null}">
+            <article class="stat-card glass-panel">
+                <span class="stat-icon coral">✦</span>
+                <div>
+                    <span class="stat-label">Celebrations Styled</span>
+                    <strong>50,000+</strong>
+                </div>
+            </article>
+            <article class="stat-card glass-panel">
+                <span class="stat-icon green">◈</span>
+                <div>
+                    <span class="stat-label">Curated Collections</span>
+                    <strong>100+</strong>
+                </div>
+            </article>
+            <article class="stat-card glass-panel">
+                <span class="stat-icon yellow">◷</span>
+                <div>
+                    <span class="stat-label">Express Dispatch</span>
+                    <strong>2-Hour</strong>
+                </div>
+            </article>
+            <article class="stat-card glass-panel">
+                <span class="stat-icon blue">✧</span>
+                <div>
+                    <span class="stat-label">Atelier Standard</span>
+                    <strong>Signature</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="stats-grid" aria-label="Planner summary" th:if="${currentUser != null}">
+            <article class="stat-card glass-panel">
+                <span class="stat-icon coral">✦</span>
+                <div>
+                    <span class="stat-label">Planned Events</span>
+                    <strong th:text="${eventCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card glass-panel">
+                <span class="stat-icon green">◷</span>
+                <div>
+                    <span class="stat-label">Booking Requests</span>
+                    <strong th:text="${bookingCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card glass-panel">
+                <span class="stat-icon yellow">◎</span>
+                <div>
+                    <span class="stat-label">Under Process</span>
+                    <strong th:text="${pendingBookingCount}">0</strong>
+                </div>
+            </article>
+            <article class="stat-card glass-panel">
+                <span class="stat-icon blue">⌂</span>
+                <div>
+                    <span class="stat-label">Curated Packages</span>
+                    <strong><span th:text="${themeCount}">3</span> <small style="font-size:14px;font-weight:500;">Themes</small></strong>
+                </div>
+            </article>
+        </section>
+
+        <!-- ── FEATURED CATALOG CAROUSEL (EDITORIAL + DIRECT EXACT BOOKING) ─ -->
+        <section class="section-block">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">SIGNATURE COLLECTIONS</span>
+                    <h2>Trending Celebration Themes</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/themes}">Explore all themes →</a>
+            </div>
+
+            <div class="catalog-carousel-wrap" data-carousel-wrap>
+                <button type="button" class="carousel-nav-btn prev" data-carousel-prev aria-label="Scroll left">‹</button>
+                <div class="catalog-carousel-track" data-carousel-track>
+                    <!-- Card 1 -->
+                    <article class="promo-catalog-card glass-panel">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/themes/birthday-spark.jpg}" alt="Birthday Spark Package" loading="lazy" data-parallax-img="0.08" />
+                            <span class="promo-off-pill">Bespoke Collection</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="theme-1" aria-pressed="false" title="Save theme">♡</button>
+                        </div>
+                        <div class="promo-card-body">
+                            <h3>Birthday Spark Balloon Arch Decor</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-price">₹2,500</span>
+                                <span class="promo-rating">Signature Styling</span>
+                            </div>
+                            <button type="button" class="promo-book-btn"
+                                    data-quick-book
+                                    data-qb-type="THEME"
+                                    data-qb-id="1"
+                                    data-qb-name="Birthday Spark Balloon Arch Decor"
+                                    data-qb-price="2500">Reserve Exact Setup →</button>
+                        </div>
+                    </article>
+
+                    <!-- Card 2 -->
+                    <article class="promo-catalog-card glass-panel">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/themes/elegant-anniversary.jpg}" alt="Elegant Anniversary Setup" loading="lazy" data-parallax-img="0.08" />
+                            <span class="promo-off-pill">Candlelight Edit</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="theme-2" aria-pressed="false" title="Save theme">♡</button>
+                        </div>
+                        <div class="promo-card-body">
+                            <h3>Elegant Anniversary Candlelight Cabana</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-price">₹3,800</span>
+                                <span class="promo-rating">Couture Drapery</span>
+                            </div>
+                            <button type="button" class="promo-book-btn"
+                                    data-quick-book
+                                    data-qb-type="THEME"
+                                    data-qb-id="2"
+                                    data-qb-name="Elegant Anniversary Candlelight Cabana"
+                                    data-qb-price="3800">Reserve Exact Setup →</button>
+                        </div>
+                    </article>
+
+                    <!-- Card 3 -->
+                    <article class="promo-catalog-card glass-panel">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/themes/pastel-welcome.jpg}" alt="Pastel Welcome Setup" loading="lazy" data-parallax-img="0.08" />
+                            <span class="promo-off-pill">Signature Styling</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="theme-3" aria-pressed="false" title="Save theme">♡</button>
+                        </div>
+                        <div class="promo-card-body">
+                            <h3>Pastel Welcome Ring &amp; Balloon Setup</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-price">₹3,200</span>
+                                <span class="promo-rating">Atelier Finish</span>
+                            </div>
+                            <button type="button" class="promo-book-btn"
+                                    data-quick-book
+                                    data-qb-type="THEME"
+                                    data-qb-id="3"
+                                    data-qb-name="Pastel Welcome Ring &amp; Balloon Setup"
+                                    data-qb-price="3200">Reserve Exact Setup →</button>
+                        </div>
+                    </article>
+
+                    <!-- Card 4 -->
+                    <article class="promo-catalog-card glass-panel">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/decorations/balloon-arch.jpg}" alt="Grand Balloon Arch Backdrop" loading="lazy" data-parallax-img="0.08" />
+                            <span class="promo-off-pill">Atelier Pick</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="item-1" aria-pressed="false" title="Save item">♡</button>
+                        </div>
+                        <div class="promo-card-body">
+                            <h3>Grand Organic Balloon Arch Backdrop</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-price">₹1,800</span>
+                                <span class="promo-rating">Bespoke Prop</span>
+                            </div>
+                            <button type="button" class="promo-book-btn"
+                                    data-quick-book
+                                    data-qb-type="DECORATION"
+                                    data-qb-id="1"
+                                    data-qb-name="Grand Organic Balloon Arch Backdrop"
+                                    data-qb-price="1800">Reserve Exact Setup →</button>
+                        </div>
+                    </article>
+
+                    <!-- Card 5 -->
+                    <article class="promo-catalog-card glass-panel">
+                        <div class="promo-img-box">
+                            <img th:src="@{/images/decorations/led-number-lights.jpg}" alt="LED Number Lights" loading="lazy" data-parallax-img="0.08" />
+                            <span class="promo-off-pill">Heirloom Glow</span>
+                            <button type="button" class="wishlist-btn" data-wishlist-key="item-2" aria-pressed="false" title="Save item">♡</button>
+                        </div>
+                        <div class="promo-card-body">
+                            <h3>Warm Marquee LED Number Lights</h3>
+                            <div class="promo-price-row">
+                                <span class="promo-price">₹900</span>
+                                <span class="promo-rating">Warm Amber</span>
+                            </div>
+                            <button type="button" class="promo-book-btn"
+                                    data-quick-book
+                                    data-qb-type="DECORATION"
+                                    data-qb-id="2"
+                                    data-qb-name="Warm Marquee LED Number Lights"
+                                    data-qb-price="900">Reserve Exact Setup →</button>
+                        </div>
+                    </article>
+                </div>
+                <button type="button" class="carousel-nav-btn next" data-carousel-next aria-label="Scroll right">›</button>
+            </div>
+        </section>
+
+        <!-- ── UPCOMING CELEBRATIONS (LOGGED-IN ONLY) ── -->
+        <section class="section-block" th:if="${currentUser != null}">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">YOUR SCHEDULE</span>
+                    <h2>Upcoming Celebrations</h2>
+                </div>
+                <a class="see-all-link" th:href="@{/events}">View all events →</a>
+            </div>
+
+            <div class="empty-state glass-panel" th:if="${#lists.isEmpty(upcomingEvents)}">
+                <div class="empty-icon">✦</div>
+                <h3>Ready to plan your next milestone?</h3>
+                <p>Create an event brief, customize your decor items, and let our verified stylists craft the evening.</p>
+                <a class="button" th:href="@{/events/new}">✦ Plan Your First Celebration</a>
+            </div>
+
+            <div class="event-list glass-panel" th:unless="${#lists.isEmpty(upcomingEvents)}">
+                <a class="event-row" th:each="event : ${upcomingEvents}" th:href="@{/events/{id}(id=${event.id})}">
+                    <span class="date-tile">
+                        <strong th:text="${#temporals.format(event.eventDate,'dd')}">20</strong>
+                        <small th:text="${#temporals.format(event.eventDate,'MMM')}">NOV</small>
+                    </span>
+                    <span class="event-row-main">
+                        <strong th:text="${event.eventName}">Celebration</strong>
+                        <small>
+                            <span th:text="${event.eventType}">Birthday</span>
+                            · <span th:text="${event.venue}">Pune</span>
+                            · <span th:text="${event.guestCount + ' guests'}">50 guests</span>
+                        </small>
+                    </span>
+                    <span class="event-row-theme" th:text="${event.theme != null ? event.theme.themeName : 'Bespoke Custom'}">Birthday Spark</span>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="countdown-badge" th:attr="data-event-date=${#temporals.format(event.eventDate, 'yyyy-MM-dd')}">Upcoming</span>
+                        <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
+                    </div>
+                    <span class="event-row-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- ── EDITORIAL SPLIT FEATURES (Venue & Featured Styling) ── -->
+        <section class="editorial-split-section reveal-on-scroll" aria-label="Featured studio experiences">
+            <div class="editorial-split-row">
+                <div class="editorial-split-media">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1000&q=80"
+                         alt="Intimate floral wedding mandap and heritage venue styling" loading="lazy" />
+                </div>
+                <div class="editorial-split-copy">
+                    <span class="sub-tag">VENUE &amp; ARCHITECTURE</span>
+                    <h2>Thoughtfully Styled Spaces That Feel Effortless</h2>
+                    <div class="editorial-hairline" aria-hidden="true"></div>
+                    <p>Whether hosting an intimate terrace anniversary or a heritage wedding celebration, our senior designers tailor every arch, floral cluster, and ambient light directly to your venue's proportions.</p>
+                    <a class="button button-outline" th:href="@{/themes}">Explore Collections →</a>
+                </div>
+            </div>
+
+            <div class="editorial-split-row is-reversed">
+                <div class="editorial-split-media">
+                    <img th:src="@{/images/themes/elegant-anniversary.jpg}"
+                         alt="Candlelight dinner cabana and tailored floral decor" loading="lazy" />
+                </div>
+                <div class="editorial-split-copy">
+                    <span class="sub-tag">BESPOKE PLANNING STUDIO</span>
+                    <h2>Preview Your Celebration Before a Single Flower Arrives</h2>
+                    <div class="editorial-hairline" aria-hidden="true"></div>
+                    <p>Compose themes, layer sculptural backdrops and warm fairy lights, and track transparent itemized budgets inside our 2.5D planning studio — then follow your dedicated stylist live until reveal.</p>
+                    <a class="button" th:href="@{/events/new}">Open Planning Studio →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── CLIENT JOURNAL ────────────────────────── -->
+        <section class="section-block">
+            <div class="section-header-row">
+                <div class="section-title-wrap">
+                    <span class="sub-tag">PRIVATE JOURNAL</span>
+                    <h2>Notes From Recent Celebrations</h2>
+                </div>
+                <div class="editorial-rating-note">
+                    <span>✦ Curated Client Impressions</span>
+                </div>
+            </div>
+
+            <div class="review-grid">
+                <div class="review-card glass-panel">
+                    <div class="review-stars">✦ ✦ ✦ ✦ ✦</div>
+                    <p class="review-text">"EventPlaner created the most serene balloon and floral installation for our son's fifth birthday. The stylists arrived ahead of schedule and every detail felt deeply considered."</p>
+                    <div class="review-author">
+                        <div class="author-avatar">P</div>
+                        <div class="author-info">
+                            <strong>Priya Sharma</strong>
+                            <small>Koregaon Park, Pune · Milestone Birthday</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-card glass-panel">
+                    <div class="review-stars">✦ ✦ ✦ ✦ ✦</div>
+                    <p class="review-text">"We requested the candlelight cabana for our anniversary terrace dinner. The warm fairy lights, draped linen, and seasonal florals transformed the evening effortlessly."</p>
+                    <div class="review-author">
+                        <div class="author-avatar">R</div>
+                        <div class="author-info">
+                            <strong>Rohit &amp; Sneha K.</strong>
+                            <small>Bandra West, Mumbai · Anniversary Soirée</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-card glass-panel">
+                    <div class="review-stars">✦ ✦ ✦ ✦ ✦</div>
+                    <p class="review-text">"Calm communication, itemized pricing, and an understated pastel installation for our naming ceremony that looked timeless in every photograph."</p>
+                    <div class="review-author">
+                        <div class="author-avatar">A</div>
+                        <div class="author-info">
+                            <strong>Ananya Deshmukh</strong>
+                            <small>Indiranagar, Bengaluru · Naming Ceremony</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── DEEP PLUM CALL-TO-ACTION BAND ────────── -->
+        <section class="editorial-cta-band plum-cta-band reveal-on-scroll" style="margin-top:44px;">
+            <p class="hero-pill-badge" style="justify-content:center;margin-bottom:14px;">✦ BEGIN YOUR CELEBRATION</p>
+            <h2>Ready to Design an Unforgettable Evening?</h2>
+            <p>Customize bespoke decor in the 2.5D studio, lock transparent pricing, and coordinate with dedicated stylists from proposal to reveal.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" th:if="${currentUser == null}">
+                <a class="button button-large" th:href="@{/signup}">✦ Create Free Account</a>
+                <a class="button button-outline button-large" th:href="@{/contact}">Speak with Concierge</a>
+            </div>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" th:if="${currentUser != null}">
+                <a class="button button-large" th:href="@{/events/new}">✦ Plan a New Celebration</a>
+                <a class="button button-outline button-large" th:href="@{/contact}">Speak with Concierge</a>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
 </body>
 </html>

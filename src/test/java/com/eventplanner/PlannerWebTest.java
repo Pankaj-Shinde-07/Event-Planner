@@ -62,6 +62,7 @@ class PlannerWebTest {
         mvc.perform(post("/login").session(session).param("csrfToken", token)
                         .param("email", "demo@example.com").param("password", "Demo@123"))
                 .andExpect(redirectedUrl("/"));
+        mvc.perform(get("/").session(session)).andExpect(status().isOk());
         String location = mvc.perform(post("/events").session(session).param("csrfToken", token)
                         .param("eventName", "Garden celebration").param("eventType", "Birthday")
                         .param("eventDate", LocalDate.now().plusDays(30).toString())
