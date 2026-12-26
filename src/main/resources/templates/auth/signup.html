@@ -49,6 +49,7 @@
                 </div>
 
                 <form method="post" th:action="@{/signup}" th:object="${signupForm}" class="auth-form" novalidate>
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                     <div class="field">
                         <label>Join As *</label>
                         <div class="contact-method-group" style="grid-template-columns:1fr 1fr;">

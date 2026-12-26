@@ -75,12 +75,9 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public Booking requestBooking(Long eventId) {
-        return requestBooking(eventId, PaymentPlan.BEFORE_EVENT);
-    }
-
-    @Override
     public Booking requestBooking(Long eventId, PaymentPlan paymentPlan) {
+        eventRepository.findByIdForUpdate(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException("That event could not be found."));
         Event event = eventRepository.findWithDetailsById(eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("That event could not be found."));
         if (event.getBooking() != null || bookingRepository.findByEventId(eventId).isPresent()) {
@@ -132,9 +129,15 @@ public class BookingServiceImpl implements BookingService {
         if (userId == null) {
             throw new IllegalStateException("Please sign in to make a booking.");
         }
+        if (!"THEME".equalsIgnoreCase(targetType) && !"DECORATION".equalsIgnoreCase(targetType)) {
+            throw new IllegalArgumentException("Choose a valid package type.");
+        }
         int guests = Math.max(1, Math.min(5000, guestCount));
         User owner = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalStateException("Your account could not be found. Please sign in again."));
+        if (owner.getRole() != UserRole.CUSTOMER) {
+            throw new IllegalStateException("Only customers can reserve packages.");
+        }
 
         Event event = new Event();
         event.setUser(owner);
@@ -147,6 +150,9 @@ public class BookingServiceImpl implements BookingService {
         if ("DECORATION".equalsIgnoreCase(targetType)) {
             DecorationItem item = decorationItemRepository.findById(targetId)
                     .orElseThrow(() -> new ResourceNotFoundException("Decoration item not found."));
+            if (!item.isActive()) {
+                throw new IllegalArgumentException("This decoration is no longer available.");
+            }
             event.setEventType("Decoration Package");
             event.setEventName((eventName != null && !eventName.isBlank()) ? eventName.trim() : item.getItemName() + " Setup");
             event.addDecoration(new EventDecoration(item, 1, item.getPrice()));
@@ -154,6 +160,9 @@ public class BookingServiceImpl implements BookingService {
         } else {
             Theme theme = themeRepository.findById(targetId)
                     .orElseThrow(() -> new ResourceNotFoundException("Theme package not found."));
+            if (!theme.isActive()) {
+                throw new IllegalArgumentException("This collection is no longer available.");
+            }
             event.setTheme(theme);
             event.setEventType(theme.getThemeName());
             event.setEventName((eventName != null && !eventName.isBlank()) ? eventName.trim() : theme.getThemeName() + " Celebration");
@@ -179,11 +188,14 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void updateStatus(Long bookingId, BookingStatus nextStatus) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
         BookingStatus current = booking.getBookingStatus();
         if (!isAllowedTransition(current, nextStatus)) {
             throw new IllegalArgumentException("That booking status change is not allowed.");
+        }
+        if (nextStatus == BookingStatus.CANCELLED && booking.getPaymentStatus() == PaymentStatus.PAID) {
+            throw new IllegalStateException("Paid bookings require a refund before cancellation.");
         }
 
         booking.setBookingStatus(nextStatus);
@@ -211,7 +223,7 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void payBooking(Long bookingId) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
         if (booking.getBookingStatus() == BookingStatus.CANCELLED) {
             throw new IllegalStateException("Cannot pay for a cancelled booking.");
@@ -222,8 +234,13 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void deleteBooking(Long bookingId) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
+        if (booking.getPaymentStatus() == PaymentStatus.PAID
+                || (booking.getBookingStatus() != BookingStatus.PENDING
+                && booking.getBookingStatus() != BookingStatus.CANCELLED)) {
+            throw new IllegalStateException("Only unpaid pending or cancelled bookings can be deleted.");
+        }
         Event event = booking.getEvent();
         if (event != null) {
             event.setBooking(null);
@@ -235,7 +252,7 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void decoratorRespond(Long bookingId, Long decoratorId, boolean accept) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
         if (booking.getAssignedDecorator() == null || !booking.getAssignedDecorator().getId().equals(decoratorId)) {
             throw new IllegalStateException("This booking is not currently assigned to you.");
@@ -258,8 +275,11 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void reassignDecorator(Long bookingId, Long decoratorId) {
-        Booking booking = bookingRepository.findById(bookingId)
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("That booking could not be found."));
+        if (booking.getBookingStatus() == BookingStatus.COMPLETED || booking.getBookingStatus() == BookingStatus.CANCELLED) {
+            throw new IllegalStateException("Completed or cancelled bookings cannot be reassigned.");
+        }
         User decorator = userRepository.findById(decoratorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Decorator account not found."));
         if (decorator.getRole() != UserRole.DECORATOR) {

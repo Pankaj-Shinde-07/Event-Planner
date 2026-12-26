@@ -7,6 +7,7 @@ import com.eventplanner.entity.User;
 import com.eventplanner.entity.enums.UserRole;
 import com.eventplanner.service.AuthService;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,6 +15,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -42,7 +44,7 @@ public class AuthController {
     @PostMapping("/login")
     public String login(@Valid @ModelAttribute("loginForm") LoginForm loginForm,
                         BindingResult bindingResult,
-                        HttpSession session,
+                        HttpSession session, HttpServletRequest request,
                         Model model,
                         RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
@@ -50,6 +52,7 @@ public class AuthController {
         }
         try {
             User user = authService.authenticate(loginForm);
+            request.changeSessionId();
             session.setAttribute(SESSION_USER_ID, user.getId());
             redirectAttributes.addFlashAttribute("authNotice", "Welcome back, " + firstNameOf(user.getFullName()) + "!");
             if (user.getRole() == UserRole.ADMIN) {
@@ -82,7 +85,7 @@ public class AuthController {
     @PostMapping("/signup")
     public String signup(@Valid @ModelAttribute("signupForm") SignupForm signupForm,
                          BindingResult bindingResult,
-                         HttpSession session,
+                         HttpSession session, HttpServletRequest request,
                          Model model,
                          RedirectAttributes redirectAttributes) {
         if (signupForm.getPassword() != null && signupForm.getConfirmPassword() != null
@@ -94,6 +97,7 @@ public class AuthController {
         }
         try {
             User user = authService.register(signupForm);
+            request.changeSessionId();
             session.setAttribute(SESSION_USER_ID, user.getId());
             redirectAttributes.addFlashAttribute("authNotice", "Account created! Welcome to EventPlaner, " + firstNameOf(user.getFullName()) + ".");
             if (user.getRole() == UserRole.DECORATOR) {
@@ -123,6 +127,22 @@ public class AuthController {
         return "auth/forgot-password";
     }
 
+    @PostMapping("/forgot-password/send-otp")
+    public String sendResetOtp(@RequestParam String email,
+                               RedirectAttributes redirectAttributes) {
+        ForgotPasswordForm form = new ForgotPasswordForm();
+        form.setEmail(email == null ? "" : email.trim());
+        redirectAttributes.addFlashAttribute("forgotPasswordForm", form);
+        try {
+            authService.sendPasswordResetOtp(email);
+            redirectAttributes.addFlashAttribute("otpSentMessage",
+                    "A 6-digit OTP has been sent to " + form.getEmail() + ". It expires in 10 minutes.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("authError", ex.getMessage());
+        }
+        return "redirect:/forgot-password";
+    }
+
     @PostMapping("/forgot-password")
     public String resetPassword(@Valid @ModelAttribute("forgotPasswordForm") ForgotPasswordForm form,
                                 BindingResult bindingResult,
@@ -149,6 +169,7 @@ public class AuthController {
         Object raw = session.getAttribute(SESSION_REDIRECT_AFTER_LOGIN);
         session.removeAttribute(SESSION_REDIRECT_AFTER_LOGIN);
         if (raw instanceof String path && path.startsWith("/") && !path.startsWith("//")
+                && !path.contains("\\") && !path.contains("\r") && !path.contains("\n")
                 && !path.startsWith("/login") && !path.startsWith("/signup")) {
             return path;
         }

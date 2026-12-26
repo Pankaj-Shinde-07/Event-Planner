@@ -57,6 +57,7 @@
 
         <section class="panel form-panel">
             <form method="post" th:action="@{${formAction}}" th:object="${eventForm}" class="form-grid">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                 <div class="field full">
                     <label for="eventName">Celebration Name</label>
                     <input id="eventName" type="text" th:field="*{eventName}"

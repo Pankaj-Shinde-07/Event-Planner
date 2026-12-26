@@ -146,6 +146,7 @@
                                     <p th:text="${rev.comment}">Great quality!</p>
                                 </div>
                                 <form method="post" th:action="@{/reviews}" class="review-mini-form">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                     <input type="hidden" name="targetType" value="DECORATION" />
                                     <input type="hidden" name="targetId" th:value="${item.id}" />
                                     <input type="hidden" name="returnUrl" value="/decorations" />

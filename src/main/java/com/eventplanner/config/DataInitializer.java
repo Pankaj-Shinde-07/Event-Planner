@@ -12,12 +12,14 @@ import com.eventplanner.repository.UserRepository;
 import com.eventplanner.util.PasswordUtil;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Component
+@ConditionalOnProperty(name = "app.demo.enabled", havingValue = "true")
 public class DataInitializer implements ApplicationRunner {
 
     private final UserRepository userRepository;
@@ -36,18 +38,11 @@ public class DataInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (userRepository.count() == 0) {
+        if (userRepository.findByEmailIgnoreCase("demo@example.com").isEmpty()) {
             User demo = new User("Demo Customer", "demo@example.com", "+91 98765 00001", UserRole.CUSTOMER);
             demo.setPasswordHash(PasswordUtil.hash("Demo@123"));
             demo.setCity("Pune");
             userRepository.save(demo);
-        } else {
-            userRepository.findByEmailIgnoreCase("demo@example.com").ifPresent(demo -> {
-                if (demo.getPasswordHash() == null || demo.getPasswordHash().isBlank()) {
-                    demo.setPasswordHash(PasswordUtil.hash("Demo@123"));
-                    userRepository.save(demo);
-                }
-            });
         }
         if (userRepository.findByEmailIgnoreCase("admin@eventplaner.in").isEmpty()) {
             User admin = new User("Platform Admin", "admin@eventplaner.in", "+91 87883 64740", UserRole.ADMIN);
@@ -128,4 +123,5 @@ public class DataInitializer implements ApplicationRunner {
             listingReviewRepository.saveAll(seedReviews);
         }
     }
+
 }

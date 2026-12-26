@@ -108,22 +108,26 @@
                             <td>
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;" th:if="${b.bookingStatus.name() == 'PENDING'}">
                                     <form method="post" th:action="@{/decorator/bookings/{id}/respond(id=${b.id})}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                         <input type="hidden" name="accept" value="true" />
                                         <button type="submit" class="mini-action" style="background:#d1fae5;color:#047857;">✓ Accept</button>
                                     </form>
                                     <form method="post" th:action="@{/decorator/bookings/{id}/respond(id=${b.id})}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                         <input type="hidden" name="accept" value="false" />
                                         <button type="submit" class="mini-action muted-action">✕ Reject</button>
                                     </form>
                                 </div>
                                 <div style="display:flex;gap:6px;" th:if="${b.bookingStatus.name() == 'CONFIRMED'}">
                                     <form method="post" th:action="@{/decorator/bookings/{id}/status(id=${b.id})}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                         <input type="hidden" name="status" value="IN_PROGRESS" />
                                         <button type="submit" class="mini-action">Start Setup</button>
                                     </form>
                                 </div>
                                 <div style="display:flex;gap:6px;" th:if="${b.bookingStatus.name() == 'IN_PROGRESS'}">
                                     <form method="post" th:action="@{/decorator/bookings/{id}/status(id=${b.id})}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                         <input type="hidden" name="status" value="COMPLETED" />
                                         <button type="submit" class="mini-action" style="background:#d1fae5;color:#047857;">Mark Completed</button>
                                     </form>

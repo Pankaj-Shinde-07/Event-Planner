@@ -100,6 +100,9 @@ public class EventController {
             redirectAttributes.addFlashAttribute("authInfo", "Please sign in or create an account to plan an event.");
             return "redirect:/login";
         }
+        if (user.getRole() != UserRole.CUSTOMER) {
+            return "redirect:/";
+        }
         if (bindingResult.hasErrors()) {
             model.addAttribute("pageTitle", "Create an event");
             model.addAttribute("formAction", "/events");
@@ -136,7 +139,7 @@ public class EventController {
             return redirectToLogin(session, request, redirectAttributes);
         }
         var event = eventService.findWithDetails(id);
-        if (!canAccessEvent(event, user)) {
+        if (!canManageEvent(event, user)) {
             return "redirect:/events";
         }
         model.addAttribute("eventForm", EventForm.from(event));
@@ -157,7 +160,7 @@ public class EventController {
             return "redirect:/login";
         }
         Event existing = eventService.findWithDetails(id);
-        if (!canAccessEvent(existing, user)) {
+        if (!canManageEvent(existing, user)) {
             return "redirect:/events";
         }
         if (bindingResult.hasErrors()) {
@@ -180,7 +183,7 @@ public class EventController {
             redirectAttributes.addFlashAttribute("authInfo", "Please sign in to customize decorations.");
             return "redirect:/login";
         }
-        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+        if (!canManageEvent(eventService.findWithDetails(id), user)) {
             return "redirect:/events";
         }
         eventService.addDecoration(id, itemId, quantity);
@@ -195,7 +198,7 @@ public class EventController {
             redirectAttributes.addFlashAttribute("authInfo", "Please sign in to modify decorations.");
             return "redirect:/login";
         }
-        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+        if (!canManageEvent(eventService.findWithDetails(id), user)) {
             return "redirect:/events";
         }
         eventService.removeDecoration(id, decorationId);
@@ -212,7 +215,7 @@ public class EventController {
             redirectAttributes.addFlashAttribute("authInfo", "Please sign in or create an account to confirm your booking.");
             return "redirect:/login";
         }
-        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+        if (!canManageEvent(eventService.findWithDetails(id), user)) {
             return "redirect:/events";
         }
         try {
@@ -231,7 +234,7 @@ public class EventController {
             redirectAttributes.addFlashAttribute("authInfo", "Please sign in to delete an event draft.");
             return "redirect:/login";
         }
-        if (!canAccessEvent(eventService.findWithDetails(id), user)) {
+        if (!canManageEvent(eventService.findWithDetails(id), user)) {
             return "redirect:/events";
         }
         eventService.delete(id);
@@ -244,6 +247,12 @@ public class EventController {
             return userRepository.findById(id).orElse(null);
         }
         return null;
+    }
+
+    private boolean canManageEvent(Event event, User user) {
+        return user.getRole() == UserRole.ADMIN
+                || (user.getRole() == UserRole.CUSTOMER && event.getUser() != null
+                && event.getUser().getId().equals(user.getId()));
     }
 
     private boolean canAccessEvent(Event event, User user) {

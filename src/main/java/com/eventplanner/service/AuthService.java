@@ -8,5 +8,6 @@ import com.eventplanner.entity.User;
 public interface AuthService {
     User register(SignupForm form);
     User authenticate(LoginForm form);
+    void sendPasswordResetOtp(String email);
     void resetPassword(ForgotPasswordForm form);
 }

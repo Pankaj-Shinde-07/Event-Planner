@@ -77,6 +77,12 @@ public class RoleDashboardController {
         if (current == null || (current.getRole() != UserRole.DECORATOR && current.getRole() != UserRole.ADMIN)) {
             return "redirect:/login";
         }
+        Booking booking = bookingService.findById(id);
+        if (current.getRole() != UserRole.ADMIN && (booking.getAssignedDecorator() == null
+                || !booking.getAssignedDecorator().getId().equals(current.getId())
+                || (status != BookingStatus.IN_PROGRESS && status != BookingStatus.COMPLETED))) {
+            return "redirect:/decorator/dashboard";
+        }
         bookingService.updateStatus(id, status);
         redirectAttributes.addFlashAttribute("dashboardNotice", "Booking #" + id + " updated to " + status + ".");
         return "redirect:/decorator/dashboard";

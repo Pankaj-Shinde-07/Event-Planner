@@ -90,6 +90,7 @@
                 </div>
 
                 <form method="post" th:action="@{/contact}" th:object="${contactForm}" class="form-grid" novalidate>
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                     <div class="field">
                         <label for="fullName">Full Name *</label>
                         <input id="fullName" type="text" th:field="*{fullName}" placeholder="e.g. Ananya Deshmukh" required />

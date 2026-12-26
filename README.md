@@ -1,102 +1,65 @@
-# EventPlaner — Luxury Event & Decoration Planning Studio
+# EventPlaner
 
-A Spring Boot 3.5 MVC + Thymeleaf full-stack web application for planning celebration events, styling custom installations in a 2.5D studio, reserving exact packages, and coordinating three-role workflows across Customers, Decorators, and Admins.
+EventPlaner is a Spring Boot MVC application for planning celebrations, reserving decoration packages and coordinating decorators. Thymeleaf renders the interface on the server. MySQL stores the application data.
 
-## Key Features
+## Run locally with Docker
 
-- **Luxury Atelier Design System**
-  - Warm alabaster (`#FAF7F2`) and soft silk (`#F3EDE4`) tactile surfaces with a subtle linen-grain overlay, espresso (`#1C1917`) and brushed champagne-gold (`#C5A059`) accents, and frosted glassmorphism panels (`backdrop-filter: blur(16px)`).
-  - Floating golden bokeh particle canvas, radial ambient glows, scroll-driven photography parallax, and an interactive **Day-to-Night Lighting Toggle** (`Daylight Garden` / `Candlelight Gala`) on **Celebration Themes** and **Event Planning Studio**.
-  - Collapsible left sidebar navigation paired with a sticky top utility header, live animated search bar, and full-screen **Select Your City** modal.
-- **Three-Role Authentication & Account Security**
-  - Sign up as a **Customer** or **Decorator / Stylist** (`/signup`), sign in (`/login`), or recover access via **Forgot Password** (`/forgot-password`).
-  - Strong password enforcement (minimum 8 characters with uppercase, lowercase, digit, and special symbol) with a live interactive password strength checklist.
-- **Event Planning Studio & 2.5D Live Setup Preview**
-  - Create, view, edit, and delete event drafts (`/events`, `/events/new`, `/events/{id}`).
-  - Curate themes and add/remove individual decoration pieces with a real-time budget progress bar and an interactive **2.5D layered venue stage preview** (twinkling fairy lights, sculpted floral & balloon arch, botanical pedestals, and framed welcome easel).
-- **Direct Exact-Package Booking & Flexible Payment Plans**
-  - Book exact themes or single decor pieces straight from Home, Themes, or Catalogue via the **Book Exact** modal (`/bookings/quick`) without building a custom draft first.
-  - Choose between **Before Event** (`0%` extra fee) and **Post Event** (`+7%` convenience surcharge) payment plans.
-- **Live Booking Tracker, Decorator Allocation & Admin Console**
-  - Customer booking cards (`/bookings`) show the assigned Event Manager, a 4-step live status timeline, automatic updates via `/bookings/live-status` polling, **Pay Now**, **Cancel Booking**, and **Delete** controls.
-  - **Decorator Workspace** (`/decorator/dashboard`): Accept or reject assigned requests (rejected requests automatically reallocate to the next available stylist) and advance setups through `IN_PROGRESS` and `COMPLETED`.
-  - **Admin Console** (`/admin/dashboard`): Scoped operations dashboard with booking allocations, decorator roster, manual decorator reassignment, and customer contact inquiries.
-- **Celebration Concierge**
-  - Contact brief submission (`/contact`) with interactive studio city tabs across Pune, Mumbai, Bengaluru, Delhi NCR, and Hyderabad.
+Install Docker Desktop or Docker Engine with Compose, then run from the project directory.
 
-## Seeded Demo Accounts
+```sh
+docker compose up --build
+```
+
+Open [http://localhost:8080](http://localhost:8080). Compose starts MySQL, waits for its health check, then starts the application. The database persists in the `mysql-data` volume.
+
+To stop the containers, run `docker compose down`. Adding `-v` also deletes the database volume and its data.
+
+For local overrides, copy `.env.example` to `.env` and edit the values. The default database passwords and demo accounts are for local use only. Keep `.env` out of version control.
+
+## Demo accounts
+
+Compose enables sample data by default. These accounts are created only when the corresponding records are missing.
 
 | Role | Email | Password |
-| :--- | :--- | :--- |
-| **Customer** | `demo@example.com` | `Demo@123` |
-| **Decorator** | `decorator1@eventplaner.in` | `Decor@123` |
-| **Admin** | `admin@eventplaner.in` | `Admin@123` |
+| --- | --- | --- |
+| Customer | `demo@example.com` | `Demo@123` |
+| Decorator | `decorator1@eventplaner.in` | `Decor@123` |
+| Admin | `admin@eventplaner.in` | `Admin@123` |
 
-*(Additional seeded decorators: `decorator2@eventplaner.in` and `decorator3@eventplaner.in`, password `Decor@123`.)*
+Two more decorators use `decorator2@eventplaner.in` and `decorator3@eventplaner.in` with the same decorator password. Set `DEMO_ENABLED=false` to skip sample data initialization on startup. This does not remove existing records.
 
-## Requirements
+## Demonstration flow
 
-- **Java 21** or newer (`pom.xml` targets Java 21)
-- **Maven 3.6.3** or newer
-- **MySQL 8+** (default `application.properties` profile) **or H2** (via CLI datasource arguments)
+1. Sign in as the customer. Create an event, add decoration items and request a booking, or reserve a collection from the catalogue.
+2. Sign in as the assigned decorator. Accept the request and advance the setup status. Declining routes the request to the next available decorator.
+3. Open the customer’s bookings to see the status update. The admin console supports reassignment and viewing contact inquiries.
 
-## Run with MySQL (Default)
+Payment is a **local simulation** that marks a booking as paid. No payment gateway is connected. The post-event plan adds a 7% surcharge to the quoted amount.
 
-`src/main/resources/application.properties` uses MySQL (`jdbc:mysql://localhost:3306/event_planner`) by default and respects `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables:
+## Password recovery
 
-```bash
-export DB_USERNAME=root
-export DB_PASSWORD=your-local-password
-mvn spring-boot:run
-```
+Email delivery requires an SMTP server. Set `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` and `MAIL_PASSWORD` in `.env` before starting Compose. The reset code expires after ten minutes and is held in application memory. Restarting the app invalidates outstanding codes.
 
-## Run with Local H2 (Zero Setup)
+## Architecture
 
-You can run against an embedded H2 database without starting MySQL:
+| Layer | Responsibility |
+| --- | --- |
+| MVC controllers | Handle routes, form validation, session access and redirects |
+| Services | Apply event and booking rules inside transactions |
+| Spring Data repositories | Persist entities and fetch relationships required by views |
+| Thymeleaf and static assets | Render pages, responsive styling and browser interactions |
+| MySQL | Store users, themes, events, decoration selections and bookings |
 
-```bash
-mvn package -DskipTests
-java -jar target/event-decoration-planner-0.0.1-SNAPSHOT.jar \
-  --spring.datasource.url='jdbc:h2:file:./data/eventplanner_lux;MODE=MySQL;DATABASE_TO_LOWER=TRUE' \
-  --spring.datasource.driver-class-name=org.h2.Driver \
-  --spring.datasource.username=sa \
-  --spring.datasource.password= \
-  --spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect
-```
+The application uses BCrypt password hashes, session cookies and CSRF tokens for form submissions. Booking transitions are validated in the service layer. Event and booking actions also check the caller’s role and ownership.
 
-Then open [http://localhost:8080](http://localhost:8080).
+Event edits and booking requests take a database write lock on the event. Booking updates lock the booking row before changing its state. This prevents simultaneous requests from processing the same record independently. A lock conflict returns HTTP 409 so the caller can reload and retry.
 
-## Key Routes
+Only unpaid pending or cancelled bookings can be deleted. Paid bookings cannot be cancelled until a refund workflow is available. Completed and cancelled bookings cannot be reassigned.
 
-| Route | Purpose |
-| :--- | :--- |
-| `/` | Home editorial showcase, hero booking bar & curated themes |
-| `/themes` | Celebration themes with Day/Night lighting toggle & Book Exact |
-| `/decorations` | Decoration catalogue with category filters & Book Exact |
-| `/events`, `/events/new`, `/events/{id}` | Event list, brief creation & 2.5D Event Planning Studio |
-| `/bookings` | Live 4-step booking tracker, payments & delete/cancel actions |
-| `/decorator/dashboard` | Decorator workspace for accepting/rejecting & updating setups |
-| `/admin/dashboard` | Admin operations console (`#allocations`, `#decorators`, `#inquiries`) |
-| `/contact` | Celebration concierge brief form & city studio selector |
-| `/login`, `/signup`, `/forgot-password` | Authentication, registration & password reset |
+## Tests and build
 
-## Project Structure
+The Docker build runs `mvn verify`. To run tests in a disposable build container without installing Java or Maven on the host, build the image with `docker compose build app`. Tests use an isolated H2 database. To run them locally with Java 21 and Maven, use `mvn test`.
 
-```text
-src/main/java/com/eventplanner
-├── config          # DataInitializer (seeded users, themes & decor catalogue)
-├── controller      # Spring MVC routes & role dashboards
-├── dto             # Web form DTOs and bean validation rules
-├── entity          # JPA entities & workflow enums
-├── exception       # Not-found and global request error handling
-├── repository      # Spring Data JPA repositories
-├── service         # Service interfaces
-│   └── impl        # Service implementations (auth, auto-allocation, bookings)
-└── util            # Password hashing helper
+## Configuration and deployment scope
 
-src/main/resources
-├── static/css      # Luxury Atelier design system & Day/Night themes (styles.css)
-├── static/js       # Interactive bokeh, parallax, 2.5D stage, modals & live polling (app.js)
-├── static/images   # Brand logo mark & local celebration photography
-└── templates       # Thymeleaf views (index, themes, decorations, events, bookings, admin, decorator, auth, contact)
-```
+The Compose setup is intended for local demonstrations. For an internet-facing deployment, disable demo data, provision strong secrets, terminate TLS and enable secure cookies. Replace Hibernate’s automatic schema updates with reviewed migrations and configure backups. The in-memory reset-code store and simulated payments require additional work for a multi-instance production deployment.

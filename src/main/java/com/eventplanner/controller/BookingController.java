@@ -63,6 +63,9 @@ public class BookingController {
         if (!canAccessBooking(booking, user)) {
             return "redirect:/bookings";
         }
+        if (user.getRole() != UserRole.ADMIN && status != BookingStatus.CANCELLED) {
+            return "redirect:/bookings";
+        }
         bookingService.updateStatus(id, status);
         return "redirect:/bookings";
     }
@@ -113,6 +116,9 @@ public class BookingController {
             session.setAttribute(AuthController.SESSION_REDIRECT_AFTER_LOGIN, fallbackTarget);
             redirectAttributes.addFlashAttribute("authInfo", "Please sign in or create an account to reserve a setup.");
             return "redirect:/login";
+        }
+        if (user.getRole() != UserRole.CUSTOMER) {
+            return "redirect:/";
         }
         bookingService.quickBookExact(targetType, targetId, eventName, eventDate, venue, guestCount, paymentPlan, user.getId());
         return "redirect:/bookings";

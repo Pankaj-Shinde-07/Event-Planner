@@ -46,6 +46,7 @@
                 <span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(event.status.name())}" th:text="${event.status}">DRAFT</span>
                 <a class="button button-outline button-small" th:if="${event.booking == null}" th:href="@{/events/{id}/edit(id=${event.id})}">Edit Details</a>
                 <form th:if="${event.booking == null}" method="post" th:action="@{/events/{id}/delete(id=${event.id})}" onsubmit="return confirm('Delete this event draft?')">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                     <button class="button button-quiet button-small" type="submit">Delete Draft</button>
                 </form>
             </div>
@@ -219,6 +220,7 @@
                             </div>
                             <strong class="selected-item-subtotal" th:text="${'₹ ' + #numbers.formatDecimal(line.subtotal, 1, 2)}">₹ 3,600.00</strong>
                             <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations/{decorationId}/remove(id=${event.id}, decorationId=${line.id})}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                 <button class="icon-button" type="submit" title="Remove piece" aria-label="Remove item">×</button>
                             </form>
                         </div>
@@ -238,6 +240,7 @@
 
                 <article class="panel glass-panel studio-booking-cta" th:if="${event.booking == null}">
                     <form method="post" th:action="@{/events/{id}/booking(id=${event.id})}" data-payment-plan-form th:attr="data-base-amount=${event.selectedItemsTotal}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                         <div style="margin-bottom:16px;">
                             <span class="editorial-eyebrow">PAYMENT PLAN &amp; DISPATCH</span>
                             <h2 class="panel-serif-title">Select Payment Plan &amp; Reserve Stylist</h2>
@@ -342,6 +345,7 @@
                             </div>
                         </div>
                         <form th:if="${event.status.name() == 'DRAFT'}" method="post" th:action="@{/events/{id}/decorations(id=${event.id})}" class="add-item-form">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                             <input type="hidden" name="itemId" th:value="${item.id}">
                             <div class="qty-stepper">
                                 <button type="button" class="qty-btn" data-qty-dec="true" aria-label="Decrease quantity">−</button>

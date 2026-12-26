@@ -1,0 +1,8 @@
+.git
+.metadata
+.idea
+.env
+target
+data
+*.pdf
+*.log

@@ -115,15 +115,18 @@
                             <a class="button button-outline button-small" th:href="@{/events/{id}(id=${booking.event.id})}">View Event Brief</a>
                             <form th:if="${booking.paymentStatus.name() == 'PENDING' and booking.bookingStatus.name() != 'CANCELLED'}"
                                   method="post" th:action="@{/bookings/{id}/pay(id=${booking.id})}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                 <button class="button button-small" type="submit">💳 Pay Now</button>
                             </form>
                             <form th:if="${booking.bookingStatus.name() == 'PENDING' or booking.bookingStatus.name() == 'CONFIRMED'}"
                                   method="post" th:action="@{/bookings/{id}/status(id=${booking.id})}">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                 <input type="hidden" name="status" value="CANCELLED">
                                 <button class="button button-quiet button-small" type="submit">Cancel Booking</button>
                             </form>
                             <form method="post" th:action="@{/bookings/{id}/delete(id=${booking.id})}"
                                   onsubmit="return confirm('Delete this booking permanently? Your event brief will revert to Draft.')">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                                 <button class="button button-quiet button-small" style="color:#8B3A3A;" type="submit">Delete</button>
                             </form>
                         </div>

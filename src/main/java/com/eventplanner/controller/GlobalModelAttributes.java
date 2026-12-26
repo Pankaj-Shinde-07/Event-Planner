@@ -1,6 +1,8 @@
 package com.eventplanner.controller;
 
 import com.eventplanner.entity.User;
+import com.eventplanner.config.CsrfInterceptor;
+import jakarta.servlet.http.HttpServletRequest;
 import com.eventplanner.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -13,6 +15,11 @@ public class GlobalModelAttributes {
 
     public GlobalModelAttributes(UserRepository userRepository) {
         this.userRepository = userRepository;
+    }
+
+    @ModelAttribute("csrfToken")
+    public String csrfToken(HttpServletRequest request) {
+        return (String) request.getAttribute(CsrfInterceptor.TOKEN);
     }
 
     @ModelAttribute("currentUser")

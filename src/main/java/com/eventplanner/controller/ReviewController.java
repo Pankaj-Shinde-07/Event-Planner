@@ -41,7 +41,9 @@ public class ReviewController {
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("reviewError", ex.getMessage());
         }
-        String safeRedirect = (returnUrl != null && returnUrl.startsWith("/")) ? returnUrl : "/themes";
+        String safeRedirect = (returnUrl != null && returnUrl.startsWith("/")
+                && !returnUrl.startsWith("//") && !returnUrl.contains("\\")
+                && !returnUrl.contains("\r") && !returnUrl.contains("\n")) ? returnUrl : "/themes";
         return "redirect:" + safeRedirect;
     }
 }

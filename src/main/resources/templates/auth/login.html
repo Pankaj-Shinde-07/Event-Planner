@@ -55,6 +55,7 @@
                 </div>
 
                 <form method="post" th:action="@{/login}" th:object="${loginForm}" class="auth-form" novalidate>
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                     <div class="field">
                         <label for="email">Email Address</label>
                         <input id="email" type="email" th:field="*{email}" placeholder="you@example.com" autocomplete="email" required />

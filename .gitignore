@@ -3,3 +3,6 @@ data/
 .idea/
 *.iml
 .DS_Store
+.metadata/
+.env
+*.log

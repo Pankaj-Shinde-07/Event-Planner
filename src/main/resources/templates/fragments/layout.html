@@ -248,6 +248,7 @@
                     </div>
                 </div>
                 <form method="post" th:action="@{/logout}" style="margin-top:10px;">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                     <button type="submit" class="button button-outline button-small" style="width:100%;">Log Out</button>
                 </form>
             </div>
@@ -318,6 +319,7 @@
             </p>
 
             <form method="post" th:action="@{/bookings/quick}" class="auth-form" style="gap:14px;">
+    <input type="hidden" name="csrfToken" th:value="${csrfToken}" />
                 <input type="hidden" name="targetType" data-qb-type value="THEME" />
                 <input type="hidden" name="targetId" data-qb-id value="1" />
 

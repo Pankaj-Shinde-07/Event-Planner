@@ -7,6 +7,7 @@ import com.eventplanner.entity.EventDecoration;
 import com.eventplanner.entity.Theme;
 import com.eventplanner.entity.User;
 import com.eventplanner.entity.enums.EventStatus;
+import com.eventplanner.entity.enums.UserRole;
 import com.eventplanner.exception.ResourceNotFoundException;
 import com.eventplanner.repository.DecorationItemRepository;
 import com.eventplanner.repository.EventDecorationRepository;
@@ -60,17 +61,15 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public Event create(EventForm form) {
-        return create(form, null);
-    }
-
-    @Override
     public Event create(EventForm form, Long userId) {
         if (userId == null) {
             throw new IllegalStateException("Please sign in to create an event.");
         }
         User owner = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalStateException("Your account could not be found. Please sign in again."));
+        if (owner.getRole() != UserRole.CUSTOMER) {
+            throw new IllegalStateException("Only customers can create event drafts.");
+        }
         Event event = new Event();
         event.setUser(owner);
         applyForm(event, form);
@@ -80,7 +79,7 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public Event update(Long id, EventForm form) {
-        Event event = findWithDetails(id);
+        Event event = lockAndLoad(id);
         if (event.getBooking() != null) {
             throw new IllegalStateException("Event details are locked after a booking request is created.");
         }
@@ -90,7 +89,7 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public void delete(Long id) {
-        Event event = findWithDetails(id);
+        Event event = lockAndLoad(id);
         if (event.getBooking() != null) {
             throw new IllegalStateException("This event has a booking record and cannot be removed.");
         }
@@ -103,7 +102,7 @@ public class EventServiceImpl implements EventService {
             throw new IllegalArgumentException("Choose a quantity of at least one.");
         }
 
-        Event event = findWithDetails(eventId);
+        Event event = lockAndLoad(eventId);
         ensureEditable(event);
         DecorationItem item = decorationItemRepository.findById(itemId)
                 .orElseThrow(() -> new ResourceNotFoundException("That decoration item could not be found."));
@@ -115,10 +114,11 @@ public class EventServiceImpl implements EventService {
                 .filter(line -> line.getItem().getId().equals(itemId))
                 .findFirst()
                 .orElse(null);
-        int newQuantity = quantity + (existing == null ? 0 : existing.getQuantity());
-        if (newQuantity > item.getAvailableQuantity()) {
+        int existingQuantity = existing == null ? 0 : existing.getQuantity();
+        if (quantity > item.getAvailableQuantity() - existingQuantity) {
             throw new IllegalArgumentException("Only " + item.getAvailableQuantity() + " of that item are available.");
         }
+        int newQuantity = existingQuantity + quantity;
 
         if (existing == null) {
             event.addDecoration(new EventDecoration(item, quantity, item.getPrice()));
@@ -131,7 +131,7 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public void removeDecoration(Long eventId, Long decorationId) {
-        Event event = findWithDetails(eventId);
+        Event event = lockAndLoad(eventId);
         ensureEditable(event);
         EventDecoration decoration = eventDecorationRepository.findByIdAndEventId(decorationId, eventId)
                 .orElseThrow(() -> new ResourceNotFoundException("That selected decoration could not be found."));
@@ -156,6 +156,12 @@ public class EventServiceImpl implements EventService {
             }
             event.setTheme(theme);
         }
+    }
+
+    private Event lockAndLoad(Long id) {
+        eventRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("That event could not be found."));
+        return findWithDetails(id);
     }
 
     private void ensureEditable(Event event) {
